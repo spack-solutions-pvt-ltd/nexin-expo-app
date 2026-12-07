@@ -146,6 +146,8 @@ describe('mappers', () => {
       maxPowerKw: 60,
       pricePerKwhPaise: 1850,
       status: 'upcoming',
+      lastUsedAt: null,
+      open24x7: null,
     });
 
     const bare = toNearbyStation({ id: 4, stationLocation: { latitude: 1, longitude: 2 } });

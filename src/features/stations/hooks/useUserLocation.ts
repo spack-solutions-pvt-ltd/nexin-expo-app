@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import * as Location from 'expo-location';
 
@@ -12,10 +13,19 @@ import type { Coordinates } from '../types/stations.types';
 
 export type LocationPermission = 'checking' | 'granted' | 'off';
 
+const currentPosition = async () => {
+  try {
+    return await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  } catch (error) {
+    if (Platform.OS !== 'ios') throw error;
+    // iOS requestLocation gives up after ~10 s without a 100 m fix (indoors); a coarse wifi/cell fix still comes.
+    return Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Lowest });
+  }
+};
+
 const readPosition = async (): Promise<Coordinates> => {
   const last = await Location.getLastKnownPositionAsync();
-  const position =
-    last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+  const position = last ?? (await currentPosition());
 
   return { latitude: position.coords.latitude, longitude: position.coords.longitude };
 };

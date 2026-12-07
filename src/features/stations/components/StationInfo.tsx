@@ -11,7 +11,8 @@ import { useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
-import { DETAILS_COPY, pad2 } from '../constants/stations.constants';
+import { CARD_COPY, DETAILS_COPY, pad2 } from '../constants/stations.constants';
+import { useStationMeta } from '../hooks/useStationMeta';
 import type { StationDetails } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 
@@ -24,7 +25,7 @@ type StationInfoProps = {
   onDirections: () => void;
 };
 
-type Fact = { value: string; label: string };
+type Fact = { value: string; label: string; color?: string };
 
 type ActionPillProps = {
   icon: LucideIcon;
@@ -85,6 +86,7 @@ const StationInfo = ({
   onDirections,
 }: StationInfoProps) => {
   const t = useTheme();
+  const meta = useStationMeta(station);
   const connectors = station.chargers.reduce((sum, charger) => sum + charger.connectors.length, 0);
   const types = [
     ...new Set(
@@ -99,6 +101,10 @@ const StationInfo = ({
       : null;
 
   const candidates: (Fact | null)[] = [
+    meta?.open24x7
+      ? { value: CARD_COPY.open24x7, label: DETAILS_COPY.hours, color: t.colors.successText }
+      : null,
+    meta?.ago ? { value: meta.ago, label: DETAILS_COPY.lastUsed } : null,
     station.chargers.length
       ? { value: pad2(station.chargers.length), label: DETAILS_COPY.chargerCount }
       : null,
@@ -170,7 +176,13 @@ const StationInfo = ({
               key={fact.label}
               style={[styles.grow, card, { gap: t.space[1] / 2, padding: t.space[3] }]}
             >
-              <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
+              <AppText
+                variant="headline"
+                tabular
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={fact.color ? { color: fact.color } : undefined}
+              >
                 {fact.value}
               </AppText>
               <AppText variant="caption" tone="secondary">

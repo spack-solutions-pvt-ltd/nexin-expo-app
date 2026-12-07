@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking } from 'react-native';
 
 import { openLegal, useAuth } from '@/features/auth';
@@ -11,7 +11,11 @@ import { useAction } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { profileApi } from '../api/profile.api';
-import { DELETE_ACCOUNT_API_ENABLED, DELETE_COPY } from '../constants/profile.constants';
+import {
+  DELETE_ACCOUNT_API_ENABLED,
+  DELETE_COPY,
+  DIALOG_CLOSE_FALLBACK_MS,
+} from '../constants/profile.constants';
 import { deletionPath } from '../utils/profile';
 
 // The one place that decides how an account gets deleted, so switching to DELETE /profile
@@ -28,6 +32,24 @@ export const useDeleteAccount = () => {
     supportUrl: config.links.support,
     supportEmail: config.contact.email,
   });
+
+  const handover = useRef<(() => Promise<void>) | null>(null);
+  const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const closed = () => {
+    clearTimeout(fallback.current);
+    const next = handover.current;
+    handover.current = null;
+    if (next) void next();
+  };
+
+  // Close the dialog, then hand over to the browser or mail app once it is gone.
+  const closeThen = (next: () => Promise<void>) => {
+    if (handover.current) return;
+    handover.current = next;
+    setOpen(false);
+    fallback.current = setTimeout(closed, DIALOG_CLOSE_FALLBACK_MS);
+  };
 
   const contactSupport = async (url: string | null, email: string | null) => {
     if (url) return openLegal(url);
@@ -46,13 +68,11 @@ export const useDeleteAccount = () => {
     if (remove.isPending) return;
 
     if (path.kind === 'web') {
-      setOpen(false);
-      await openLegal(path.url);
+      closeThen(() => openLegal(path.url));
       return;
     }
     if (path.kind === 'support') {
-      setOpen(false);
-      await contactSupport(path.url, path.email);
+      closeThen(() => contactSupport(path.url, path.email));
       return;
     }
 
@@ -71,6 +91,7 @@ export const useDeleteAccount = () => {
     ask: () => setOpen(true),
     cancel: () => setOpen(false),
     confirm: () => void confirm(),
+    closed,
     deleting: remove.isPending,
     message: path.kind === 'support' ? DELETE_COPY.support : DELETE_COPY.web,
     confirmLabel: path.kind === 'support' ? DELETE_COPY.contactSupport : DELETE_COPY.confirm,

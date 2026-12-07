@@ -4,6 +4,27 @@ import type { ConnectorState } from '@brand/schema';
 
 type NumberLike = number | string | null | undefined;
 
+type Flag = boolean | number | string | null | undefined;
+
+// TODO(backend): no endpoint sends these yet (OPEN_QUESTIONS #47). The app reads any of these
+// names, so whichever the backend picks works without an app change.
+export type StationMetaDto = {
+  lastUsedAt?: NumberLike;
+  lastUsed?: NumberLike;
+  lastChargedAt?: NumberLike;
+  lastSessionAt?: NumberLike;
+  lastTransactionAt?: NumberLike;
+  isOpen24x7?: Flag;
+  is24x7?: Flag;
+  open24x7?: Flag;
+  is24Hours?: Flag;
+  alwaysOpen?: Flag;
+  openingTime?: string | null;
+  closingTime?: string | null;
+  openTime?: string | null;
+  closeTime?: string | null;
+};
+
 type StationLocationDto = {
   latitude?: NumberLike;
   longitude?: NumberLike;
@@ -21,7 +42,7 @@ export type StationPinDto = {
   stationLocation?: StationLocationDto;
 };
 
-export type NearbyStationDto = {
+export type NearbyStationDto = StationMetaDto & {
   id: number | string;
   name?: string | null;
   distance?: NumberLike;
@@ -56,6 +77,10 @@ export type NearbyStation = Coordinates & {
   maxPowerKw: number | null;
   pricePerKwhPaise: number | null;
   status: StationStatus;
+  // Epoch ms of the last session; null hides "Last used".
+  lastUsedAt: number | null;
+  // Only `true` shows "Open 24/7"; null means the API didn't say.
+  open24x7: boolean | null;
 };
 
 export type StationSearchQuery = {
@@ -101,7 +126,7 @@ type ChargerDto = {
   connectors?: ConnectorDto[] | null;
 };
 
-export type StationDetailsDto = {
+export type StationDetailsDto = StationMetaDto & {
   id: number | string;
   name?: string | null;
   status?: string | null;
@@ -170,4 +195,6 @@ export type StationDetails = Coordinates & {
   amenities: string[];
   imageUrls: string[];
   chargers: Charger[];
+  lastUsedAt: number | null;
+  open24x7: boolean | null;
 };

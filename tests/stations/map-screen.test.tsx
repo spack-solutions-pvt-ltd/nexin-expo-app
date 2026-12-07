@@ -63,6 +63,8 @@ const nearby = (id: string, name: string, latitude: number, longitude: number) =
   maxPowerKw: 60,
   pricePerKwhPaise: 1800,
   status: 'available' as const,
+  lastUsedAt: null,
+  open24x7: null,
 });
 
 jest.mock('@/features/stations/api/stations.api', () => ({

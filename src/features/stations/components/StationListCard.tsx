@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -11,6 +11,7 @@ import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
 import { CARD_COPY, moreCells } from '../constants/stations.constants';
+import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
 import { listAvailability } from '../utils/list';
@@ -30,7 +31,7 @@ type StationListCardProps = {
 
 type SpecTokenProps = {
   label: string;
-  bolt?: boolean;
+  icon?: 'bolt' | 'clock';
 };
 
 // More connectors than this collapse into a "+N" after the cells.
@@ -51,8 +52,12 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   }
 };
 
-const SpecToken = ({ label, bolt }: SpecTokenProps) => {
+// Power and price on grey; "Open 24/7" on soft green, so it reads as good news at a glance.
+const SpecToken = ({ label, icon }: SpecTokenProps) => {
   const t = useTheme();
+  const open = icon === 'clock';
+  const ink = open ? t.colors.successText : t.colors.accentText;
+  const iconSize = t.icon.meta - 4;
 
   return (
     <View
@@ -63,19 +68,19 @@ const SpecToken = ({ label, bolt }: SpecTokenProps) => {
           height: t.space[5],
           paddingHorizontal: t.space[2],
           borderRadius: t.radius.pill,
-          backgroundColor: t.colors.surfaceSunken,
+          backgroundColor: open ? t.colors.successSoft : t.colors.surfaceSunken,
         },
       ]}
     >
-      {bolt ? (
-        <Zap
-          color={t.colors.accentText}
-          fill={t.colors.accentText}
-          size={t.icon.meta - 4}
-          strokeWidth={t.icon.stroke}
-        />
+      {icon === 'bolt' ? (
+        <Zap color={ink} fill={ink} size={iconSize} strokeWidth={t.icon.stroke} />
       ) : null}
-      <AppText variant="caption" tabular>
+      {open ? <Clock color={ink} size={iconSize} strokeWidth={t.icon.stroke} /> : null}
+      <AppText
+        variant="caption"
+        tabular
+        style={open ? { fontFamily: t.type.headline.fontFamily, color: ink } : undefined}
+      >
         {label}
       </AppText>
     </View>
@@ -94,6 +99,9 @@ const StationListCard = ({
 }: StationListCardProps) => {
   const t = useTheme();
   const availability = listAvailability(station);
+  const meta = useStationMeta(station);
+  const hasSpecs =
+    station.maxPowerKw !== null || station.pricePerKwhPaise !== null || meta?.open24x7;
   const tone = toneColors(t, availability.tone);
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
@@ -136,14 +144,15 @@ const StationListCard = ({
               </AppText>
             ) : null}
           </View>
-          {station.maxPowerKw !== null || station.pricePerKwhPaise !== null ? (
-            <View style={[styles.row, { gap: t.space[1] + t.space[1] / 2 }]}>
+          {hasSpecs ? (
+            <View style={[styles.row, styles.wrap, { gap: t.space[1] + t.space[1] / 2 }]}>
               {station.maxPowerKw !== null ? (
-                <SpecToken label={`${station.maxPowerKw} kW`} bolt />
+                <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
               ) : null}
               {station.pricePerKwhPaise !== null ? (
                 <SpecToken label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`} />
               ) : null}
+              {meta?.open24x7 ? <SpecToken label={CARD_COPY.open24x7} icon="clock" /> : null}
             </View>
           ) : null}
         </View>
@@ -198,12 +207,18 @@ const StationListCard = ({
               ) : null}
             </View>
           ) : null}
-          <AppText
-            variant="caption"
-            numberOfLines={1}
-            style={{ fontFamily: t.type.headline.fontFamily, color: tone.ink }}
-          >
-            {availability.label}
+          <AppText variant="caption" numberOfLines={1}>
+            <AppText
+              variant="caption"
+              style={{ fontFamily: t.type.headline.fontFamily, color: tone.ink }}
+            >
+              {availability.label}
+            </AppText>
+            {meta?.lastUsed ? (
+              <AppText variant="caption" tone="tertiary" tabular>
+                {`  ·  ${meta.lastUsed}`}
+              </AppText>
+            ) : null}
           </AppText>
         </View>
 
@@ -252,6 +267,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  wrap: {
+    flexWrap: 'wrap',
   },
   top: {
     flexDirection: 'row',

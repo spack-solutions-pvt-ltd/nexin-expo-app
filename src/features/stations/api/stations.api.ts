@@ -20,6 +20,7 @@ import type {
 } from '../types/stations.types';
 import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { toFilterParams } from '../utils/filters';
+import { readLastUsed, readOpen24x7 } from '../utils/meta';
 import { liveStationStatus, toStationStatus } from '../utils/status';
 
 type NumberLike = number | string | null | undefined;
@@ -78,6 +79,8 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     maxPowerKw: toNumber(dto.maxPowerOutput),
     pricePerKwhPaise: price === null ? null : rupeesToPaise(price),
     status: liveStationStatus(dto.status ?? dto.stationStatus, availableConnectors),
+    lastUsedAt: readLastUsed(dto),
+    open24x7: readOpen24x7(dto),
   };
 };
 
@@ -136,6 +139,8 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     amenities: (dto.amenities ?? []).map(item => text(item.name)).filter(isPresent),
     imageUrls: (dto.stationMedia ?? []).map(media => webUrl(media.url)).filter(isPresent),
     chargers,
+    lastUsedAt: readLastUsed(dto),
+    open24x7: readOpen24x7(dto),
   };
 };
 

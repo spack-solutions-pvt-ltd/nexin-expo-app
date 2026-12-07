@@ -302,6 +302,7 @@ const ProfileScreen = () => {
         cancelLabel={DELETE_COPY.cancel}
         onConfirm={deletion.confirm}
         onCancel={deletion.cancel}
+        onClosed={deletion.closed}
         loading={deletion.deleting}
         destructive
       />

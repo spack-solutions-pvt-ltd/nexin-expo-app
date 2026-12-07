@@ -280,6 +280,8 @@ describe('StationDetailsScreen', () => {
       maxPowerKw: 60,
       pricePerKwhPaise: 1800,
       status: 'available' as const,
+      lastUsedAt: null,
+      open24x7: null,
     };
 
     it("shows the tapped card's name at once and the chargers when they land", async () => {

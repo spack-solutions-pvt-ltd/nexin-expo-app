@@ -17,6 +17,8 @@ export type AppDialogProps = {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel?: () => void;
+  // Fires once the dialog is fully gone; iOS can't present anything (a browser) before that.
+  onClosed?: () => void;
   destructive?: boolean;
   loading?: boolean;
   icon?: LucideIcon;
@@ -30,6 +32,7 @@ const AppDialog = ({
   cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
+  onClosed,
   destructive,
   loading,
   icon: Icon,
@@ -43,6 +46,7 @@ const AppDialog = ({
       animationType="fade"
       statusBarTranslucent
       onRequestClose={onCancel}
+      onDismiss={onClosed}
       onShow={() => {
         if (destructive) haptics.warning();
       }}

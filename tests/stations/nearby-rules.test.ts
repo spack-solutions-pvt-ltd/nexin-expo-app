@@ -14,6 +14,8 @@ const station = (over: Partial<NearbyStation>): NearbyStation => ({
   maxPowerKw: 60,
   pricePerKwhPaise: 1800,
   status: 'available',
+  lastUsedAt: null,
+  open24x7: null,
   ...over,
 });
 

@@ -27,5 +27,7 @@ export function toFavouriteCard(
     connectorTypes: [...new Set(types)],
     maxPowerKw: powers.length ? Math.max(...powers) : null,
     pricePerKwhPaise: prices.length ? Math.min(...prices) : null,
+    lastUsedAt: details?.lastUsedAt ?? null,
+    open24x7: details?.open24x7 ?? null,
   };
 }

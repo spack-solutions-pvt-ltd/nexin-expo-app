@@ -9,6 +9,8 @@ export const CLUSTER_RADIUS_PX = 60;
 export const MARKER_TRACK_MS = 500;
 export const CLUSTER_MAX_ZOOM = 16;
 export const MY_LOCATION_ZOOM_DELTA = 0.01;
+// iOS Google Maps reads an unset maxZoom as 0 and crashes when minZoom is above it.
+export const MAP_MAX_ZOOM = 20;
 
 export const ERROR_TOAST_COOLDOWN_MS = 3_000;
 
@@ -95,7 +97,17 @@ export const CARD_COPY = {
   distance: 'Distance',
   drive: 'Drive',
   perKwh: 'per kWh',
+  lastUsed: 'Last used',
+  justNow: 'just now',
+  open24x7: 'Open 24/7',
 } as const;
+
+// TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47). Flip on to see the design
+// with sample values; never ship it on.
+export const STATION_META_PREVIEW = false;
+
+// "Last used" older than this says nothing useful, so it hides.
+export const LAST_USED_MAX_DAYS = 30;
 
 export const FILTERS_COPY = {
   title: 'Filters',
@@ -124,6 +136,8 @@ export const DETAILS_COPY = {
   chargers: 'Chargers',
   tip: 'Tap a connector to start charging',
   amenities: 'Amenities',
+  hours: 'Hours',
+  lastUsed: 'Last used',
   noChargers: 'No chargers listed yet',
   noChargersBody: 'This station has no chargers to show right now.',
   loadError: "Couldn't load this station",

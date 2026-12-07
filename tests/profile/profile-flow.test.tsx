@@ -11,6 +11,7 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { markOnboardingDone } from '@/features/auth/utils/authFlow';
 import { EditProfileScreen, ProfileScreen } from '@/features/profile';
 import { profileApi } from '@/features/profile/api/profile.api';
+import { DIALOG_CLOSE_FALLBACK_MS } from '@/features/profile/constants/profile.constants';
 import type { ProfileStats } from '@/features/profile/types/profile.types';
 import { toast } from '@/shared/utils/toast';
 
@@ -140,8 +141,13 @@ describe('Profile tab', () => {
     await fireEvent.press(screen.getByText('Delete Account'));
     expect(screen.getByText('Delete your account?')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Confirm' })));
+    expect(openBrowser).not.toHaveBeenCalled();
 
-    expect(openBrowser).toHaveBeenCalledWith(brand.deleteAccountUrl);
+    // No real Modal here to report it closed, so the page opens on the fallback timer.
+    await waitFor(
+      () => expect(openBrowser).toHaveBeenCalledWith(brand.deleteAccountUrl, { createTask: false }),
+      { timeout: DIALOG_CLOSE_FALLBACK_MS * 2 },
+    );
   });
 });
 

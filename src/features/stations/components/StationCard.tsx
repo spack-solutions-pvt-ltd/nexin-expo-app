@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Navigation, Zap } from 'lucide-react-native';
+import { Clock, History, Navigation, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -13,6 +13,7 @@ import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 
 import { CARD_COPY, MAX_ETA_KM } from '../constants/stations.constants';
+import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance, formatEta } from '../utils/geo';
 import { availabilityOf, pinColorKey, STATUS_LABEL } from '../utils/status';
@@ -46,6 +47,8 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
   const availability = availabilityOf(station);
   const stats = footerStats(station);
   const statusColor = t.colors.connector[pinColorKey(station.status)];
+  const meta = useStationMeta(station);
+  const iconSize = t.icon.meta - 4;
 
   const pill = {
     height: pillHeight(t),
@@ -73,16 +76,31 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
       ]}
     >
       <View style={[styles.row, styles.between]}>
-        <View style={[styles.row, pill, { backgroundColor: t.colors.surface }]}>
-          <View
-            style={{
-              width: t.space[2],
-              height: t.space[2],
-              borderRadius: t.radius.pill,
-              backgroundColor: statusColor,
-            }}
-          />
-          <AppText variant="caption">{STATUS_LABEL[station.status]}</AppText>
+        <View style={[styles.row, { gap: t.space[2] }]}>
+          <View style={[styles.row, pill, { backgroundColor: t.colors.surface }]}>
+            <View
+              style={{
+                width: t.space[2],
+                height: t.space[2],
+                borderRadius: t.radius.pill,
+                backgroundColor: statusColor,
+              }}
+            />
+            <AppText variant="caption">{STATUS_LABEL[station.status]}</AppText>
+          </View>
+          {meta?.open24x7 ? (
+            <View
+              style={[styles.row, pill, { gap: t.space[1], backgroundColor: t.colors.successSoft }]}
+            >
+              <Clock color={t.colors.successText} size={iconSize} strokeWidth={t.icon.stroke} />
+              <AppText
+                variant="caption"
+                style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.successText }}
+              >
+                {CARD_COPY.open24x7}
+              </AppText>
+            </View>
+          ) : null}
         </View>
 
         {station.maxPowerKw !== null ? (
@@ -108,13 +126,21 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
 
       <View style={[styles.row, { height: artSize(t), gap: t.space[3] }]}>
         <View style={styles.grow}>
-          <AppText variant="headline" numberOfLines={2}>
+          <AppText variant="headline" numberOfLines={meta?.lastUsed ? 1 : 2}>
             {station.name}
           </AppText>
           {station.address ? (
             <AppText variant="caption" tone="secondary" numberOfLines={1}>
               {station.address}
             </AppText>
+          ) : null}
+          {meta?.lastUsed ? (
+            <View style={[styles.row, { gap: t.space[1], marginTop: t.space[1] }]}>
+              <History color={t.colors.textTertiary} size={iconSize} strokeWidth={t.icon.stroke} />
+              <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+                {meta.lastUsed}
+              </AppText>
+            </View>
           ) : null}
         </View>
         <ChargerArt size={artSize(t)} glow={statusColor} />

@@ -10,6 +10,7 @@ import { useTheme } from '@/shared/theme';
 
 import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 
+import { MAP_MAX_ZOOM } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
 import { zoomForWidth } from '../utils/geo';
@@ -63,6 +64,7 @@ const StationMap = ({
       initialRegion={initialRegion}
       // The map opens at its widest: people can zoom in from there, never further out.
       minZoomLevel={zoomForWidth(brand.defaultRegion.lngDelta, width)}
+      maxZoomLevel={MAP_MAX_ZOOM}
       mapPadding={padding}
       showsUserLocation={showUserDot}
       showsMyLocationButton={false}
