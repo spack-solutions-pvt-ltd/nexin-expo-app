@@ -1,19 +1,14 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Lock, TicketPercent } from 'lucide-react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { Lock } from 'lucide-react-native';
+import Animated from 'react-native-reanimated';
 
-import {
-  AppButton,
-  AppErrorState,
-  AppBackButton,
-  AppScreen,
-  AppSkeleton,
-  AppText,
-} from '@/shared/components';
+import { AppBackButton, AppButton, AppScreen, AppText } from '@/shared/components';
 
 import AmountHero from '../components/AmountHero';
-import CouponCard from '../components/CouponCard';
+import CouponBreakdown from '../components/CouponBreakdown';
+import CouponList from '../components/CouponList';
+import PaymentOverlay from '../components/PaymentOverlay';
 import PaymentResultSheet from '../components/PaymentResultSheet';
 import SecureStrip from '../components/SecureStrip';
 
@@ -24,53 +19,10 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { ADD_MONEY_COPY, WALLET_HREF } from '../constants/wallet.constants';
 import { useAddMoney } from '../hooks/useAddMoney';
-import { isCouponEligible, MIN_TOP_UP_PAISE, quickAmountsPaise } from '../utils/amount';
+import { MIN_TOP_UP_PAISE, quickAmountsPaise } from '../utils/amount';
 
 type AddMoneyScreenProps = {
   initialAmount?: string;
-};
-
-type BreakdownRowProps = {
-  label: string;
-  value: string;
-  badge?: string;
-  strong?: boolean;
-  tone?: 'primary' | 'success';
-};
-
-const BreakdownRow = ({ label, value, badge, strong, tone = 'primary' }: BreakdownRowProps) => {
-  const t = useTheme();
-  const valueStyle = { fontFamily: t.type.headline.fontFamily };
-
-  return (
-    <View style={[styles.row, { gap: t.space[2] }]}>
-      <AppText variant={strong ? 'subhead' : 'caption'} tone={strong ? 'primary' : 'secondary'}>
-        {label}
-      </AppText>
-      {badge ? (
-        <View
-          style={{
-            paddingHorizontal: t.space[2],
-            paddingVertical: t.space[1] / 2,
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors.accentSoft,
-          }}
-        >
-          <AppText variant="caption" tone="accent">
-            {badge}
-          </AppText>
-        </View>
-      ) : null}
-      <View style={styles.grow} />
-      <AppText
-        variant="subhead"
-        tabular
-        style={[valueStyle, tone === 'success' && { color: t.colors.successText }]}
-      >
-        {value}
-      </AppText>
-    </View>
-  );
 };
 
 // Add Money (BLUEPRINT D3): a big amount field with quick amounts, the coupon breakdown and
@@ -84,84 +36,6 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
     money.valid && money.amountPaise > 0
       ? ADD_MONEY_COPY.payAmount(formatPaise(money.amountPaise))
       : ADD_MONEY_COPY.pay;
-
-  const coupons = (() => {
-    if (!money.couponsOn) return null;
-    if (money.couponsLoading) {
-      return (
-        <View style={{ gap: t.space[3] }}>
-          <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-        </View>
-      );
-    }
-    if (money.couponsFailed) {
-      return (
-        <AppErrorState
-          message={ADD_MONEY_COPY.couponsError}
-          onRetry={money.retryCoupons}
-          retryLabel={ADD_MONEY_COPY.tryAgain}
-        />
-      );
-    }
-    if (!money.coupons.length) {
-      return (
-        <View
-          style={[
-            styles.row,
-            {
-              gap: t.space[3],
-              padding: t.space[3],
-              borderRadius: t.radius.card,
-              borderWidth: t.layout.hairline,
-              borderStyle: 'dashed',
-              borderColor: t.colors.borderStrong,
-            },
-          ]}
-        >
-          <View
-            style={[
-              styles.center,
-              {
-                width: t.space[10],
-                height: t.space[10],
-                borderRadius: t.radius.pill,
-                backgroundColor: t.colors.accentSoft,
-              },
-            ]}
-          >
-            <TicketPercent
-              color={t.colors.accentText}
-              size={t.icon.control}
-              strokeWidth={t.icon.stroke}
-            />
-          </View>
-          <View style={styles.grow}>
-            <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
-              {ADD_MONEY_COPY.noCoupons}
-            </AppText>
-            <AppText variant="caption" tone="secondary">
-              {ADD_MONEY_COPY.noCouponsBody}
-            </AppText>
-          </View>
-        </View>
-      );
-    }
-    return (
-      <View style={{ gap: t.space[3] }}>
-        {money.coupons.map((coupon, index) => (
-          <Animated.View key={coupon.id} entering={riseIn(3 + index)}>
-            <CouponCard
-              coupon={coupon}
-              eligible={isCouponEligible(coupon, money.amountPaise)}
-              applied={money.coupon?.id === coupon.id}
-              onPress={money.toggleCoupon}
-            />
-          </Animated.View>
-        ))}
-      </View>
-    );
-  })();
 
   return (
     <>
@@ -208,33 +82,12 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
         </Animated.View>
 
         {money.coupon && money.bonusPaise > 0 ? (
-          <Animated.View
-            entering={FadeIn.duration(t.motion.duration)}
-            exiting={FadeOut.duration(t.motion.durationFast)}
-            style={{
-              gap: t.space[3],
-              padding: t.space[4],
-              borderRadius: t.radius.card,
-              backgroundColor: t.colors.surfaceRaised,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-            }}
-          >
-            <AppText variant="headline">{ADD_MONEY_COPY.breakdown}</AppText>
-            <BreakdownRow label={ADD_MONEY_COPY.amount} value={formatPaise(money.amountPaise)} />
-            <BreakdownRow
-              label={ADD_MONEY_COPY.couponDiscount}
-              badge={ADD_MONEY_COPY.couponBadge(money.coupon.code, money.coupon.cashbackPercent)}
-              value={`+${formatPaise(money.bonusPaise)}`}
-              tone="success"
-            />
-            <View style={{ height: t.layout.hairline, backgroundColor: t.colors.border }} />
-            <BreakdownRow
-              label={ADD_MONEY_COPY.totalCredits}
-              value={formatPaise(money.totalPaise)}
-              strong
-            />
-          </Animated.View>
+          <CouponBreakdown
+            coupon={money.coupon}
+            amountPaise={money.amountPaise}
+            bonusPaise={money.bonusPaise}
+            totalPaise={money.totalPaise}
+          />
         ) : null}
 
         {money.couponsOn ? (
@@ -247,7 +100,15 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
             >
               {ADD_MONEY_COPY.coupons}
             </AppText>
-            {coupons}
+            <CouponList
+              coupons={money.coupons}
+              loading={money.couponsLoading}
+              failed={money.couponsFailed}
+              appliedId={money.coupon?.id ?? null}
+              amountPaise={money.amountPaise}
+              onRetry={money.retryCoupons}
+              onToggle={money.toggleCoupon}
+            />
           </Animated.View>
         ) : null}
         <Animated.View entering={riseIn(4)}>
@@ -255,33 +116,7 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
         </Animated.View>
       </AppScreen>
 
-      {money.step === 'ordering' || money.step === 'verifying' ? (
-        <Animated.View
-          entering={FadeIn.duration(t.motion.durationFast)}
-          exiting={FadeOut.duration(t.motion.durationFast)}
-          style={[
-            StyleSheet.absoluteFill,
-            styles.center,
-            { gap: t.space[3], backgroundColor: t.colors.overlay },
-          ]}
-          accessibilityLiveRegion="polite"
-        >
-          <View
-            style={[
-              styles.center,
-              {
-                gap: t.space[3],
-                padding: t.space[6],
-                borderRadius: t.radius.sheet,
-                backgroundColor: t.colors.surfaceRaised,
-              },
-            ]}
-          >
-            <ActivityIndicator color={t.colors.accentText} />
-            <AppText variant="subhead">{ADD_MONEY_COPY.processing}</AppText>
-          </View>
-        </Animated.View>
-      ) : null}
+      {money.step === 'ordering' || money.step === 'verifying' ? <PaymentOverlay /> : null}
 
       <PaymentResultSheet
         outcome={money.outcome}
@@ -302,12 +137,5 @@ const styles = StyleSheet.create({
   overline: {
     textTransform: 'uppercase',
     letterSpacing: 1,
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  grow: {
-    flex: 1,
   },
 });
