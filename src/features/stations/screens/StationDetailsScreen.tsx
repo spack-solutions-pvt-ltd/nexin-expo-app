@@ -7,23 +7,17 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { PlugZap } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppSegmentedControl,
-  AppSkeleton,
-  AppText,
-} from '@/shared/components';
+import { AppErrorState } from '@/shared/components';
 
-import ChargerGroup from '../components/ChargerGroup';
+import DetailsLoading from '../components/DetailsLoading';
+import DetailsTabContent from '../components/DetailsTabContent';
+import DetailsTabs from '../components/DetailsTabs';
 import DetailsTopBar, { topBarSpace } from '../components/DetailsTopBar';
 import MapsChooserSheet from '../components/MapsChooserSheet';
 import StationHero from '../components/StationHero';
-import StationInfo from '../components/StationInfo';
 import StationSummary from '../components/StationSummary';
 
 import { useTheme } from '@/shared/theme';
@@ -31,14 +25,13 @@ import { useTheme } from '@/shared/theme';
 import { getErrorMessage } from '@/core/api';
 import { riseIn } from '@/shared/utils/motion';
 
-import { DETAILS_COPY, pad2, type DetailsTab } from '../constants/stations.constants';
+import { DETAILS_COPY, type DetailsTab } from '../constants/stations.constants';
 import { useFocusedStatusBar } from '../hooks/useFocusedStatusBar';
 import { useHeaderReveal } from '../hooks/useHeaderReveal';
 import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
 import { useStationDetails } from '../hooks/useStationDetails';
 import { useStickyTabs } from '../hooks/useStickyTabs';
-import { freeConnectors } from '../utils/connector';
 import { pinColorKey, STATUS_LABEL } from '../utils/status';
 
 type StationDetailsScreenProps = {
@@ -97,15 +90,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   if (details.loading) {
     return (
       <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-        <View testID="station-details-loading">
-          <AppSkeleton height={heroHeight} radius={t.radius.sheet} />
-        </View>
-        <View style={{ gap: t.space[3], padding: t.layout.screenPadding }}>
-          <AppSkeleton width="70%" height={Number(t.type.display.lineHeight)} />
-          <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-          <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] * 4} radius={t.radius.sheet} />
-        </View>
+        <DetailsLoading heroHeight={heroHeight} />
         {topBar}
       </View>
     );
@@ -132,19 +117,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   };
 
   const tabsBar = (
-    <AppSegmentedControl
-      segments={[
-        {
-          value: 'chargers',
-          label: DETAILS_COPY.chargers,
-          badge: details.chargers.length ? pad2(details.chargers.length) : undefined,
-        },
-        { value: 'info', label: DETAILS_COPY.info },
-      ]}
-      value={tab}
-      onChange={selectTab}
-      accessibilityLabel={DETAILS_COPY.sections}
-    />
+    <DetailsTabs tab={tab} chargerCount={details.chargers.length} onChange={selectTab} />
   );
 
   return (
@@ -212,57 +185,21 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
           }}
         >
           <Animated.View key={tab} entering={riseIn(0)} style={{ gap: t.space[2] }}>
-            {details.partialError ? (
-              <AppErrorState
-                title={DETAILS_COPY.loadError}
-                message={getErrorMessage(details.partialError)}
-                onRetry={details.retry}
-                retryLabel={DETAILS_COPY.retry}
-              />
-            ) : details.partial ? (
-              <View testID="station-details-partial" style={{ gap: t.space[2] }}>
-                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-              </View>
-            ) : tab === 'chargers' ? (
-              details.chargers.length ? (
-                <>
-                  {details.chargers.some(charger => freeConnectors(charger) > 0) ? (
-                    <AppText
-                      variant="caption"
-                      tone="secondary"
-                      style={{ paddingHorizontal: t.space[1] }}
-                    >
-                      {DETAILS_COPY.tip}
-                    </AppText>
-                  ) : null}
-                  {details.chargers.map((charger, index) => (
-                    <ChargerGroup
-                      key={charger.id}
-                      charger={charger}
-                      index={index}
-                      onConnectorPress={details.openConnector}
-                      onCopyId={details.copyChargerId}
-                    />
-                  ))}
-                </>
-              ) : (
-                <AppEmptyState
-                  icon={PlugZap}
-                  title={DETAILS_COPY.noChargers}
-                  description={DETAILS_COPY.noChargersBody}
-                />
-              )
-            ) : (
-              <StationInfo
-                station={station}
-                distance={details.distance}
-                eta={details.eta}
-                onCopyAddress={details.copyAddress}
-                onCall={details.call}
-                onDirections={details.openDirections}
-              />
-            )}
+            <DetailsTabContent
+              tab={tab}
+              station={station}
+              chargers={details.chargers}
+              partial={details.partial}
+              partialError={details.partialError}
+              distance={details.distance}
+              eta={details.eta}
+              onRetry={details.retry}
+              onConnectorPress={details.openConnector}
+              onCopyChargerId={details.copyChargerId}
+              onCopyAddress={details.copyAddress}
+              onCall={details.call}
+              onDirections={details.openDirections}
+            />
           </Animated.View>
         </View>
       </Animated.ScrollView>
