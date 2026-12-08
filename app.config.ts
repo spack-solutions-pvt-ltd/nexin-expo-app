@@ -7,6 +7,7 @@
 // hook lets brand/*.ts load. Must stay the first import.
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
+import { withSentry } from '@sentry/react-native/expo';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import 'tsx/cjs';
@@ -233,6 +234,8 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
       googleOnIos: Boolean(process.env.GOOGLE_MAPS_IOS_KEY),
       googleOnAndroid: Boolean(process.env.GOOGLE_MAPS_ANDROID_KEY),
     },
+    // Release crash reports. No DSN (a local build, a client without Sentry) means Sentry is off.
+    sentry: { dsn: process.env.SENTRY_DSN || null },
     ...(brand.easProjectId ? { eas: { projectId: brand.easProjectId } } : {}),
   },
 });
@@ -240,7 +243,12 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
 // React Native Firebase is autolinked even when push is off, so every build needs the fix.
 // Release builds must then run with the APP_ENV this project was generated for.
 export default (context: ConfigContext): ExpoConfig =>
-  withIosReleaseEnv(withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }), {
-    appEnv: APP_ENV,
-    bundleId: iosBundleId,
-  });
+  withSentry(
+    withIosReleaseEnv(
+      withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }),
+      { appEnv: APP_ENV, bundleId: iosBundleId },
+    ),
+    // Source map upload reads SENTRY_AUTH_TOKEN from the build env; org and project fall back to
+    // SENTRY_ORG / SENTRY_PROJECT when unset, so nothing about Sentry lives in the repo.
+    { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
+  );

@@ -20,7 +20,8 @@ Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 | 6a     | Charging Summary (C2) and the map's nearby sheet                                          | Phase 6 (part)            | Merged to `main` (PR #9)                                                            |
 | 6b     | Start, socket, QR Scanner, Active Charging, Session Summary, Auto Charge (C1, C3, C4, C6) | Phase 6 (rest)            | C1, start, socket, C3, stop, Resume bar merged; C4 and C6 on `feat/session-summary` |
 | 8      | Fleet Home, Sessions, Invoice, Profile, Edit Profile (F3-F7)                              | Phase 8 (rest)            | Not started; Fleet Home is a placeholder                                            |
-| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Not started                                                                         |
+| 9      | Push (FCM), deep links, update prompt, Sentry, store builds                               | Phase 9                   | Push and the update prompt built; Sentry added in Phase 0 cleanup; deep links open  |
+| P0     | Cleanup: AGENTS.md rulebook, logging, Sentry, expo-dev-client, unused packages            | Phase 0 (restructure)     | Branch `phase-0-cleanup`, waiting for "merge"                                       |
 
 Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance are merged
 (PR #10).
@@ -32,8 +33,8 @@ Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance
 - C4 and C6 are built on `feat/session-summary`; not yet run on a device or against a real
   stop. Auto charge waits on #40 (PUT or POST).
 - Run docs/SIMULATOR_CHECKLIST.md end to end and record the payloads in OPEN_QUESTIONS #34-#39.
-- Starting a session stays development-only (`START_CHARGING_ENABLED`) until a real charger
-  is tested; QR format and manual charger id wait on #30.
+- Starting a session is on in every environment (`START_CHARGING_ENABLED = true`, commit
+  `9b63e1c`); QR format and manual charger id wait on #30.
 
 **Phase 8: fleet mode**
 
@@ -41,10 +42,9 @@ Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance
 
 **Phase 9: push, deep links, release**
 
-- `@react-native-firebase/messaging` (setup sends the native device token for now, #13),
-  notification channels, foreground display and tap routing.
+- Push is built (see "Push notifications" below); a real push on a device is not verified.
 - Deep links and iOS Associated Domains; test every path while logged out.
-- App update prompt from the backend `minVersion`; Sentry (not installed).
+- Sentry: set `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as EAS env vars.
 - EAS project id and owner (#2), store builds.
 - iOS Google Maps key: set `GOOGLE_MAPS_IOS_KEY` (EAS secret) and rebuild. Without it iOS uses
   Apple Maps, which ignores custom styles: the grayscale and dark maps show only on Android,
@@ -56,7 +56,6 @@ Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance
 - A returning user without location permission isn't sent to the permissions screen (2b).
 - Notifications are marked read on the device only (#29); the Profile bell has no badge (#22).
 - Station cards show the station's initial in the logo slot (#33).
-- `ComingSoonScreen` is exported from the profile feature but unused.
 
 **Not verified on a device**
 
@@ -1050,3 +1049,37 @@ and supports iPad, which this app does not.
   `release:ios:*` checks reject a project generated for another `APP_ENV`.
 
 **Not yet**: prebuild, an archive, an upload, a real push on an iPhone.
+
+## Phase 0 cleanup (branch `phase-0-cleanup`, 2026-12-08)
+
+Start of the restructure that docs/AUDIT.md (2026-12-08) planned. Expo Router stays.
+
+- **AGENTS.md** rewritten as the single rulebook: Expo Router navigation rules (typed routes,
+  groups, one URL per file, hrefs in constants), expo-dev-client for development, offline
+  banner + per-screen states (nothing may cover live charging), `/profile` owned by the Profile
+  tab, git and commit rules, writing style. The folder layout now lists every `src/core` file.
+- **docs/SPEC.md** created: the app flow, one entry per screen. **docs/AUDIT.md** section 11
+  lists the remaining rule breaks (R1–R14) with file:line.
+- **Logging restored** (`src/core/log.ts`): development prints to the console (redacted);
+  release sends warnings and errors to Sentry and drops debug and info. Fixes the 2 lint warnings.
+- **Sentry** (`@sentry/react-native ~8.28.1`): `src/core/sentry.ts` initialises it in release
+  builds only when `SENTRY_DSN` is set; the root layout is wrapped with `Sentry.wrap`.
+  `app.config.ts` applies `withSentry` with org/project from `SENTRY_ORG` / `SENTRY_PROJECT`;
+  source map upload uses `SENTRY_AUTH_TOKEN` from the build env. New `metro.config.js` uses
+  `getSentryExpoConfig`. Names added to `.env.example`. No Sentry value is in the repo.
+- **expo-dev-client** (`~58.0.22`): `npm start` = `expo start --dev-client`, `npm run start:go`
+  for Expo Go; the `development` EAS profile sets `developmentClient: true`.
+- **Removed** unused packages: `@expo/ui`, `expo-symbols`, `expo-device`, `react-native-web`,
+  `react-dom` (no imports found).
+- Jest: `@sentry/*` added to `transformIgnorePatterns`; `@sentry/react-native` is stubbed in
+  `jest.setup.ts` (the real SDK left timers running that kept Jest from exiting). Two logger
+  tests added in `tests/core/log.test.ts`.
+
+**Deviations**: `docs/SPEC.md` did not exist and was created. The blueprint text referred to in
+the phase prompt was not attached; AGENTS.md was rewritten from the current AGENTS.md,
+docs/BLUEPRINT.md and the decisions in the prompt.
+
+**Open questions**: none new. Sentry project and DSN must be created by the owner.
+
+**Verified**: tsc, expo lint (0 problems), jest (91 suites, 826 tests). Not yet: a dev-client
+build on a device, a release build with Sentry and source map upload.

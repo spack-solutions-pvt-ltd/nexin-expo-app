@@ -76,4 +76,10 @@ const pushExtra = z
   .parse(readExtra().push);
 export const pushEnabled = Platform.OS === 'ios' ? pushExtra.ios : pushExtra.enabled;
 
+// From SENTRY_DSN at build time (app.config.ts); null keeps Sentry off.
+export const sentryDsn = z
+  .object({ dsn: z.url().nullable() })
+  .catch({ dsn: null })
+  .parse(readExtra().sentry).dsn;
+
 export type { BrandConfig, ConnectorStatus } from '@brand/schema';

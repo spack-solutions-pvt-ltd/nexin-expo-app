@@ -111,3 +111,10 @@ jest.mock('expo-notifications', () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponseAsync: jest.fn(async () => null),
 }));
+
+// The real SDK starts timers on import that keep Jest from exiting; tests only need the calls.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  wrap: <T>(component: T) => component,
+  captureMessage: jest.fn(),
+}));

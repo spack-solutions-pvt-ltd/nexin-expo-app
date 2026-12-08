@@ -22,14 +22,16 @@ import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
 import { configureReachability } from '@/core/network';
+import { initSentry, wrapRoot } from '@/core/sentry';
 import { screenStatusBar } from '@/shared/utils/statusBar';
 import { AppToaster } from '@/shared/utils/toast';
 
+initSentry();
 void SplashScreen.preventAutoHideAsync();
 configureReachability();
 configureForegroundDisplay();
 
-export default function RootLayout() {
+function RootLayout() {
   const fonts = useBrandFonts();
 
   useEffect(() => {
@@ -61,6 +63,8 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default wrapRoot(RootLayout);
 
 function AppShell() {
   const t = useTheme();
