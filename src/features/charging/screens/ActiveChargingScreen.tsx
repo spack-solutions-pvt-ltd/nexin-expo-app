@@ -22,7 +22,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppButton, AppErrorState, AppSkeleton, AppText } from '@/shared/components';
+import { AppButton, AppErrorState, AppNotice, AppSkeleton, AppText } from '@/shared/components';
 
 import AutoChargeSheet from '../components/AutoChargeSheet';
 import BentoTile from '../components/BentoTile';
@@ -175,35 +175,14 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     return (
       <View style={[styles.grow, { gap: t.space[2] }]}>
         {!live.live ? (
-          <Animated.View
-            entering={riseIn(0)}
-            accessibilityRole="alert"
-            style={[
-              styles.row,
-              {
-                gap: t.space[3],
-                padding: t.space[3],
-                borderRadius: t.radius.control,
-                backgroundColor: t.colors.successSoft,
-              },
-            ]}
-          >
-            <CircleCheck
-              color={t.colors.successText}
-              size={t.icon.control}
-              strokeWidth={t.icon.stroke}
+          <Animated.View entering={riseIn(0)}>
+            <AppNotice
+              tone="success"
+              icon={CircleCheck}
+              title={SESSION_COPY.completedTitle}
+              body={SESSION_COPY.completedBody}
+              alert
             />
-            <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-              <AppText
-                variant="subhead"
-                style={{ color: t.colors.successText, fontFamily: t.type.headline.fontFamily }}
-              >
-                {SESSION_COPY.completedTitle}
-              </AppText>
-              <AppText variant="caption" tone="secondary">
-                {SESSION_COPY.completedBody}
-              </AppText>
-            </View>
           </Animated.View>
         ) : null}
 
@@ -279,25 +258,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
     if (stop.phase === 'slow') {
       return (
         <View style={{ gap: t.space[3] }}>
-          <View
-            accessibilityRole="alert"
-            style={{
-              gap: t.space[1],
-              padding: t.space[3],
-              borderRadius: t.radius.control,
-              backgroundColor: t.colors.warningSoft,
-            }}
-          >
-            <AppText
-              variant="subhead"
-              style={{ color: t.colors.warningText, fontFamily: t.type.headline.fontFamily }}
-            >
-              {STOP_COPY.slowTitle}
-            </AppText>
-            <AppText variant="caption" tone="secondary">
-              {STOP_COPY.slowBody}
-            </AppText>
-          </View>
+          <AppNotice tone="warning" title={STOP_COPY.slowTitle} body={STOP_COPY.slowBody} alert />
           <AppButton label={STOP_COPY.retry} onPress={stop.retry} fullWidth />
         </View>
       );

@@ -7,6 +7,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import {
   AppButton,
   AppErrorState,
+  AppNotice,
   AppPageHeader,
   AppScreen,
   AppSkeleton,
@@ -236,24 +237,7 @@ const InvoiceScreen = ({ id }: InvoiceScreenProps) => {
         </View>
       </Animated.View>
 
-      {!done ? (
-        <View
-          style={[
-            styles.row,
-            {
-              gap: t.space[2],
-              padding: t.space[3],
-              borderRadius: t.radius.control,
-              backgroundColor: t.colors.accentSoft,
-            },
-          ]}
-        >
-          <Info color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-          <AppText variant="caption" style={{ flex: 1, color: t.colors.accentText }}>
-            {INVOICE_COPY.activeNote}
-          </AppText>
-        </View>
-      ) : null}
+      {!done ? <AppNotice tone="info" icon={Info} body={INVOICE_COPY.activeNote} /> : null}
 
       <InvoiceSection title={INVOICE_COPY.session} lines={session} step={2} />
       <InvoiceSection title={INVOICE_COPY.location} lines={location} step={3} />

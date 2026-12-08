@@ -9,6 +9,7 @@ import {
   AppButton,
   AppDialog,
   AppFormInput,
+  AppNotice,
   AppPressable,
   AppScreen,
   AppText,
@@ -120,29 +121,12 @@ const EditProfileScreen = () => {
         footer={
           <View style={{ gap: t.space[2] }}>
             {edit.saveError ? (
-              <View
+              <AppNotice
                 testID="save-error"
-                style={[
-                  styles.row,
-                  {
-                    gap: t.space[3],
-                    padding: t.space[2],
-                    paddingLeft: t.space[3],
-                    borderRadius: t.radius.control,
-                    backgroundColor: t.colors.dangerSoft,
-                  },
-                ]}
-              >
-                <AppText variant="caption" style={[styles.grow, { color: t.colors.dangerText }]}>
-                  {edit.saveError}
-                </AppText>
-                <AppButton
-                  label={EDIT_COPY.retry}
-                  variant="secondary"
-                  size="medium"
-                  onPress={edit.submit}
-                />
-              </View>
+                tone="danger"
+                body={edit.saveError}
+                action={{ label: EDIT_COPY.retry, onPress: edit.submit }}
+              />
             ) : edit.blocker ? (
               <AppText variant="caption" tone="secondary" align="center">
                 {edit.blocker}
@@ -284,9 +268,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  grow: {
-    flex: 1,
   },
   overline: {
     textTransform: 'uppercase',

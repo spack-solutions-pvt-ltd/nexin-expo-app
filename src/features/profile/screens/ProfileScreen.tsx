@@ -7,9 +7,9 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  AppButton,
   AppDialog,
   AppFade,
+  AppNotice,
   AppPressable,
   AppSegmentedControl,
   AppText,
@@ -120,29 +120,12 @@ const ProfileScreen = () => {
         </Animated.View>
 
         {profile.countsFailed ? (
-          <View
+          <AppNotice
             testID="profile-error"
-            style={[
-              styles.row,
-              {
-                gap: t.space[3],
-                padding: t.space[2],
-                paddingLeft: t.space[3],
-                borderRadius: t.radius.control,
-                backgroundColor: t.colors.dangerSoft,
-              },
-            ]}
-          >
-            <AppText variant="caption" style={[styles.grow, { color: t.colors.dangerText }]}>
-              {PROFILE_COPY.loadError}
-            </AppText>
-            <AppButton
-              label={PROFILE_COPY.retry}
-              variant="secondary"
-              size="medium"
-              onPress={profile.retry}
-            />
-          </View>
+            tone="danger"
+            body={PROFILE_COPY.loadError}
+            action={{ label: PROFILE_COPY.retry, onPress: profile.retry }}
+          />
         ) : null}
 
         <Animated.View entering={riseIn(2)}>
