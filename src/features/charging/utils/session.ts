@@ -145,3 +145,73 @@ export function batteryRange(
   const end = shownBattery(session.stopSoc) ?? shownBattery(session.batteryPercent);
   return start !== null && end !== null ? { start, end } : null;
 }
+
+export type TileKey =
+  'amount' | 'energy' | 'power' | 'elapsed' | 'initialCharge' | 'evDemand' | 'startedTime';
+
+export type SessionTile = {
+  key: TileKey;
+  label: string;
+  value: string;
+  unit?: string;
+  note?: string;
+  fade?: boolean;
+};
+
+const MAX_TILES = 6;
+
+// The live screen's cards, two to a row: values the charger didn't send are dropped, six at most.
+export function sessionTiles(
+  session: ActiveSession,
+  saved: SessionLimit | null,
+  now: number,
+  locale: string,
+): SessionTile[][] {
+  const view = limitView(session, saved);
+  const startSoc = shownBattery(session.startSoc);
+  const kw = (n: number | null) => (n !== null ? n.toFixed(2) : null);
+  const gst = session.taxPercent ? SESSION_COPY.gst(String(session.taxPercent)) : undefined;
+
+  const tiles: (Omit<SessionTile, 'value'> & { value: string | null })[] = [
+    {
+      key: 'amount',
+      label: SESSION_COPY.amount,
+      value: formatPaise(session.spentPaise),
+      note:
+        [view.metric === 'amount' ? view.caption : null, gst].filter(Boolean).join(' · ') ||
+        undefined,
+    },
+    {
+      key: 'energy',
+      label: SESSION_COPY.energyConsumed,
+      value: formatKwh(session.kwh),
+      unit: 'kWh',
+      note: view.metric === 'energy' ? view.caption : undefined,
+    },
+    { key: 'power', label: SESSION_COPY.powerOffered, value: kw(session.powerKw), unit: 'kW' },
+    {
+      key: 'elapsed',
+      label: SESSION_COPY.elapsed,
+      value: elapsed(session.startedAt, now),
+      fade: false,
+    },
+    {
+      key: 'initialCharge',
+      label: SESSION_COPY.initialCharge,
+      value: startSoc !== null ? `${startSoc}%` : null,
+    },
+    { key: 'evDemand', label: SESSION_COPY.evDemand, value: kw(session.evDemandKw), unit: 'kW' },
+    {
+      key: 'startedTime',
+      label: SESSION_COPY.startedTime,
+      value: clockTime(session.startedAt, locale),
+    },
+  ];
+
+  const shown = tiles
+    .filter((tile): tile is SessionTile => tile.value !== null)
+    .slice(0, MAX_TILES);
+  const rows: SessionTile[][] = [];
+  for (let i = 0; i < shown.length; i += 2) rows.push(shown.slice(i, i + 2));
+  return rows;
+}
