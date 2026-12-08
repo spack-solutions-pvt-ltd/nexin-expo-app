@@ -2,10 +2,12 @@ import { StyleSheet, View } from 'react-native';
 
 import {
   Activity,
+  BatteryCharging,
   BatteryLow,
   Clock,
   Gauge,
   IndianRupee,
+  Plug,
   Timer,
   Zap,
   type LucideIcon,
@@ -22,7 +24,7 @@ import type { SessionTile, TileKey } from '../utils/session';
 
 type SessionTilesProps = {
   rows: SessionTile[][];
-  // Where the rise-in stagger starts, after the notice and the ring.
+  // Where the rise-in stagger starts, after what sits above the cards.
   firstIndex: number;
 };
 
@@ -34,6 +36,9 @@ const ICONS: Record<TileKey, LucideIcon> = {
   initialCharge: BatteryLow,
   evDemand: Activity,
   startedTime: Clock,
+  duration: Clock,
+  battery: BatteryCharging,
+  connector: Plug,
 };
 
 const SessionTiles = ({ rows, firstIndex }: SessionTilesProps) =>

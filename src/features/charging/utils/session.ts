@@ -2,7 +2,7 @@ import { formatPaise } from '@/shared/utils/money';
 import { sessionStatusOf } from '@/shared/utils/sessionStatus';
 
 import type { SessionLimit } from './sessionLimit';
-import { SESSION_COPY } from '../constants/charging.constants';
+import { SESSION_COPY, SUMMARY_COPY } from '../constants/charging.constants';
 import type { ActiveSession, SessionState } from '../types/charging.types';
 
 export function toSessionState(code: number | null): SessionState {
@@ -147,7 +147,16 @@ export function batteryRange(
 }
 
 export type TileKey =
-  'amount' | 'energy' | 'power' | 'elapsed' | 'initialCharge' | 'evDemand' | 'startedTime';
+  | 'amount'
+  | 'energy'
+  | 'power'
+  | 'elapsed'
+  | 'initialCharge'
+  | 'evDemand'
+  | 'startedTime'
+  | 'duration'
+  | 'battery'
+  | 'connector';
 
 export type SessionTile = {
   key: TileKey;
@@ -159,6 +168,12 @@ export type SessionTile = {
 };
 
 const MAX_TILES = 6;
+
+function toRows(tiles: SessionTile[]): SessionTile[][] {
+  const rows: SessionTile[][] = [];
+  for (let i = 0; i < tiles.length; i += 2) rows.push(tiles.slice(i, i + 2));
+  return rows;
+}
 
 // The live screen's cards, two to a row: values the charger didn't send are dropped, six at most.
 export function sessionTiles(
@@ -208,10 +223,45 @@ export function sessionTiles(
     },
   ];
 
-  const shown = tiles
-    .filter((tile): tile is SessionTile => tile.value !== null)
-    .slice(0, MAX_TILES);
-  const rows: SessionTile[][] = [];
-  for (let i = 0; i < shown.length; i += 2) rows.push(shown.slice(i, i + 2));
-  return rows;
+  return toRows(
+    tiles.filter((tile): tile is SessionTile => tile.value !== null).slice(0, MAX_TILES),
+  );
+}
+
+// A finished session's cards, two to a row: battery only on DC with both readings, connector
+// only when known. Nothing ticks here, so no card fades.
+export function summaryStats(
+  session: Pick<
+    ActiveSession,
+    | 'kwh'
+    | 'startedAt'
+    | 'endedAt'
+    | 'isDc'
+    | 'portType'
+    | 'startSoc'
+    | 'stopSoc'
+    | 'batteryPercent'
+  >,
+): SessionTile[][] {
+  const battery = session.isDc ? batteryRange(session) : null;
+  const tiles: SessionTile[] = [
+    { key: 'energy', label: SUMMARY_COPY.energyUsed, value: formatKwh(session.kwh), unit: 'kWh' },
+    {
+      key: 'duration',
+      label: SUMMARY_COPY.duration,
+      value: sessionDuration(session.startedAt, session.endedAt) ?? '—',
+    },
+  ];
+  if (battery) {
+    tiles.push({
+      key: 'battery',
+      label: SUMMARY_COPY.battery,
+      value: SUMMARY_COPY.batteryRange(battery.start, battery.end),
+    });
+  }
+  if (session.portType) {
+    tiles.push({ key: 'connector', label: SUMMARY_COPY.connector, value: session.portType });
+  }
+
+  return toRows(tiles.map(tile => ({ ...tile, fade: false })));
 }
