@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useKeepAwake } from 'expo-keep-awake';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { useAuth } from '@/features/auth';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 
 import { useRunningSessions } from './useRunningSessions';
 import { useSocket } from './useSocket';
@@ -30,7 +30,6 @@ export const useActiveSession = (sessionId: string) => {
   const { refetch } = request;
   const [refreshing, setRefreshing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const firstFocus = useRef(true);
   const session = request.data ?? null;
   const stop = useStopCharging(session, refetch);
   const live = session?.state === 'active' && !stop.ended;
@@ -75,15 +74,7 @@ export const useActiveSession = (sessionId: string) => {
     return () => sub.remove();
   }, [refetch]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void refetch();
-    }, [refetch]),
-  );
+  useRefocus(refetch);
 
   useEffect(() => {
     if (!live) return;

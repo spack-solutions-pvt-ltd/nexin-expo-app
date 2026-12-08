@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { formatContact, openLegal, useAuth, useLogoutConfirm } from '@/features/auth';
 import { useClientConfig } from '@/features/client-config';
@@ -9,7 +9,7 @@ import { isDevToolsEnabled } from '@/features/dev';
 import { useAppearance } from '@/shared/theme';
 
 import { APP_ENV, brand } from '@/core/config';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 
 import { useDeleteAccount } from './useDeleteAccount';
 import { useNotificationSetting } from './useNotificationSetting';
@@ -31,18 +31,9 @@ export const useProfile = () => {
   const stats = useRequest(profileApi.getStats);
   const [refreshing, setRefreshing] = useState(false);
   const [appVersion] = useState(readAppVersion);
-  const firstFocus = useRef(true);
   const { refetch } = stats;
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void refetch();
-    }, [refetch]),
-  );
+  useRefocus(refetch);
 
   const refresh = async () => {
     if (refreshing) return;

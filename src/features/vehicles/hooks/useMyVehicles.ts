@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { vehiclesApi } from '../api/vehicles.api';
@@ -23,7 +23,6 @@ export const useMyVehicles = () => {
   const [deleteFor, setDeleteFor] = useState<Vehicle | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const firstFocus = useRef(true);
   const { refetch } = request;
 
   // Fresh server data replaces the optimistic edits.
@@ -34,15 +33,7 @@ export const useMyVehicles = () => {
     setRemoved([]);
   }, [refetch]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useRefocus(reload);
 
   const base = (request.data ?? [])
     .filter(vehicle => !removed.includes(vehicle.id))

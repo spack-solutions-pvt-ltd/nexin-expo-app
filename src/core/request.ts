@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useFocusEffect } from 'expo-router';
+
+import type { Page } from './api';
 import { sessionStore } from './session';
 
 export type RequestState<T> = {
@@ -126,4 +129,164 @@ export const useSessionData = <T>(fetch: () => Promise<T>): SessionData<T> => {
   }, [fetch]);
 
   return { ...state, load };
+};
+
+// Tabs and stacked screens stay mounted, so a screen loads once; this runs each time the user
+// comes back to it (not on the first focus, which the screen's own load already covers).
+export const useRefocus = (onRefocus: () => void) => {
+  const latest = useRef(onRefocus);
+  const firstFocus = useRef(true);
+
+  useEffect(() => {
+    latest.current = onRefocus;
+  }, [onRefocus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      latest.current();
+    }, []),
+  );
+};
+
+export type PageChunk<T> = { items: T[]; hasMore: boolean };
+
+// For APIs that report their page count: more pages while this one isn't the last.
+export const chunkOf = <T>(page: Page<T>): PageChunk<T> => ({
+  items: page.items,
+  hasMore: page.page < page.totalPages,
+});
+
+export type PagedRequestState<T> = {
+  items: T[];
+  // True once page 1 has loaded (even if it was empty).
+  loaded: boolean;
+  error: unknown;
+  loading: boolean;
+  hasMore: boolean;
+  // Pages loaded so far (1 after the first page).
+  page: number;
+  loadingMore: boolean;
+  failedMore: boolean;
+  refreshing: boolean;
+  // Stable, so effects may depend on it.
+  loadMore: () => Promise<void>;
+  // Drops the extra pages and loads page 1 again.
+  reload: () => Promise<void>;
+  // `reload` for pull-to-refresh: tracks `refreshing` and ignores a second pull.
+  refresh: () => Promise<void>;
+  retry: () => void;
+};
+
+type PagedOptions = {
+  enabled?: boolean;
+  onLoadMoreError?: (error: unknown) => void;
+};
+
+type MorePages<T> = { load: (page: number) => Promise<PageChunk<T>>; items: T[]; page: number };
+
+// Ids already listed are skipped: pages shift while the user scrolls.
+function uniqueById<T extends { id: string | number }>(items: T[]): T[] {
+  const seen = new Set<string | number>();
+  return items.filter(item => (seen.has(item.id) ? false : (seen.add(item.id), true)));
+}
+
+// A list loaded a page at a time. Page 1 goes through useRequest; later pages are kept for the
+// current `loadPage` only, so a new search (a new `loadPage`) starts clean. A page that lands
+// after a reload or a new search is dropped. Pass a stable `loadPage` (useCallback).
+export const usePagedRequest = <T extends { id: string | number }>(
+  loadPage: (page: number) => Promise<PageChunk<T>>,
+  { enabled = true, onLoadMoreError }: PagedOptions = {},
+): PagedRequestState<T> => {
+  const loadFirst = useCallback(() => loadPage(1), [loadPage]);
+  const first = useRequest(loadFirst, { enabled });
+  const { refetch } = first;
+  const [more, setMore] = useState<(MorePages<T> & { hasMore: boolean }) | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [failedMore, setFailedMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const generation = useRef(0);
+  const inFlight = useRef(false);
+  const latestLoad = useRef(loadPage);
+  const onError = useRef(onLoadMoreError);
+  const latestLoadNext = useRef<() => Promise<void>>(async () => {});
+
+  const extra = more && more.load === loadPage ? more : null;
+  const firstItems = first.data?.items ?? [];
+  const items = extra ? uniqueById([...firstItems, ...extra.items]) : uniqueById(firstItems);
+  const hasMore = extra ? extra.hasMore : (first.data?.hasMore ?? false);
+
+  const loadNext = async () => {
+    if (!first.data || inFlight.current || !hasMore) return;
+
+    const run = generation.current;
+    const load = loadPage;
+    const page = (extra?.page ?? 1) + 1;
+    const current = () => run === generation.current && load === latestLoad.current;
+    inFlight.current = true;
+    setLoadingMore(true);
+    setFailedMore(false);
+    try {
+      const chunk = await load(page);
+      if (!current()) return;
+      setMore(prev => ({
+        load,
+        items: prev && prev.load === load ? [...prev.items, ...chunk.items] : chunk.items,
+        page,
+        hasMore: chunk.hasMore,
+      }));
+    } catch (error) {
+      if (!current()) return;
+      setFailedMore(true);
+      onError.current?.(error);
+    } finally {
+      inFlight.current = false;
+      setLoadingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    latestLoad.current = loadPage;
+    onError.current = onLoadMoreError;
+    latestLoadNext.current = loadNext;
+  });
+
+  const loadMore = useCallback(() => latestLoadNext.current(), []);
+
+  const reload = useCallback(async () => {
+    generation.current += 1;
+    setMore(null);
+    setFailedMore(false);
+    await refetch();
+  }, [refetch]);
+
+  const refresh = async () => {
+    if (refreshing) return;
+
+    setRefreshing(true);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  return {
+    items,
+    loaded: first.data !== undefined,
+    error: first.error,
+    loading: first.loading,
+    hasMore,
+    page: extra?.page ?? 1,
+    loadingMore,
+    failedMore,
+    refreshing,
+    loadMore,
+    reload,
+    refresh,
+    retry: () => void refetch(),
+  };
 };

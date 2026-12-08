@@ -5,9 +5,9 @@ import * as Location from 'expo-location';
 
 import { log } from '@/core/log';
 import { checkPermission, requestPermission, showPermissionBlocked } from '@/core/permissions';
+import { useRefocus } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
-import { useRefocus } from './useRefocus';
 import { MAP_COPY } from '../constants/stations.constants';
 import type { Coordinates } from '../types/stations.types';
 

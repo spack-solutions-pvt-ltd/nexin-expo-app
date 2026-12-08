@@ -95,9 +95,3 @@ function groupBy(
 
 export const groupByMonth = (list: WalletTransaction[]) =>
   groupBy(list, tx => monthLabel(tx.createdAt));
-
-// Appends the next page, skipping rows already shown.
-export function appendTransactions(current: WalletTransaction[], next: WalletTransaction[]) {
-  const seen = new Set(current.map(tx => tx.id));
-  return [...current, ...next.filter(tx => !seen.has(tx.id))];
-}

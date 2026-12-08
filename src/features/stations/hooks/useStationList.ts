@@ -6,12 +6,11 @@ import { router } from 'expo-router';
 
 import { brand } from '@/core/config';
 import { log } from '@/core/log';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
 import { openStationDirections } from './useDirections';
-import { useRefocus } from './useRefocus';
 import { useUserLocation } from './useUserLocation';
 import { stationsApi } from '../api/stations.api';
 import { LIST_COPY, SEARCH_DEBOUNCE_MS, STATIONS_PAGE_SIZE } from '../constants/stations.constants';

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
-import { useRefocus } from './useRefocus';
 import { stationsApi } from '../api/stations.api';
 import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/stations.constants';
 import type { Coordinates, StationFilters } from '../types/stations.types';
