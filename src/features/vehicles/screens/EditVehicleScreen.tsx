@@ -1,34 +1,22 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { ArrowLeft, Car, Cpu, Hash, Save } from 'lucide-react-native';
-import Animated from 'react-native-reanimated';
+import { Cpu, Hash, Save } from 'lucide-react-native';
 
-import {
-  AppButton,
-  AppDialog,
-  AppEmptyState,
-  AppErrorState,
-  AppFormInput,
-  AppScreen,
-  AppSkeleton,
-  AppText,
-  AppPageHeader,
-} from '@/shared/components';
+import { AppButton, AppDialog, AppFormInput, AppPageHeader, AppScreen } from '@/shared/components';
 
-import VehicleArt from '../components/VehicleArt';
+import EditVehiclePending from '../components/EditVehiclePending';
+import FormSection from '../components/FormSection';
+import PickedVehicle from '../components/PickedVehicle';
 import VehiclePickPanel from '../components/VehiclePickPanel';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { brand } from '@/core/config';
-import { riseIn } from '@/shared/utils/motion';
 
 import {
   EDIT_VEHICLE_COPY,
   MAC_ID_MAX_LENGTH,
   REG_NO_MAX_LENGTH,
-  VEHICLES_COPY,
   VEHICLES_HREF,
 } from '../constants/vehicles.constants';
 import { useEditVehicle } from '../hooks/useEditVehicle';
@@ -37,45 +25,9 @@ type EditVehicleScreenProps = {
   vehicleId: string;
 };
 
-type SectionProps = {
-  title: string;
-  step: number;
-  children: ReactNode;
-};
-
-const Section = ({ title, step, children }: SectionProps) => {
-  const t = useTheme();
-
-  return (
-    <Animated.View entering={riseIn(step)} style={{ gap: t.space[2] }}>
-      <AppText
-        variant="caption"
-        tone="secondary"
-        accessibilityRole="header"
-        style={[styles.overline, { paddingHorizontal: t.space[1] }]}
-      >
-        {title}
-      </AppText>
-      <View
-        style={{
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        }}
-      >
-        {children}
-      </View>
-    </Animated.View>
-  );
-};
-
 // Edit Vehicle (BLUEPRINT E5): a form, not the wizard. The vehicle card swaps brand, model and
 // battery through the pickers; the details are edited in place.
 const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
-  const t = useTheme();
   const edit = useEditVehicle(vehicleId);
 
   if (edit.picking) {
@@ -92,30 +44,15 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
 
   if (edit.loading || edit.failed || edit.notFound) {
     return (
-      <AppScreen scroll wash contentStyle={{ gap: t.space[4], paddingTop: t.space[2] }}>
+      <AppScreen scroll wash contentStyle={styles.content}>
         {header}
-        {edit.loading ? (
-          <View testID="edit-vehicle-loading" style={{ gap: t.space[3] }}>
-            <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-            <AppSkeleton height={t.space[12] * 4} radius={t.radius.card} />
-          </View>
-        ) : edit.failed ? (
-          <AppErrorState
-            title={VEHICLES_COPY.loadError}
-            message={edit.errorMessage}
-            onRetry={edit.retry}
-            retryLabel={VEHICLES_COPY.retry}
-          />
-        ) : (
-          <AppEmptyState
-            icon={Car}
-            title={EDIT_VEHICLE_COPY.notFound}
-            description={EDIT_VEHICLE_COPY.notFoundBody}
-            actionLabel={EDIT_VEHICLE_COPY.backToList}
-            actionIcon={ArrowLeft}
-            onAction={edit.backToList}
-          />
-        )}
+        <EditVehiclePending
+          loading={edit.loading}
+          failed={edit.failed}
+          errorMessage={edit.errorMessage}
+          onRetry={edit.retry}
+          onBackToList={edit.backToList}
+        />
       </AppScreen>
     );
   }
@@ -125,7 +62,7 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
       <AppScreen
         scroll
         wash
-        contentStyle={{ gap: t.space[4], paddingTop: t.space[2] }}
+        contentStyle={styles.content}
         footer={
           <AppButton
             label={EDIT_VEHICLE_COPY.save}
@@ -138,43 +75,11 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
       >
         {header}
 
-        <Section title={EDIT_VEHICLE_COPY.vehicle} step={1}>
-          <View style={[styles.row, { gap: t.space[3] }]}>
-            <View
-              style={[
-                styles.center,
-                {
-                  width: t.space[12] + t.space[2],
-                  height: t.space[10],
-                  borderRadius: t.radius.control,
-                  backgroundColor: t.colors.accentSoft,
-                },
-              ]}
-            >
-              <VehicleArt width={t.space[10] + t.space[2]} />
-            </View>
-            <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-              <AppText
-                variant="subhead"
-                numberOfLines={1}
-                style={{ fontFamily: t.type.headline.fontFamily }}
-              >
-                {edit.title}
-              </AppText>
-              <AppText variant="caption" tone="secondary" tabular>
-                {`${EDIT_VEHICLE_COPY.battery} · ${edit.battery}`}
-              </AppText>
-            </View>
-            <AppButton
-              label={EDIT_VEHICLE_COPY.change}
-              variant="secondary"
-              size="medium"
-              onPress={edit.startPicking}
-            />
-          </View>
-        </Section>
+        <FormSection title={EDIT_VEHICLE_COPY.vehicle} step={1}>
+          <PickedVehicle title={edit.title} battery={edit.battery} onChange={edit.startPicking} />
+        </FormSection>
 
-        <Section title={EDIT_VEHICLE_COPY.details} step={2}>
+        <FormSection title={EDIT_VEHICLE_COPY.details} step={2}>
           <AppFormInput
             control={edit.control}
             name="regNo"
@@ -185,9 +90,9 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
             autoCorrect={false}
             maxLength={REG_NO_MAX_LENGTH}
           />
-        </Section>
+        </FormSection>
 
-        <Section title={EDIT_VEHICLE_COPY.autoCharge} step={3}>
+        <FormSection title={EDIT_VEHICLE_COPY.autoCharge} step={3}>
           <AppFormInput
             control={edit.control}
             name="macId"
@@ -206,7 +111,7 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
             prefix={brand.currency.symbol}
             keyboardType="number-pad"
           />
-        </Section>
+        </FormSection>
       </AppScreen>
 
       <AppDialog
@@ -226,19 +131,5 @@ const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
 export default EditVehicleScreen;
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  grow: {
-    flex: 1,
-  },
-  overline: {
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
+  content: { gap: space[4], paddingTop: space[2] },
 });
