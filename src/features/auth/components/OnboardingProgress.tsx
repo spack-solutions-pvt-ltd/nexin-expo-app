@@ -7,7 +7,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 type OnboardingProgressProps = {
   count: number;
@@ -16,10 +16,8 @@ type OnboardingProgressProps = {
 };
 
 const OnboardingProgress = ({ count, width, x }: OnboardingProgressProps) => {
-  const t = useTheme();
-
   return (
-    <View style={[styles.row, { gap: t.space[2] }]} accessibilityElementsHidden>
+    <View style={styles.row} accessibilityElementsHidden>
       {Array.from({ length: count }, (_, i) => (
         <Segment key={i} index={i} width={width} x={x} />
       ))}
@@ -38,9 +36,7 @@ const Segment = ({ index, width, x }: SegmentProps) => {
   }));
 
   return (
-    <View
-      style={[styles.segment, { backgroundColor: t.colors.border, borderRadius: t.radius.pill }]}
-    >
+    <View style={[styles.segment, { backgroundColor: t.colors.border }]}>
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
@@ -55,6 +51,6 @@ const Segment = ({ index, width, x }: SegmentProps) => {
 export default OnboardingProgress;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  segment: { flex: 1, height: 3, overflow: 'hidden' },
+  row: { flexDirection: 'row', gap: space[2] },
+  segment: { flex: 1, height: 3, overflow: 'hidden', borderRadius: radius.pill },
 });

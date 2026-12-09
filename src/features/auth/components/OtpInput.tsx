@@ -21,7 +21,7 @@ import Animated, {
 
 import { AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { otpCells, sanitizeOtp } from '../utils/contact';
 
@@ -46,7 +46,6 @@ const OtpInput = ({
   autoFocus = true,
   ref,
 }: OtpInputProps) => {
-  const t = useTheme();
   const reduceMotion = useReducedMotion();
   const inner = useRef<TextInputInstance>(null);
   const cells = otpCells(value, length);
@@ -75,7 +74,7 @@ const OtpInput = ({
 
   return (
     <RNPressable onPress={() => inner.current?.focus()} accessible={false}>
-      <Animated.View style={[styles.row, { gap: t.space[3] }, row]}>
+      <Animated.View style={[styles.row, row]}>
         {cells.map((cell, i) => (
           <Cell
             key={i}
@@ -149,11 +148,7 @@ const Cell = ({ digit, active, error }: CellProps) => {
   return (
     <Animated.View
       importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.cell,
-        { borderRadius: t.radius.control, backgroundColor: c.surfaceSunken },
-        box,
-      ]}
+      style={[styles.cell, { backgroundColor: c.surfaceSunken }, box]}
     >
       {filled ? (
         <Animated.View key={digit} entering={ZoomIn.springify().damping(14).stiffness(260)}>
@@ -171,12 +166,13 @@ const Cell = ({ digit, active, error }: CellProps) => {
 export default OtpInput;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: space[3] },
   cell: {
     flex: 1,
     maxWidth: 56,
     height: 56,
     borderWidth: 1.5,
+    borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

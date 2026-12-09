@@ -9,7 +9,7 @@ import AuthScaffold from '../components/AuthScaffold';
 import ChargingIllustration from '../components/ChargingIllustration';
 import TermsLine from '../components/TermsLine';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
@@ -24,14 +24,11 @@ const LoginScreen = () => {
     <AuthScaffold
       hero={
         <>
-          <AppReveal
-            index={0}
-            style={[styles.art, { marginBottom: t.space[6], marginRight: -t.layout.screenPadding }]}
-          >
+          <AppReveal index={0} style={styles.art}>
             <ChargingIllustration />
           </AppReveal>
           <AppReveal index={1}>
-            <Animated.View key={login.type} entering={fadeIn} style={{ gap: t.space[2] }}>
+            <Animated.View key={login.type} entering={fadeIn} style={styles.titles}>
               <AppText variant="hero" accessibilityRole="header">
                 {login.copy.title}
               </AppText>
@@ -54,7 +51,7 @@ const LoginScreen = () => {
         </>
       }
     >
-      <AppReveal index={2} style={{ gap: t.space[1] }}>
+      <AppReveal index={2} style={styles.form}>
         <Animated.View key={login.type} entering={fadeIn}>
           {login.type === 'phone' ? (
             <AppFormInput
@@ -125,8 +122,11 @@ const LoginScreen = () => {
 export default LoginScreen;
 
 const styles = StyleSheet.create({
-  art: { flex: 1, minHeight: 0 },
+  // Bleeds to the right edge of the screen.
+  art: { flex: 1, minHeight: 0, marginBottom: space[6], marginRight: -layout.screenPadding },
   links: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   linkLeft: { marginLeft: -16 },
   linkRight: { marginRight: -16 },
+  titles: { gap: space[2] },
+  form: { gap: space[1] },
 });

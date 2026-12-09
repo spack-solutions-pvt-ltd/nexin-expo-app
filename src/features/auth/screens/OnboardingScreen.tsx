@@ -9,7 +9,7 @@ import { AppAmbientBackground, AppButton, AppReveal, AppText } from '@/shared/co
 import OnboardingProgress from '../components/OnboardingProgress';
 import OnboardingSlide from '../components/OnboardingSlide';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { useOnboarding } from '../hooks/useOnboarding';
 import type { OnboardingSlide as Slide } from '../types/auth.types';
@@ -24,9 +24,7 @@ const OnboardingScreen = () => {
   return (
     <View style={[styles.flex, { paddingTop: insets.top }]}>
       <AppAmbientBackground />
-      <View
-        style={[styles.topBar, { paddingLeft: t.layout.screenPadding, paddingRight: t.space[2] }]}
-      >
+      <View style={styles.topBar}>
         <Animated.View key={index} entering={FadeIn.duration(t.motion.duration)}>
           <AppText variant="caption" tone="secondary" tabular accessibilityElementsHidden>
             {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
@@ -70,11 +68,7 @@ const OnboardingScreen = () => {
 
       <AppReveal
         index={3}
-        style={{
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[2],
-          gap: t.space[6],
-        }}
+        style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[4]) + space[2] }]}
       >
         <OnboardingProgress count={count} width={width} x={x} />
         <AppButton label={last ? 'Get Started' : 'Next'} onPress={onboarding.next} />
@@ -92,5 +86,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingLeft: layout.screenPadding,
+    paddingRight: space[2],
   },
+  footer: { paddingHorizontal: layout.screenPadding, gap: space[6] },
 });

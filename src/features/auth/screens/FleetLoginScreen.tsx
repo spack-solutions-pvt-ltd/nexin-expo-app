@@ -7,12 +7,16 @@ import { AppButton, AppFormInput, AppReveal, AppText } from '@/shared/components
 import AuthScaffold from '../components/AuthScaffold';
 import TermsLine from '../components/TermsLine';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
 import { FLEET_LOGIN_COPY } from '../constants/auth.constants';
 import { useFleetLoginForm } from '../hooks/useFleetLoginForm';
+
+// The badge chip is shorter than a control, so its icons run below the meta size.
+const BADGE_HEIGHT = 28;
+const SMALL_ICON = 14;
 
 const FleetLoginScreen = () => {
   const t = useTheme();
@@ -23,20 +27,17 @@ const FleetLoginScreen = () => {
     <AuthScaffold
       back
       hero={
-        <AppReveal index={0} style={{ gap: t.space[2] }}>
+        <AppReveal index={0} style={styles.hero}>
           <View
             style={[
               styles.badge,
               {
-                gap: t.space[1],
-                paddingHorizontal: t.space[3],
-                borderRadius: t.radius.pill,
                 backgroundColor: t.colors.surface,
                 borderColor: t.colors.border,
               },
             ]}
           >
-            <Truck color={t.colors.accentText} size={14} strokeWidth={2} />
+            <Truck color={t.colors.accentText} size={SMALL_ICON} strokeWidth={2} />
             <AppText variant="caption" tone="accent">
               {copy.badge}
             </AppText>
@@ -57,8 +58,8 @@ const FleetLoginScreen = () => {
             disabled={!login.valid}
             loading={login.submitting}
           />
-          <View style={[styles.info, { gap: t.space[2] }]}>
-            <Zap color={t.colors.textTertiary} size={14} strokeWidth={1.75} />
+          <View style={styles.info}>
+            <Zap color={t.colors.textTertiary} size={SMALL_ICON} strokeWidth={icon.stroke} />
             <AppText variant="caption" tone="secondary" style={styles.infoText}>
               {copy.info}
             </AppText>
@@ -67,7 +68,7 @@ const FleetLoginScreen = () => {
         </>
       }
     >
-      <AppReveal index={1} style={{ gap: t.space[4] }}>
+      <AppReveal index={1} style={styles.form}>
         <AppFormInput
           control={login.control}
           name="fleetId"
@@ -104,9 +105,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    height: 28,
+    height: BADGE_HEIGHT,
     borderWidth: StyleSheet.hairlineWidth,
+    gap: space[1],
+    paddingHorizontal: space[3],
+    borderRadius: radius.pill,
   },
-  info: { flexDirection: 'row', alignItems: 'flex-start' },
+  info: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2] },
   infoText: { flex: 1 },
+  hero: { gap: space[2] },
+  form: { gap: space[4] },
 });

@@ -12,7 +12,7 @@ import { AppReveal, AppText } from '@/shared/components';
 
 import OnboardingArt from './OnboardingArt';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space } from '@/shared/theme';
 
 import type { OnboardingSlide as Slide } from '../types/auth.types';
 
@@ -32,7 +32,6 @@ type OnboardingSlideProps = {
 };
 
 const OnboardingSlide = ({ slide, index, count, width, x, spin }: OnboardingSlideProps) => {
-  const t = useTheme();
   const range = [(index - 1) * width, index * width, (index + 1) * width];
 
   // Art lags the page and text leads it, so each swipe has a little depth.
@@ -81,14 +80,14 @@ const OnboardingSlide = ({ slide, index, count, width, x, spin }: OnboardingSlid
     <View
       accessible
       accessibilityLabel={`Slide ${index + 1} of ${count}. ${slide.title}. ${slide.description}`}
-      style={[styles.slide, { width, paddingHorizontal: t.layout.screenPadding }]}
+      style={[styles.slide, { width }]}
     >
       <Animated.View style={[styles.artArea, art]}>
         <AppReveal index={0}>
           <OnboardingArt icon={SLIDE_ICONS[slide.key]} spin={spin} />
         </AppReveal>
       </Animated.View>
-      <View style={{ gap: t.space[2], paddingBottom: t.space[5] }}>
+      <View style={styles.text}>
         <Animated.View style={title}>
           <AppReveal index={1}>
             <AppText variant="hero">{slide.title}</AppText>
@@ -109,6 +108,7 @@ const OnboardingSlide = ({ slide, index, count, width, x, spin }: OnboardingSlid
 export default OnboardingSlide;
 
 const styles = StyleSheet.create({
-  slide: { flex: 1, justifyContent: 'flex-end' },
+  slide: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: layout.screenPadding },
   artArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  text: { gap: space[2], paddingBottom: space[5] },
 });

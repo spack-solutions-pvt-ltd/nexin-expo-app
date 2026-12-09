@@ -9,7 +9,7 @@ import AuthScaffold from './AuthScaffold';
 import ChargingIllustration from './ChargingIllustration';
 import OtpInput from './OtpInput';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import type { OtpCode } from '../hooks/useOtpCode';
 
@@ -44,13 +44,10 @@ const OtpView = ({
       back
       hero={
         <>
-          <AppReveal
-            index={0}
-            style={[styles.art, { marginBottom: t.space[6], marginRight: -t.layout.screenPadding }]}
-          >
+          <AppReveal index={0} style={styles.art}>
             <ChargingIllustration />
           </AppReveal>
-          <AppReveal index={1} style={{ gap: t.space[2] }}>
+          <AppReveal index={1} style={styles.titles}>
             {aboveTitle}
             <AppText variant="hero" accessibilityRole="header">
               {title}
@@ -63,13 +60,7 @@ const OtpView = ({
             <View
               style={[
                 styles.chip,
-                {
-                  backgroundColor: t.colors.surface,
-                  borderColor: t.colors.border,
-                  borderRadius: t.radius.pill,
-                  paddingHorizontal: t.space[3],
-                  gap: t.space[2],
-                },
+                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
               ]}
             >
               <View style={[styles.dot, { backgroundColor: t.colors.success }]} />
@@ -103,7 +94,7 @@ const OtpView = ({
         </>
       }
     >
-      <AppReveal index={3} style={{ gap: t.space[3] }}>
+      <AppReveal index={3} style={styles.code}>
         {codeLabel ? (
           <AppText variant="subhead" tone="secondary">
             {codeLabel}
@@ -143,7 +134,8 @@ export default OtpView;
 const styles = StyleSheet.create({
   help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' },
   resend: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  art: { flex: 1, minHeight: 0 },
+  // Bleeds to the right edge of the screen.
+  art: { flex: 1, minHeight: 0, marginBottom: space[6], marginRight: -layout.screenPadding },
   chip: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -151,6 +143,11 @@ const styles = StyleSheet.create({
     height: 36,
     marginTop: 4,
     borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
+    paddingHorizontal: space[3],
+    gap: space[2],
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  titles: { gap: space[2] },
+  code: { gap: space[3] },
 });
