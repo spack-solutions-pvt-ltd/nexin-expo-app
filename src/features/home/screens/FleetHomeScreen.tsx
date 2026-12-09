@@ -1,13 +1,12 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton, AppPlaceholderScreen } from '@/shared/components';
 
 import { LogoutDialog, useLogoutConfirm } from '@/features/auth';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 const FleetHomeScreen = () => {
-  const t = useTheme();
   const logout = useLogoutConfirm();
 
   return (
@@ -15,7 +14,7 @@ const FleetHomeScreen = () => {
       title="Fleet"
       description="Your assigned vehicle and running session will show here."
     >
-      <View style={{ marginTop: t.space[6] }}>
+      <View style={styles.actions}>
         <AppButton
           label="Log out"
           variant="secondary"
@@ -29,3 +28,7 @@ const FleetHomeScreen = () => {
 };
 
 export default FleetHomeScreen;
+
+const styles = StyleSheet.create({
+  actions: { marginTop: space[6] },
+});

@@ -16,7 +16,7 @@ import { AppGlass, AppPressable, AppText } from '@/shared/components';
 
 import { ResumeChargingBar } from '@/features/charging';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { SCAN_HREF, SCAN_ROUTE, TAB_LABELS } from '../constants/home.constants';
 
@@ -27,12 +27,13 @@ const ICONS: Record<string, LucideIcon> = {
   profile: User,
 };
 
+// Tab: nav icon + caption label + breathing room; the scan circle uses the large button height.
+const BAR_HEIGHT = space[12] + space[5];
+
 const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const reportHeight = useContext(BottomTabBarHeightCallbackContext);
-  // Tab: nav icon + caption label + breathing room; the scan circle uses the large button height.
-  const barHeight = t.space[12] + t.space[5];
   const reduceMotion = useReducedMotion();
   // Every slot is the same width, so the highlight sits at index x slot; it slides there on the
   // UI thread, smooth even while the new tab is still mounting.
@@ -55,7 +56,7 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   const onBarLayout = (event: LayoutChangeEvent) => {
-    const inner = event.nativeEvent.layout.width - t.space[1] * 2;
+    const inner = event.nativeEvent.layout.width - space[1] * 2;
     setSlot(inner / state.routes.length);
   };
 
@@ -63,32 +64,15 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
     <View
       pointerEvents="box-none"
       onLayout={event => reportHeight?.(event.nativeEvent.layout.height)}
-      style={[
-        styles.wrap,
-        { paddingHorizontal: t.space[4], paddingBottom: Math.max(insets.bottom, t.space[3]) },
-      ]}
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space[3]) }]}
     >
-      <ResumeChargingBar placement="tabs" style={{ marginBottom: t.space[2] }} />
-      <AppGlass
-        radius={t.radius.pill}
-        style={[styles.bar, { height: barHeight, padding: t.space[1] }]}
-      >
+      <ResumeChargingBar placement="tabs" style={styles.resume} />
+      <AppGlass radius={radius.pill} style={styles.bar}>
         <View onLayout={onBarLayout} style={StyleSheet.absoluteFill} pointerEvents="none">
           {slot ? (
             <Animated.View
               testID="tab-highlight"
-              style={[
-                styles.pill,
-                {
-                  top: t.space[1],
-                  bottom: t.space[1],
-                  left: t.space[1],
-                  width: slot,
-                  borderRadius: t.radius.pill,
-                  backgroundColor: t.colors.accentSoft,
-                },
-                pill,
-              ]}
+              style={[styles.pill, { width: slot, backgroundColor: t.colors.accentSoft }, pill]}
             />
           ) : null}
         </View>
@@ -101,21 +85,9 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
                   haptic="light"
                   accessibilityRole="button"
                   accessibilityLabel={TAB_LABELS.scan}
-                  style={[
-                    styles.scan,
-                    {
-                      width: t.layout.buttonHeight,
-                      height: t.layout.buttonHeight,
-                      borderRadius: t.radius.pill,
-                      backgroundColor: t.colors.accent,
-                    },
-                  ]}
+                  style={[styles.scan, { backgroundColor: t.colors.accent }]}
                 >
-                  <ScanLine
-                    color={t.colors.onAccent}
-                    size={t.icon.nav}
-                    strokeWidth={t.icon.stroke}
-                  />
+                  <ScanLine color={t.colors.onAccent} size={icon.nav} strokeWidth={icon.stroke} />
                 </AppPressable>
               </View>
             );
@@ -143,9 +115,9 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
-              style={[styles.item, { borderRadius: t.radius.pill }]}
+              style={[styles.item, styles.round]}
             >
-              <Icon color={color} size={t.icon.nav} strokeWidth={t.icon.stroke} />
+              <Icon color={color} size={icon.nav} strokeWidth={icon.stroke} />
               <AppText
                 variant="caption"
                 numberOfLines={1}
@@ -170,10 +142,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    paddingHorizontal: space[4],
   },
+  resume: { marginBottom: space[2] },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: BAR_HEIGHT,
+    padding: space[1],
   },
   item: {
     flex: 1,
@@ -183,9 +159,17 @@ const styles = StyleSheet.create({
   },
   pill: {
     position: 'absolute',
+    top: space[1],
+    bottom: space[1],
+    left: space[1],
+    borderRadius: radius.pill,
   },
   scan: {
     alignItems: 'center',
     justifyContent: 'center',
+    width: layout.buttonHeight,
+    height: layout.buttonHeight,
+    borderRadius: radius.pill,
   },
+  round: { borderRadius: radius.pill },
 });
