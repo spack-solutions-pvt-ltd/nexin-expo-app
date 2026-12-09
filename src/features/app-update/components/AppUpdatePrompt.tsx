@@ -4,7 +4,7 @@ import { ArrowUpCircle } from 'lucide-react-native';
 
 import { AppButton, AppSheet, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { UPDATE_COPY } from '../constants/appUpdate.constants';
 import { useAppUpdate } from '../hooks/useAppUpdate';
@@ -19,25 +19,23 @@ const AppUpdatePrompt = () => {
 
   return (
     <AppSheet open={update.open} onClose={update.later} dismissible={!update.forced}>
-      <View style={[styles.row, { gap: t.space[3] }]}>
+      <View style={[styles.row, styles.header]}>
         <View
           style={[
             styles.center,
+            styles.iconBox,
             {
-              width: ICON_BOX,
-              height: ICON_BOX,
-              borderRadius: t.radius.control,
               backgroundColor: t.colors.accentSoft,
             },
           ]}
         >
           <ArrowUpCircle
             color={t.colors.accentText}
-            size={t.icon.control}
-            strokeWidth={t.icon.stroke}
+            size={icon.control}
+            strokeWidth={icon.stroke}
           />
         </View>
-        <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+        <View style={[styles.grow, styles.tight]}>
           <AppText variant="headline" accessibilityRole="header">
             {UPDATE_COPY.title}
           </AppText>
@@ -53,7 +51,7 @@ const AppUpdatePrompt = () => {
         {update.forced ? UPDATE_COPY.forcedBody : UPDATE_COPY.body}
       </AppText>
 
-      <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.row, styles.actions]}>
         {update.forced ? null : (
           <AppButton
             label={UPDATE_COPY.later}
@@ -88,4 +86,8 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  header: { gap: space[3] },
+  iconBox: { width: ICON_BOX, height: ICON_BOX, borderRadius: radius.control },
+  tight: { gap: space.half },
+  actions: { gap: space[2] },
 });
