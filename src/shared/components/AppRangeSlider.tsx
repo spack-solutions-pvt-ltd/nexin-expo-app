@@ -3,7 +3,7 @@ import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
 
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, useTheme, withAlpha } from '@/shared/theme';
 
 import { haptics } from '@/shared/utils/haptics';
 
@@ -99,7 +99,6 @@ const AppRangeSlider = ({
           styles.thumb,
           {
             left: toX(n),
-            borderRadius: t.radius.pill,
             borderColor: t.colors.accent,
             backgroundColor: t.colors.surface,
             boxShadow: `0 2px 8px ${withAlpha(t.colors.textPrimary, held ? 0.28 : 0.16)}`,
@@ -117,12 +116,7 @@ const AppRangeSlider = ({
         onLayout={e => setWidth(e.nativeEvent.layout.width)}
         style={styles.area}
       >
-        <View
-          style={[
-            styles.track,
-            { borderRadius: t.radius.pill, backgroundColor: t.colors.surfaceSunken },
-          ]}
-        />
+        <View style={[styles.track, { backgroundColor: t.colors.surfaceSunken }]} />
         {width ? (
           <View
             style={[
@@ -130,7 +124,6 @@ const AppRangeSlider = ({
               {
                 left: toX(value.start) + THUMB / 2,
                 width: toX(value.end) - toX(value.start),
-                borderRadius: t.radius.pill,
                 backgroundColor: t.colors.accent,
               },
             ]}
@@ -154,10 +147,12 @@ const styles = StyleSheet.create({
     left: THUMB / 2,
     right: THUMB / 2,
     height: TRACK,
+    borderRadius: radius.pill,
   },
   fill: {
     position: 'absolute',
     height: TRACK,
+    borderRadius: radius.pill,
   },
   thumb: {
     position: 'absolute',

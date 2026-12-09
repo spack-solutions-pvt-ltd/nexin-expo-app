@@ -5,7 +5,12 @@ import { Search, X } from 'lucide-react-native';
 
 import AppPressable from './AppPressable';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
+
+const HEIGHT = layout.minTouch;
+const CLEAR = space[8] - space[1];
+// Centres the clear button vertically and keeps the same gap on its right.
+const INSET = (HEIGHT - CLEAR) / 2;
 
 export type AppSearchBarProps = {
   value: string;
@@ -30,24 +35,12 @@ const AppSearchBar = ({
   ref,
 }: AppSearchBarProps) => {
   const t = useTheme();
-  const height = t.layout.minTouch;
-  const clear = t.space[8] - t.space[1];
-  const inset = (height - clear) / 2;
 
   return (
     <View
       style={[
         styles.capsule,
-        {
-          height,
-          gap: t.space[2],
-          paddingLeft: t.space[4],
-          paddingRight: inset,
-          borderRadius: t.radius.pill,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
       <Search color={t.colors.textSecondary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
@@ -77,15 +70,7 @@ const AppSearchBar = ({
           accessibilityRole="button"
           accessibilityLabel={clearLabel}
           hitSlop={t.space[2]}
-          style={[
-            styles.center,
-            {
-              width: clear,
-              height: clear,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.surfaceSunken,
-            },
-          ]}
+          style={[styles.clear, { backgroundColor: t.colors.surfaceSunken }]}
         >
           <X color={t.colors.textPrimary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
         </AppPressable>
@@ -100,12 +85,21 @@ const styles = StyleSheet.create({
   capsule: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: HEIGHT,
+    gap: space[2],
+    paddingLeft: space[4],
+    paddingRight: INSET,
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
   },
   input: {
     flex: 1,
     height: '100%',
   },
-  center: {
+  clear: {
+    width: CLEAR,
+    height: CLEAR,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

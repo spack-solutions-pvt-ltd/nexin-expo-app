@@ -2,6 +2,8 @@ import { StyleSheet, type TextStyle } from 'react-native';
 
 export const space = {
   0: 0,
+  // The tight gap between a title and its caption.
+  half: 2,
   1: 4,
   2: 8,
   3: 12,

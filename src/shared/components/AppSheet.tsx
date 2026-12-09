@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   BottomSheetBackdrop,
@@ -12,7 +12,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
+
+// The drag handle's width.
+const HANDLE = 36;
 
 export type AppSheetProps = {
   open: boolean;
@@ -78,20 +81,15 @@ const AppSheet = ({
       animationConfigs={animationConfigs}
       enableOverDrag={false}
       backdropComponent={backdrop}
-      backgroundStyle={{ backgroundColor: t.colors.surfaceRaised, borderRadius: t.radius.sheet }}
-      handleIndicatorStyle={{ backgroundColor: t.colors.borderStrong, width: 36 }}
+      backgroundStyle={[styles.background, { backgroundColor: t.colors.surfaceRaised }]}
+      handleIndicatorStyle={[styles.handle, { backgroundColor: t.colors.borderStrong }]}
       accessibilityLabel={title}
     >
       <BottomSheetView
-        style={{
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[2],
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[2],
-          gap: t.space[4],
-        }}
+        style={[styles.content, { paddingBottom: Math.max(insets.bottom, space[4]) + space[2] }]}
       >
         {title || description ? (
-          <View style={{ gap: t.space[1] }}>
+          <View style={styles.heading}>
             {title ? (
               <AppText variant="headline" accessibilityRole="header">
                 {title}
@@ -111,3 +109,10 @@ const AppSheet = ({
 };
 
 export default AppSheet;
+
+const styles = StyleSheet.create({
+  background: { borderRadius: radius.sheet },
+  handle: { width: HANDLE },
+  content: { paddingHorizontal: layout.screenPadding, paddingTop: space[2], gap: space[4] },
+  heading: { gap: space[1] },
+});

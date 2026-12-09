@@ -13,7 +13,7 @@ import Animated, {
 
 import AppPressable from './AppPressable';
 
-import { useTheme, type Palette } from '@/shared/theme';
+import { layout, radius, space, useTheme, type Palette } from '@/shared/theme';
 
 import type { HapticKind } from '@/shared/utils/haptics';
 
@@ -100,11 +100,8 @@ const AppButton = ({
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       style={[
         styles.base,
+        large ? styles.large : styles.medium,
         {
-          height: large ? t.layout.buttonHeight : t.layout.minTouch,
-          minWidth: t.layout.minTouch,
-          paddingHorizontal: large ? t.space[6] : t.space[4],
-          borderRadius: large ? t.radius.pill : t.radius.control,
           borderColor: border,
           borderWidth,
           alignSelf: stretch ? 'stretch' : 'flex-start',
@@ -150,6 +147,16 @@ const AppButton = ({
 export default AppButton;
 
 const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center' },
+  base: { alignItems: 'center', justifyContent: 'center', minWidth: layout.minTouch },
+  large: {
+    height: layout.buttonHeight,
+    paddingHorizontal: space[6],
+    borderRadius: radius.pill,
+  },
+  medium: {
+    height: layout.minTouch,
+    paddingHorizontal: space[4],
+    borderRadius: radius.control,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

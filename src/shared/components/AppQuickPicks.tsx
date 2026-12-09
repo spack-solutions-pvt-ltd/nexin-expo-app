@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import AppPressable from './AppPressable';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 export type QuickPick<T extends string | number> = {
   value: T;
@@ -33,7 +33,7 @@ const AppQuickPicks = <T extends string | number>({
       : { backgroundColor: t.colors.surfaceSunken, borderColor: t.colors.surfaceSunken };
 
   return (
-    <View style={[styles.wrap, { gap: t.space[2] }]}>
+    <View style={styles.wrap}>
       {options.map(option => {
         const on = option.value === selected;
         return (
@@ -46,15 +46,10 @@ const AppQuickPicks = <T extends string | number>({
             accessibilityState={{ selected: on }}
             style={[
               styles.pick,
-              {
-                paddingHorizontal: t.space[1],
-                paddingVertical: compact ? t.space[1] + t.space[1] / 2 : t.space[2],
-                borderRadius: t.radius.pill,
-                borderWidth: t.layout.hairline,
-                ...(on
-                  ? { backgroundColor: t.colors.textPrimary, borderColor: t.colors.textPrimary }
-                  : rest),
-              },
+              compact ? styles.compact : styles.regular,
+              on
+                ? { backgroundColor: t.colors.textPrimary, borderColor: t.colors.textPrimary }
+                : rest,
             ]}
           >
             <AppText
@@ -82,11 +77,17 @@ const styles = StyleSheet.create({
   wrap: {
     alignSelf: 'stretch',
     flexDirection: 'row',
+    gap: space[2],
   },
   pick: {
     flex: 1,
     flexBasis: 0,
     minWidth: 0,
     alignItems: 'center',
+    paddingHorizontal: space[1],
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
   },
+  compact: { paddingVertical: space[1] + space.half },
+  regular: { paddingVertical: space[2] },
 });

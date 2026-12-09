@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import AppSkeleton from './AppSkeleton';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 type AppSkeletonTextProps = {
   lines?: number;
@@ -10,10 +10,8 @@ type AppSkeletonTextProps = {
 };
 
 const AppSkeletonText = ({ lines = 3, lineHeight = 14 }: AppSkeletonTextProps) => {
-  const t = useTheme();
-
   return (
-    <View style={{ gap: t.space[2] }} accessibilityLabel="Loading" accessibilityRole="progressbar">
+    <View style={styles.lines} accessibilityLabel="Loading" accessibilityRole="progressbar">
       {Array.from({ length: lines }, (_, i) => (
         <AppSkeleton key={i} height={lineHeight} width={i === lines - 1 ? '60%' : '100%'} />
       ))}
@@ -22,3 +20,7 @@ const AppSkeletonText = ({ lines = 3, lineHeight = 14 }: AppSkeletonTextProps) =
 };
 
 export default AppSkeletonText;
+
+const styles = StyleSheet.create({
+  lines: { gap: space[2] },
+});

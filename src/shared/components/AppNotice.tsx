@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   stack: { gap: space[1] },
   iconRow: { gap: space[3] },
-  titled: { flex: 1, gap: space[1] / 2 },
+  titled: { flex: 1, gap: space.half },
   message: { gap: space[2] },
   // The button is taller than the text, so the box hugs it more tightly.
   withAction: { padding: space[2], paddingLeft: space[3] },

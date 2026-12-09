@@ -4,7 +4,7 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, useTheme, withAlpha } from '@/shared/theme';
 
 export type AppGlassProps = {
   children?: ReactNode;
@@ -26,7 +26,7 @@ const AppGlass = ({ children, radius, style, appearance = 'auto' }: AppGlassProp
 
   const frame: ViewStyle = {
     borderRadius: radius,
-    borderWidth: t.layout.hairline,
+    borderWidth: layout.hairline,
     borderColor: t.colors.borderStrong,
     overflow: 'hidden',
   };

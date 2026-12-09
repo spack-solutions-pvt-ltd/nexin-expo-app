@@ -11,7 +11,7 @@ import Animated, {
 import AppPressable from './AppPressable';
 import AppText from './AppText';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 export type Segment<T extends string> = { value: T; label: string; badge?: string };
 
@@ -58,14 +58,7 @@ const AppSegmentedControl = <T extends string>({
       onLayout={onLayout}
       style={[
         styles.track,
-        {
-          height: HEIGHT,
-          padding: PAD,
-          borderRadius: t.radius.pill,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
       {segmentWidth ? (
@@ -73,14 +66,7 @@ const AppSegmentedControl = <T extends string>({
           pointerEvents="none"
           style={[
             styles.thumb,
-            {
-              top: PAD,
-              left: PAD,
-              bottom: PAD,
-              width: segmentWidth,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.textPrimary,
-            },
+            { width: segmentWidth, backgroundColor: t.colors.textPrimary },
             thumbStyle,
           ]}
         />
@@ -97,7 +83,7 @@ const AppSegmentedControl = <T extends string>({
             onPress={() => !selected && onChange(s.value)}
             haptic={selected ? false : 'selection'}
             feedback="opacity"
-            style={[styles.segment, { gap: t.space[2] }]}
+            style={styles.segment}
           >
             <AppText
               variant="subhead"
@@ -132,14 +118,23 @@ export default AppSegmentedControl;
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
+    height: HEIGHT,
+    padding: PAD,
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
   },
   thumb: {
     position: 'absolute',
+    top: PAD,
+    left: PAD,
+    bottom: PAD,
+    borderRadius: radius.pill,
   },
   segment: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space[2],
   },
 });
