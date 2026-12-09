@@ -13,7 +13,7 @@ type FilterChipsProps = {
   onChange: (value: NotificationFilter) => void;
 };
 
-// Six categories don't fit a segmented control, so they scroll sideways as chips, edge to edge.
+// Six categories don't fit a segmented control, so they scroll as chips.
 const FilterChips = ({ filters, value, onChange }: FilterChipsProps) => {
   return (
     <ScrollView
@@ -44,7 +44,6 @@ const FilterChips = ({ filters, value, onChange }: FilterChipsProps) => {
 export default FilterChips;
 
 const styles = StyleSheet.create({
-  // Scrolls edge to edge while the first chip lines up with the screen padding.
   scroller: { marginHorizontal: -layout.screenPadding },
   chips: { gap: space[2], paddingHorizontal: layout.screenPadding },
 });

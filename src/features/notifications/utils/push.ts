@@ -1,5 +1,4 @@
-// Not pure: talks to Firebase Messaging, expo-notifications, storage and the API (PUT /auth/fcm).
-// Off in Expo Go and in builds without Firebase files for their app id (`pushEnabled`).
+// Not pure: Firebase Messaging, expo-notifications, storage and PUT /auth/fcm.
 import { Platform } from 'react-native';
 
 import type { Messaging, RemoteMessage } from '@react-native-firebase/messaging';
@@ -17,7 +16,7 @@ import { PUSH_CHANNELS } from '../constants/push.constants';
 
 type FirebaseMessaging = typeof import('@react-native-firebase/messaging');
 
-// Loaded on demand: Expo Go and builds without Firebase have no native module to load.
+// Loaded on demand: Expo Go and builds without Firebase have no native module.
 export function firebase(): { lib: FirebaseMessaging; messaging: Messaging } | null {
   if (isExpoGo || !pushEnabled) return null;
   try {
@@ -32,7 +31,7 @@ export function firebase(): { lib: FirebaseMessaging; messaging: Messaging } | n
 
 let displayConfigured = false;
 
-// Pushes that arrive while the app is open are shown as a banner too. Set once per app run.
+// Set once per app run.
 export function configureForegroundDisplay() {
   if (displayConfigured) return;
   displayConfigured = true;
@@ -59,8 +58,7 @@ export async function ensureChannels(): Promise<void> {
   );
 }
 
-// FCM only shows a push by itself when the app is in the background and the message has a
-// `notification` part; everything else is shown here, on the channel for its type.
+// FCM shows a push itself only in the background with a `notification` part.
 export async function presentPush(message: RemoteMessage): Promise<void> {
   const data = (message.data ?? {}) as Record<string, unknown>;
   log.info('[push] received', { type: data.type, hasNotification: !!message.notification });
@@ -77,8 +75,7 @@ export async function presentPush(message: RemoteMessage): Promise<void> {
   });
 }
 
-// Sends this device's FCM token for the signed-in account, once per account and token. A
-// failed send isn't recorded, so the next launch or return to the app tries again.
+// A failed send isn't recorded, so the next launch tries again.
 export async function sendPushToken(accountId: string, token: string): Promise<void> {
   // Debug builds print it, to send a test push from the Firebase console.
   log.info(`[push] FCM token: ${token}`);
@@ -94,7 +91,6 @@ export async function sendPushToken(accountId: string, token: string): Promise<v
   }
 }
 
-// After sign-in and after notifications are allowed: channels, then the token.
 export async function syncPushToken(accountId: string): Promise<void> {
   const fb = firebase();
   if (!fb) return;
@@ -111,7 +107,7 @@ export async function syncPushToken(accountId: string): Promise<void> {
   }
 }
 
-// Data-only pushes while the app is in the background or closed. Registered once, at startup.
+// Registered once, at startup.
 export function registerBackgroundPush() {
   const fb = firebase();
   if (!fb) return;

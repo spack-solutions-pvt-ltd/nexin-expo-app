@@ -12,11 +12,9 @@ import { layout, radius, space, useTheme } from '@/shared/theme';
 import { NOTIFICATIONS_COPY, NOTIFICATIONS_HREF } from '../constants/notifications.constants';
 import { useNotifications } from '../hooks/useNotifications';
 
-// How close to the bottom (in points) before the next page loads.
 const LOAD_MORE_OFFSET = 400;
 
-// Notifications (BLUEPRINT E8): category pills (All, Offers, New Station, Maintenance,
-// Customer Support, Information), grouped by day, unread ones highlighted; tap to read in full.
+// Notifications (BLUEPRINT E8).
 const NotificationsScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

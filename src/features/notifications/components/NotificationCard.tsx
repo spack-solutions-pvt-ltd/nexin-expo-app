@@ -47,8 +47,6 @@ const kindColor = (t: Theme, kind: NotificationKind) => {
   }
 };
 
-// One notification: a tile in its category's colour, the category and time, the title (bold
-// with a dot while unread) and the message, two lines until it is opened.
 const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) => {
   const t = useTheme();
   const Icon = KIND_ICON[item.kind];

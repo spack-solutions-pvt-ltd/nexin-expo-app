@@ -37,7 +37,6 @@ const dayLabel = (group: DayGroup) => {
   return formatDay(group.date, brand.locale);
 };
 
-// The notifications under day labels, or the loading, error or empty state in their place.
 const NotificationList = ({
   loading,
   failed,
@@ -95,7 +94,7 @@ const NotificationList = ({
   }
 
   const now = new Date();
-  // One running count across the groups, so the rise-in staggers down the whole list.
+  // One count across the groups, so the rise-in staggers down the whole list.
   let row = 0;
   return (
     <>

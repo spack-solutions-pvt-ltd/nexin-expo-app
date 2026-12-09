@@ -13,8 +13,7 @@ const loadPage = async (page: number) => chunkOf(await notificationsApi.getPage(
 
 const showLoadMoreError = () => toast.error(NOTIFICATIONS_COPY.loadMoreError);
 
-// Pages of notifications with category filters on the device, grouped by day. Opening one marks
-// it read on this device and shows the whole message; coming back refreshes the list.
+// Read state is kept on this device until the backend confirms an endpoint.
 export const useNotifications = () => {
   const list = usePagedRequest(loadPage, { onLoadMoreError: showLoadMoreError });
   const { loadMore } = list;

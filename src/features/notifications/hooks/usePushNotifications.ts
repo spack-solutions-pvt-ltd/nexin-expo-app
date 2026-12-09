@@ -12,8 +12,6 @@ import { pushRoute } from '../utils/pushRoute';
 
 type PushData = Record<string, unknown> | undefined;
 
-// Push for the signed-in driver: the FCM token (sent after sign-in and whenever it changes),
-// pushes that arrive with the app open, and taps, including the one that launched the app.
 export const usePushNotifications = () => {
   const { mode, user } = useAuth();
   const accountId = mode === 'consumer' ? (user?.id ?? null) : null;
