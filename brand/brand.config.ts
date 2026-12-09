@@ -9,8 +9,8 @@ const brandConfig = {
   apiAppName: 'Nexin EV',
   appVersion: '0.0.8',
   androidVersionCode: 7,
-  iosVersion: '1.1.3',
-  iosBuildNumber: 3,
+  iosVersion: '1.1.4',
+  iosBuildNumber: 1,
   appleTeamId: 'DK3Q8U57NW',
   iosAppStoreId: '6793457676',
   slug: 'nexin-ev',
@@ -64,7 +64,6 @@ const brandConfig = {
   appearance: 'light',
   mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#0B5A82' },
-  // darkBackgroundColor is the dark theme's bg (src/shared/theme/palette.ts) for primary #0B5A82.
   splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
 
   fontFamily: 'Inter',
