@@ -9,22 +9,20 @@ import { layout, radius, space, useTheme } from '@/shared/theme';
 
 const HEIGHT = layout.minTouch;
 const CLEAR = space[8] - space[1];
-// Centres the clear button vertically and keeps the same gap on its right.
+// Centres the clear button and keeps the same gap on its right.
 const INSET = (HEIGHT - CLEAR) / 2;
 
 export type AppSearchBarProps = {
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
-  // Shown with the clear button; defaults to clearing the text.
+  // Defaults to clearing the text.
   onClear?: () => void;
   clearLabel?: string;
   autoFocus?: boolean;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
-// The app's search field: a solid white pill with a hairline edge, a search icon, and a clear
-// button once there is text. Used by the Stations tab and the vehicle pickers.
 const AppSearchBar = ({
   value,
   onChangeText,

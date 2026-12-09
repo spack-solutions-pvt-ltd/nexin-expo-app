@@ -16,7 +16,7 @@ import AppText from './AppText';
 
 import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
-// The focus / error ring; the padding gives the same width back so text doesn't shift.
+// The padding gives the ring width back so text doesn't shift on focus.
 const RING = 1.5;
 const LARGE_HEIGHT = 56;
 
@@ -55,7 +55,7 @@ const AppInput = ({
   const strong = error ? c.danger : c.accent;
   const strongOff = withAlpha(strong, 0);
   const active = focused || !!error;
-  // No lineHeight on a one-line TextInput: iOS then draws the text low and clips descenders.
+  // No lineHeight on a one-line TextInput: iOS draws the text low and clips it.
   const textStyle = [
     { ...(large ? t.type.headline : t.type.body), lineHeight: undefined },
     large && t.tabularNums,

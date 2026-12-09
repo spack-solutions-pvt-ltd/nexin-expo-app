@@ -15,12 +15,10 @@ export type AppPageHeaderProps = {
   subtitle?: string | null;
   eyebrow?: string | null;
   fallbackHref: Href;
-  // Replaces plain back, e.g. stepping back through the wizard; Android back runs it too.
+  // Replaces plain back, e.g. stepping back through the wizard.
   onBack?: () => void;
 };
 
-// A pushed screen's header on the brand wash: back button, an optional eyebrow, the title and
-// a caption. Used by vehicles and charging history.
 const AppPageHeader = ({ title, subtitle, eyebrow, fallbackHref, onBack }: AppPageHeaderProps) => {
   return (
     <Animated.View entering={riseIn(0)} style={styles.header}>

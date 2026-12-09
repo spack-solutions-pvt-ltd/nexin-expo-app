@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { brand, regNoPattern } from '@/core/config';
 
-// "ka 01-ab 1234" -> "KA01AB1234", the form that is checked, compared and sent.
 export const cleanRegNo = (value: string) => value.replace(/[\s.-]/g, '').toUpperCase();
 
 export const regNoSchema = z

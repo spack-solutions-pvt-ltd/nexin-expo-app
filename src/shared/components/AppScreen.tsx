@@ -18,16 +18,14 @@ import { layout, space, useTheme } from '@/shared/theme';
 export type AppScreenProps = {
   children: ReactNode;
   scroll?: boolean;
-  // Pinned above the scroll.
   header?: ReactNode;
   footer?: ReactNode;
   padded?: boolean;
   edges?: Edge[];
   background?: 'bg' | 'surface';
-  // The tab screens' soft brand wash behind the top of the screen, status bar included.
   wash?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
-  // Pull to refresh; only with `scroll`.
+  // Only with `scroll`.
   refreshing?: boolean;
   onRefresh?: () => void;
 };

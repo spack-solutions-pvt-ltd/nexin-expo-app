@@ -8,7 +8,6 @@ import AppText from './AppText';
 
 import { icon, radius, space, useTheme } from '@/shared/theme';
 
-// The round icon badge above the title, and the glyph inside it.
 const BADGE = 64;
 const GLYPH = 28;
 
@@ -17,10 +16,8 @@ export type AppEmptyStateProps = {
   title: string;
   description?: string;
   actionLabel?: string;
-  // Shown before the label in the dark action pill.
   actionIcon?: LucideIcon;
   onAction?: () => void;
-  // A custom action (e.g. a compact pill) in place of the default button.
   action?: ReactNode;
 };
 

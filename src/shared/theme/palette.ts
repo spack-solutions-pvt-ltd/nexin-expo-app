@@ -10,7 +10,7 @@ export type NeutralStep = (typeof NEUTRAL_STEPS)[number];
 export type Palette = {
   scheme: ColorScheme;
   bg: string;
-  // Behind the cards of a sheet: a step darker than the page, so white cards stand out.
+  // A step darker than the page, so white cards in a sheet stand out.
   sheet: string;
   surface: string;
   surfaceRaised: string;
@@ -36,12 +36,12 @@ export type Palette = {
   dangerText: string;
   onDanger: string;
   connector: Record<ConnectorStatus, string>;
-  // Text or icon colour on a connector-coloured fill (map pins), picked by contrast.
+  // Picked by contrast for text on a connector-coloured fill (map pins).
   onConnector: Record<ConnectorStatus, string>;
   status: { connector: Record<ConnectorState, { main: string; tint: string }> };
   neutral: Record<NeutralStep, string>;
   overlay: string;
-  // Switch thumbs: always the lightest colour, so they stand out on the track in both schemes.
+  // Always the lightest colour, so switch thumbs stand out in both schemes.
   knob: string;
   skeleton: string;
   skeletonHighlight: string;
@@ -84,8 +84,7 @@ type DarkNeutrals = {
   textTertiary: string;
 };
 
-// Near-black with a trace of the brand hue, surfaces a small even step apart, edges as faint
-// light, and off-white text, so dark mode reads deep rather than grey.
+// A trace of the brand hue, so dark mode reads deep rather than grey.
 function darkNeutrals(primary: string): DarkNeutrals {
   const h = hue(primary);
   const surfaceRaised = hslToHex(h, 0.12, 0.115);

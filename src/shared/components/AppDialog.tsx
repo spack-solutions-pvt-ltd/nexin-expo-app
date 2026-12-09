@@ -17,7 +17,7 @@ export type AppDialogProps = {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel?: () => void;
-  // Fires once the dialog is fully gone; iOS can't present anything (a browser) before that.
+  // iOS can't present anything (a browser) before the dialog is fully gone.
   onClosed?: () => void;
   destructive?: boolean;
   loading?: boolean;

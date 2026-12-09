@@ -29,7 +29,6 @@ const AppBadge = ({ label, tone = 'accent' }: AppBadgeProps) => {
 
 export default AppBadge;
 
-// A one-digit badge is a circle; longer counts grow into a pill.
 const SIZE = 20;
 
 const styles = StyleSheet.create({

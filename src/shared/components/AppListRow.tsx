@@ -12,7 +12,6 @@ import { icon, radius, space, useTheme } from '@/shared/theme';
 import type { HapticKind } from '@/shared/utils/haptics';
 
 export const LIST_ICON_BOX = 32;
-// Row heights with and without a subtitle, and the glyph in the icon circle.
 const ROW_HEIGHT = 52;
 const ROW_HEIGHT_TALL = 64;
 const GLYPH = 18;

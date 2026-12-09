@@ -69,7 +69,7 @@ const AppButton = ({
   const inactive = disabled || loading;
   const filled = variant === 'primary' || variant === 'danger';
   const { bg, fg, border, borderWidth } = colorsFor(variant, t.colors);
-  // Sunken is nearly the page colour in dark mode, so a disabled button would disappear there.
+  // Sunken is nearly the page colour in dark mode, so a disabled button would vanish.
   const off = {
     bg: t.scheme === 'dark' ? t.colors.surfaceRaised : t.colors.surfaceSunken,
     fg: t.colors.textTertiary,
@@ -77,7 +77,6 @@ const AppButton = ({
   const large = size === 'large';
   const stretch = fullWidth ?? large;
 
-  // Filled buttons fade between their disabled and live colours instead of snapping.
   const live = useSharedValue(disabled && filled ? 0 : 1);
   useEffect(() => {
     live.value = withTiming(disabled && filled ? 0 : 1, { duration: t.motion.duration });

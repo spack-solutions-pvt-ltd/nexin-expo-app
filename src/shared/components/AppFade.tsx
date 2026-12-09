@@ -10,8 +10,7 @@ export type AppFadeProps = {
   top?: boolean;
 };
 
-// A vertical colour fade that fills its parent: brand washes behind headers and the hero, and
-// scrims over photos. `top` runs it top to bottom, otherwise bottom to top.
+// `top` runs it top to bottom, otherwise bottom to top.
 const AppFade = ({ id, color, from, to, top }: AppFadeProps) => (
   <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
     <Defs>

@@ -10,11 +10,10 @@ import { radius, useTheme } from '@/shared/theme';
 
 export type AppBackButtonProps = {
   onPress?: () => void;
-  // Where to go when there is nothing to go back to (opened from a deep link, a notification or
-  // after a reload). The root route sends the user to the right home.
+  // For a screen opened with nothing behind it (deep link, notification, reload).
   fallbackHref?: Href;
   variant?: 'filled' | 'plain';
-  // Android's back button runs onPress too while the screen is focused (in-screen steps, wizards).
+  // Android back runs onPress too while the screen is focused.
   hardwareBack?: boolean;
 };
 

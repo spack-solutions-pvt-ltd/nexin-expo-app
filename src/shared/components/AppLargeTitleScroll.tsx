@@ -34,7 +34,7 @@ const AppLargeTitleScroll = ({
 }: AppLargeTitleScrollProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // The tab bar floats over the content, so leave room for it inside tab screens.
+  // The tab bar floats over the content, so leave room for it.
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler(e => {

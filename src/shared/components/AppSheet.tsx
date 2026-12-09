@@ -14,7 +14,6 @@ import AppText from './AppText';
 
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
-// The drag handle's width.
 const HANDLE = 36;
 
 export type AppSheetProps = {
@@ -39,8 +38,7 @@ const AppSheet = ({
   const ref = useRef<BottomSheetModal>(null);
   const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
 
-  // dismiss() on a sheet that never opened still fires onDismiss, which would close it again
-  // right as it opens. Only a sheet we presented may dismiss or report back.
+  // dismiss() on a sheet that never opened still fires onDismiss and would close it again.
   const presented = useRef(false);
 
   const onDismiss = () => {

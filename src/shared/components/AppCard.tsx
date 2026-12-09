@@ -23,7 +23,6 @@ const AppCard = ({
   accessibilityLabel,
 }: AppCardProps) => {
   const t = useTheme();
-  // Flat everywhere: an elevated card is the raised surface with a stronger hairline, no shadow.
   const elevated = elevation === 'elevated';
   const base = [
     styles.card,

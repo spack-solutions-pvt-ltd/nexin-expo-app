@@ -20,8 +20,7 @@ export type AppNoticeProps = {
   testID?: string;
 };
 
-// A tinted box for a state the user should notice. With a title the title takes the tone and
-// the body stays grey; a single message takes the tone itself.
+// With a title the title takes the tone; a single message takes it itself.
 const AppNotice = ({ tone, icon: Icon, title, body, action, alert, testID }: AppNoticeProps) => {
   const t = useTheme();
   const c = t.colors;

@@ -16,9 +16,7 @@ const ICON_BOX = 84;
 const DOT = 14;
 const GLYPH = 28;
 
-// Covers the app while it is offline (A9). The screens underneath stay mounted, so a live
-// charging session or a half-filled form is still there when the connection comes back, and
-// the screen leaves on its own once it does.
+// Screens underneath stay mounted, so a live session or a form survives the drop.
 const AppOfflineScreen = () => {
   const offline = useOffline();
 
