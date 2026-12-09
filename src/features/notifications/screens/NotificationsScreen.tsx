@@ -7,7 +7,7 @@ import { AppFade, AppPageHeader, AppSkeleton } from '@/shared/components';
 import FilterChips from '../components/FilterChips';
 import NotificationList from '../components/NotificationList';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { NOTIFICATIONS_COPY, NOTIFICATIONS_HREF } from '../constants/notifications.constants';
 import { useNotifications } from '../hooks/useNotifications';
@@ -24,7 +24,7 @@ const NotificationsScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="notifications-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
@@ -40,13 +40,13 @@ const NotificationsScreen = () => {
             list.loadMore();
           }
         }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[4],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[4],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: insets.top + space[2],
+            paddingBottom: Math.max(insets.bottom, space[4]) + space[4],
+          },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={list.refreshing}
@@ -56,7 +56,7 @@ const NotificationsScreen = () => {
           />
         }
       >
-        <View style={{ gap: t.space[3] }}>
+        <View style={styles.header}>
           <AppPageHeader
             title={NOTIFICATIONS_COPY.title}
             subtitle={
@@ -80,7 +80,7 @@ const NotificationsScreen = () => {
           onShowAll={() => list.setFilter('all')}
         />
 
-        {list.loadingMore ? <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} /> : null}
+        {list.loadingMore ? <AppSkeleton height={space[12] * 2} radius={radius.card} /> : null}
       </ScrollView>
     </View>
   );
@@ -98,4 +98,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  content: { flexGrow: 1, gap: space[4], paddingHorizontal: layout.screenPadding },
+  header: { gap: space[3] },
 });

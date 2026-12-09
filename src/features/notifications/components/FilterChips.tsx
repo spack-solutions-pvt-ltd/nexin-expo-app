@@ -1,8 +1,8 @@
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { AppChip } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space } from '@/shared/theme';
 
 import { KIND_LABEL, NOTIFICATIONS_COPY } from '../constants/notifications.constants';
 import type { NotificationFilter } from '../types/notifications.types';
@@ -15,16 +15,14 @@ type FilterChipsProps = {
 
 // Six categories don't fit a segmented control, so they scroll sideways as chips, edge to edge.
 const FilterChips = ({ filters, value, onChange }: FilterChipsProps) => {
-  const t = useTheme();
-
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
       accessibilityLabel={NOTIFICATIONS_COPY.filtersLabel}
-      style={{ marginHorizontal: -t.layout.screenPadding }}
-      contentContainerStyle={{ gap: t.space[2], paddingHorizontal: t.layout.screenPadding }}
+      style={styles.scroller}
+      contentContainerStyle={styles.chips}
     >
       {filters.map(filter => {
         const selected = filter.value === value;
@@ -44,3 +42,9 @@ const FilterChips = ({ filters, value, onChange }: FilterChipsProps) => {
 };
 
 export default FilterChips;
+
+const styles = StyleSheet.create({
+  // Scrolls edge to edge while the first chip lines up with the screen padding.
+  scroller: { marginHorizontal: -layout.screenPadding },
+  chips: { gap: space[2], paddingHorizontal: layout.screenPadding },
+});
