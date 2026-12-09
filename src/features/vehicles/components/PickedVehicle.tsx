@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1, gap: space[1] / 2 },
+  text: { flex: 1, gap: space.half },
 });

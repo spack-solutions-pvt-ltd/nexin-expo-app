@@ -1,25 +1,24 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton, AppScreen, AppPageHeader } from '@/shared/components';
 
 import VehicleFormBody from '../components/VehicleFormBody';
 import VehicleTrail from '../components/VehicleTrail';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { ADD_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useAddVehicle } from '../hooks/useAddVehicle';
 
 // Add Vehicle (BLUEPRINT E4): the setup wizard without Skip, in the app's header style.
 const AddVehicleScreen = () => {
-  const t = useTheme();
   const { wizard, back } = useAddVehicle();
 
   return (
     <AppScreen
       scroll
       wash
-      contentStyle={{ gap: t.space[3], paddingTop: t.space[2] }}
+      contentStyle={styles.content}
       footer={
         <AppButton
           label={wizard.isLastStep ? ADD_COPY.add : ADD_COPY.continue}
@@ -45,3 +44,7 @@ const AddVehicleScreen = () => {
 };
 
 export default AddVehicleScreen;
+
+const styles = StyleSheet.create({
+  content: { gap: space[3], paddingTop: space[2] },
+});

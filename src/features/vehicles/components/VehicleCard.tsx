@@ -7,7 +7,7 @@ import { AppPressable, AppText } from '@/shared/components';
 
 import VehicleArt from './VehicleArt';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { VEHICLES_COPY } from '../constants/vehicles.constants';
 import type { Vehicle } from '../types/vehicles.types';
@@ -43,12 +43,9 @@ const Token = ({ label, tone = 'plain', icon }: TokenProps) => {
     <View
       style={[
         styles.row,
+        styles.token,
+        tone === 'plate' ? styles.plateToken : styles.pillToken,
         {
-          gap: t.space[1] / 2,
-          height: t.space[5],
-          paddingHorizontal: t.space[2],
-          borderRadius: tone === 'plate' ? t.space[1] : t.radius.pill,
-          borderWidth: tone === 'plate' ? t.layout.hairline : 0,
           borderColor: t.colors.borderStrong,
           backgroundColor: accent
             ? t.colors.accentSoft
@@ -112,11 +109,8 @@ const VehicleCard = ({
       accessibilityHint={VEHICLES_COPY.edit}
       style={[
         styles.clip,
+        styles.card,
         {
-          gap: t.space[3],
-          padding: t.space[4],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
           backgroundColor: t.colors.surfaceRaised,
         },
@@ -134,26 +128,24 @@ const VehicleCard = ({
         </Svg>
       ) : null}
 
-      <View style={[styles.top, { gap: t.space[3] }]}>
+      <View style={styles.top}>
         <View
           style={[
             styles.center,
+            styles.art,
             {
-              width: t.space[12] + t.space[2],
-              height: t.space[10] + t.space[1],
-              borderRadius: t.radius.control,
               backgroundColor: t.colors.accentSoft,
             },
           ]}
         >
-          <VehicleArt width={t.space[12]} />
+          <VehicleArt width={space[12]} />
         </View>
 
-        <View style={[styles.grow, { gap: t.space[2] }]}>
+        <View style={[styles.grow, styles.info]}>
           <AppText variant="headline" numberOfLines={1}>
             {title}
           </AppText>
-          <View style={[styles.wrap, { gap: t.space[1] + t.space[1] / 2 }]}>
+          <View style={styles.wrap}>
             {vehicle.regNo ? <Token label={vehicle.regNo} tone="plate" /> : null}
             {vehicle.isPrimary ? (
               <Token label={VEHICLES_COPY.primary} tone="accent" icon="star" />
@@ -170,43 +162,35 @@ const VehicleCard = ({
         <AppPressable
           onPress={onMore}
           haptic="light"
-          hitSlop={t.space[2]}
+          hitSlop={space[2]}
           accessibilityRole="button"
           accessibilityLabel={VEHICLES_COPY.actions(title)}
           style={[
             styles.center,
+            styles.more,
             {
-              width: t.space[8],
-              height: t.space[8],
-              borderRadius: t.radius.pill,
-              borderWidth: t.layout.hairline,
               borderColor: t.colors.border,
               backgroundColor: t.colors.surface,
             },
           ]}
         >
-          <MoreHorizontal
-            color={t.colors.textPrimary}
-            size={t.icon.meta}
-            strokeWidth={t.icon.stroke}
-          />
+          <MoreHorizontal color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
         </AppPressable>
       </View>
 
       <View
         style={[
           styles.row,
+          styles.footer,
           {
-            gap: t.space[2],
-            paddingTop: t.space[3],
-            borderTopWidth: t.layout.hairline,
             borderTopColor: t.colors.border,
           },
         ]}
       >
         <View
           style={[
-            { width: DOT, height: DOT, borderRadius: t.radius.pill, backgroundColor: dot },
+            styles.dot,
+            { backgroundColor: dot },
             on ? { boxShadow: `0 0 6px 1px ${withAlpha(dot, 0.6)}` } : null,
           ]}
         />
@@ -251,6 +235,7 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
   },
   center: {
     alignItems: 'center',
@@ -262,8 +247,28 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: space[1] + space.half,
   },
   plate: {
     letterSpacing: 1,
   },
+  token: { gap: space.half, height: space[5], paddingHorizontal: space[2] },
+  plateToken: { borderRadius: space[1], borderWidth: layout.hairline },
+  pillToken: { borderRadius: radius.pill, borderWidth: 0 },
+  card: {
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  art: { width: space[12] + space[2], height: space[10] + space[1], borderRadius: radius.control },
+  info: { gap: space[2] },
+  more: {
+    width: space[8],
+    height: space[8],
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
+  },
+  footer: { gap: space[2], paddingTop: space[3], borderTopWidth: layout.hairline },
+  dot: { width: DOT, height: DOT, borderRadius: radius.pill },
 });

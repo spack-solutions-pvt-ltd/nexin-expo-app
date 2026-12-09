@@ -1,11 +1,11 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton, AppScreen, AppPageHeader } from '@/shared/components';
 
 import VehicleFormBody from './VehicleFormBody';
 import VehicleTrail from './VehicleTrail';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { ADD_COPY, EDIT_VEHICLE_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useVehicleWizard } from '../hooks/useVehicleWizard';
@@ -19,7 +19,6 @@ type VehiclePickPanelProps = {
 // Edit Vehicle's "Change": brand, model and battery through the wizard's pickers, then back to
 // the form with the new picks. Mounted only while changing, so lists load only when needed.
 const VehiclePickPanel = ({ onPicked, onCancel }: VehiclePickPanelProps) => {
-  const t = useTheme();
   const wizard = useVehicleWizard({ onPicked });
 
   const back = () => {
@@ -30,7 +29,7 @@ const VehiclePickPanel = ({ onPicked, onCancel }: VehiclePickPanelProps) => {
     <AppScreen
       scroll
       wash
-      contentStyle={{ gap: t.space[3], paddingTop: t.space[2] }}
+      contentStyle={styles.content}
       footer={
         <AppButton
           label={wizard.isLastStep ? EDIT_VEHICLE_COPY.usePick : ADD_COPY.continue}
@@ -55,3 +54,7 @@ const VehiclePickPanel = ({ onPicked, onCancel }: VehiclePickPanelProps) => {
 };
 
 export default VehiclePickPanel;
+
+const styles = StyleSheet.create({
+  content: { gap: space[3], paddingTop: space[2] },
+});
