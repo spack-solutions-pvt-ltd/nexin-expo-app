@@ -1,6 +1,6 @@
 import ProfileGlyph, { type ProfileGlyphName } from './ProfileGlyph';
 
-import { useTheme } from '@/shared/theme';
+import { icon, useTheme } from '@/shared/theme';
 
 type ProfileIconProps = {
   name: ProfileGlyphName;
@@ -16,7 +16,7 @@ const ProfileIcon = ({ name, tone = 'accent' }: ProfileIconProps) => {
     danger: t.colors.dangerText,
   };
 
-  return <ProfileGlyph name={name} color={inks[tone]} size={t.icon.control} />;
+  return <ProfileGlyph name={name} color={inks[tone]} size={icon.control} />;
 };
 
 export default ProfileIcon;

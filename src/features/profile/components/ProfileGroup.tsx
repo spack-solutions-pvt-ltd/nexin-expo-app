@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 type ProfileGroupProps = {
   title?: string;
@@ -15,25 +15,22 @@ const ProfileGroup = ({ title, children }: ProfileGroupProps) => {
   const t = useTheme();
 
   return (
-    <View style={{ gap: t.space[2] }}>
+    <View style={styles.group}>
       {title ? (
         <AppText
           variant="caption"
           tone="secondary"
           accessibilityRole="header"
-          style={[styles.overline, { paddingHorizontal: t.space[1] }]}
+          style={styles.overline}
         >
           {title}
         </AppText>
       ) : null}
       <View
-        style={{
-          paddingHorizontal: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        }}
+        style={[
+          styles.card,
+          { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+        ]}
       >
         {children}
       </View>
@@ -47,5 +44,8 @@ const styles = StyleSheet.create({
   overline: {
     textTransform: 'uppercase',
     letterSpacing: 1,
+    paddingHorizontal: space[1],
   },
+  group: { gap: space[2] },
+  card: { paddingHorizontal: space[3], borderRadius: radius.card, borderWidth: layout.hairline },
 });

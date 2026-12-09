@@ -4,7 +4,7 @@ import { AppButton, AppPressable, AppSheet, AppText } from '@/shared/components'
 
 import { OtpInput } from '@/features/auth';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { OTP_COPY, PROFILE_OTP_LENGTH } from '../constants/profile.constants';
 import type { ContactKind } from '../types/profile.types';
@@ -50,7 +50,7 @@ const OtpSheet = ({
       title={OTP_COPY.title(kind)}
       description={OTP_COPY.body(label)}
     >
-      <View style={{ gap: t.space[4] }}>
+      <View style={styles.body}>
         <OtpInput
           value={code}
           onChange={onChange}
@@ -71,11 +71,11 @@ const OtpSheet = ({
           <AppPressable
             onPress={canResend ? onResend : undefined}
             feedback="opacity"
-            hitSlop={t.space[3]}
+            hitSlop={space[3]}
             accessibilityRole="button"
             accessibilityLabel={canResend ? OTP_COPY.resend : OTP_COPY.resendIn(remaining)}
             accessibilityState={{ disabled: !canResend }}
-            style={{ minHeight: t.layout.minTouch, justifyContent: 'center' }}
+            style={styles.resend}
           >
             <AppText variant="subhead" tone={canResend ? 'accent' : 'tertiary'} tabular>
               {canResend ? OTP_COPY.resend : OTP_COPY.resendIn(remaining)}
@@ -100,4 +100,6 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
   },
+  body: { gap: space[4] },
+  resend: { minHeight: layout.minTouch, justifyContent: 'center' },
 });

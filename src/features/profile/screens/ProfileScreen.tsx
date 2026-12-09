@@ -16,7 +16,7 @@ import ProfileRow from '../components/ProfileRow';
 import SettingsGroup from '../components/SettingsGroup';
 import { LogoutDialog } from '@/features/auth';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
@@ -34,19 +34,17 @@ const ProfileScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="profile-tab-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
       <ScrollView
         testID="profile-scroll"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          gap: t.space[4],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: tabBarHeight + t.space[6],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + space[2], paddingBottom: tabBarHeight + space[6] },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={profile.refreshing}
@@ -136,7 +134,7 @@ const ProfileScreen = () => {
           <DevToolsGroup onUiKit={profile.openUiKit} onCookieCheck={profile.openCookieCheck} />
         ) : null}
 
-        <Animated.View entering={riseIn(4)} style={{ gap: t.space[3] }}>
+        <Animated.View entering={riseIn(4)} style={styles.section}>
           <ProfileGroup>
             <ProfileRow
               first
@@ -193,4 +191,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  content: { gap: space[4], paddingHorizontal: layout.screenPadding },
+  section: { gap: space[3] },
 });

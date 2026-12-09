@@ -175,5 +175,5 @@ const styles = StyleSheet.create({
   footer: { gap: space[2] },
   header: { gap: space[4] },
   row: { flexDirection: 'row', alignItems: 'center' },
-  titles: { gap: space[1] / 2 },
+  titles: { gap: space.half },
 });

@@ -4,7 +4,7 @@ import { BadgeCheck } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { radius, space, useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { EDIT_COPY } from '../constants/profile.constants';
 
@@ -26,7 +26,7 @@ const ContactAction = ({ status, label, onVerify }: ContactActionProps) => {
         accessibilityLabel={`${label} ${EDIT_COPY.verified}`}
         style={styles.verified}
       >
-        <BadgeCheck color={t.colors.successText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+        <BadgeCheck color={t.colors.successText} size={icon.meta} strokeWidth={icon.stroke} />
         <AppText variant="caption" style={{ color: t.colors.successText }}>
           {EDIT_COPY.verified}
         </AppText>
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   verified: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   verify: {
     paddingHorizontal: space[3],
-    paddingVertical: space[1] + space[1] / 2,
+    paddingVertical: space[1] + space.half,
     borderRadius: radius.pill,
   },
 });
