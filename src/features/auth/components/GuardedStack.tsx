@@ -1,4 +1,4 @@
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Redirect, Stack } from 'expo-router';
 
@@ -16,7 +16,8 @@ const GuardedStack = ({ group }: GuardedStackProps) => {
   const decision = useRouteGuard(group);
 
   if (decision === 'redirect') return <Redirect href="/" />;
-  if (decision === 'end-session') return <View style={{ flex: 1, backgroundColor: t.colors.bg }} />;
+  if (decision === 'end-session')
+    return <View style={[styles.fill, { backgroundColor: t.colors.bg }]} />;
 
   return (
     <Stack
@@ -35,3 +36,7 @@ const GuardedStack = ({ group }: GuardedStackProps) => {
 };
 
 export default GuardedStack;
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+});
