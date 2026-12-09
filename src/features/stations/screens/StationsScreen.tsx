@@ -2,25 +2,18 @@ import { useContext, useRef, type ComponentRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { LocateFixed, MapPinOff, PlugZap, SearchX, X } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppFade,
-  AppSearchBar,
-  AppSkeleton,
-  AppText,
-} from '@/shared/components';
+import { AppFade, AppSearchBar, AppText } from '@/shared/components';
 
 import StationListCard from '../components/StationListCard';
+import StationsEmpty from '../components/StationsEmpty';
 import StationsHeaderArt from '../components/StationsHeaderArt';
+import StationSkeletons from '../components/StationSkeletons';
 
 import { useTheme } from '@/shared/theme';
 
-import { getErrorMessage } from '@/core/api';
 import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
 
 import { LIST_COPY, LOAD_MORE_THRESHOLD } from '../constants/stations.constants';
@@ -30,72 +23,12 @@ type StationsScreenProps = {
   focusSearch?: boolean;
 };
 
-const SKELETON_COUNT = 3;
-
 const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const list = useStationList({ focusSearch, inputRef });
-  const cardSkeletonHeight = t.space[12] * 2 + t.space[8];
-
-  const skeletons = (count: number) => (
-    <View style={{ gap: t.space[3] }}>
-      {Array.from({ length: count }, (_, index) => (
-        <AppSkeleton key={index} height={cardSkeletonHeight} radius={t.radius.card} />
-      ))}
-    </View>
-  );
-
-  const renderEmpty = () => {
-    if (list.state === 'loading') return skeletons(SKELETON_COUNT);
-
-    if (list.state === 'location-off') {
-      return (
-        <AppEmptyState
-          icon={MapPinOff}
-          title={LIST_COPY.locationOffTitle}
-          description={LIST_COPY.locationOffBody}
-          actionLabel={LIST_COPY.enableLocation}
-          actionIcon={LocateFixed}
-          onAction={() => void list.enableLocation()}
-        />
-      );
-    }
-
-    if (list.state === 'error') {
-      return (
-        <AppErrorState
-          title={LIST_COPY.loadError}
-          message={getErrorMessage(list.error)}
-          onRetry={list.retry}
-          retryLabel={LIST_COPY.retry}
-        />
-      );
-    }
-
-    if (list.search) {
-      return (
-        <AppEmptyState
-          icon={SearchX}
-          title={LIST_COPY.noResults}
-          description={LIST_COPY.noResultsBody}
-          actionLabel={LIST_COPY.clearSearchAction}
-          actionIcon={X}
-          onAction={list.clearSearch}
-        />
-      );
-    }
-
-    return (
-      <AppEmptyState
-        icon={PlugZap}
-        title={LIST_COPY.emptyTitle}
-        description={LIST_COPY.emptyBody}
-      />
-    );
-  };
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
@@ -147,8 +80,17 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
             />
           </Animated.View>
         )}
-        ListEmptyComponent={renderEmpty()}
-        ListFooterComponent={list.loadingMore ? skeletons(1) : undefined}
+        ListEmptyComponent={
+          <StationsEmpty
+            state={list.state}
+            error={list.error}
+            searching={!!list.search}
+            onEnableLocation={() => void list.enableLocation()}
+            onRetry={list.retry}
+            onClearSearch={list.clearSearch}
+          />
+        }
+        ListFooterComponent={list.loadingMore ? <StationSkeletons count={1} /> : undefined}
         onEndReached={() => void list.loadMore()}
         onEndReachedThreshold={LOAD_MORE_THRESHOLD}
         keyboardDismissMode="on-drag"
