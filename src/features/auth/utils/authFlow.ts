@@ -26,11 +26,9 @@ import {
 } from '../constants/auth.constants';
 import type { GuardDecision, RouteGroup, SetupStep, StartRoute, User } from '../types/auth.types';
 
-// Routing rules plus the boot, setup-progress and logout steps. No React or UI, but it reads
-// storage, permissions and calls the API, so tests mock those or the api file as needed.
+// Not pure: reads storage and permissions and calls the API.
 
-// `setupStep` is null while it isn't known yet; `permissionsGranted` is null while the check
-// that resumes a Permissions step is still running.
+// Null means not known yet.
 export function resolveStartRoute(input: {
   mode: SessionMode;
   user: Pick<User, 'isFirstLogin'> | null | undefined;
@@ -44,7 +42,7 @@ export function resolveStartRoute(input: {
     const step = input.setupStep ?? (input.user.isFirstLogin ? 'profile' : 'done');
     if (step === 'done') return 'home';
     if (step !== 'permissions') return step;
-    // Reopened on Permissions: both already on -> setup is done; any off -> ask again.
+    // Reopened on Permissions: both already on means setup is done.
     if (input.permissionsGranted == null) return null;
     return input.permissionsGranted ? 'home' : 'permissions';
   }
@@ -56,9 +54,7 @@ export function guardRoute(
   input: {
     mode: SessionMode;
     fleetEnabled: boolean;
-    // Consumer only: null while the user is loading ("/" waits for it).
     setupStep?: SetupStep | null;
-    // The setup screen being opened (last route segment).
     screen?: string;
   },
 ): GuardDecision {
@@ -68,7 +64,7 @@ export function guardRoute(
     case 'fleet-auth':
       return input.mode === 'none' && input.fleetEnabled ? 'allow' : 'redirect';
     case 'setup':
-      // Only the current step opens, so a finished step (e.g. Vehicle) never shows again.
+      // Only the current step opens, so a finished step never shows again.
       if (input.mode !== 'consumer' || !input.setupStep || input.setupStep === 'done') {
         return 'redirect';
       }
@@ -97,8 +93,7 @@ function readSetupProgress(): SetupProgress {
   return parsed.success ? parsed.data : {};
 }
 
-// Where this user's setup stands on this device. A saved step wins over the server's
-// isFirstLogin, which may stay true after setup (OPEN_QUESTIONS #14) or clear mid-setup.
+// A saved step wins over isFirstLogin, which may stay true (OPEN_QUESTIONS #14).
 export function setupStepFor(user: Pick<User, 'id' | 'isFirstLogin'>): SetupStep {
   const saved = readSetupProgress()[user.id];
   if (saved) return saved;
@@ -172,8 +167,7 @@ type SessionLoaders = {
   loadDriver: () => Promise<unknown>;
 };
 
-// A rejected stored session (4xx) signs out and continues; network/5xx/timeout keeps the
-// tokens and shows the retry screen.
+// A 4xx signs out; network, 5xx or timeout keeps the tokens and shows retry.
 export async function checkSession(
   loaders: SessionLoaders,
   timeoutMs = SESSION_CHECK_TIMEOUT_MS,

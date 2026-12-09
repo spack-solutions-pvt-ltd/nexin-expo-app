@@ -5,11 +5,9 @@ import { toast } from '@/shared/utils/toast';
 
 export const LEGAL_BROWSER_OPTIONS = { createTask: false } as const;
 
-// Android: keep the tab in the app's task, so closing it comes back here and not to the
-// launcher (or Expo Go's home).
+// Android: keep the tab in the app's task, so closing it comes back here.
 const open = (url: string) => WebBrowser.openBrowserAsync(url, LEGAL_BROWSER_OPTIONS);
 
-// Not pure: opens the in-app browser and shows a toast when the link is missing or fails.
 export const openLegal = async (url: string | null) => {
   if (!url) {
     toast.error('Link not available');
@@ -19,8 +17,7 @@ export const openLegal = async (url: string | null) => {
   try {
     await open(url);
   } catch (first) {
-    // iOS keeps a session that never opened (or never closed) as "already being presented":
-    // close it and try once more instead of failing every tap from then on.
+    // iOS can keep a dead session "already being presented": close it and retry once.
     log.warn('legal link failed, retrying', { error: String(first) });
     try {
       await WebBrowser.dismissBrowser();

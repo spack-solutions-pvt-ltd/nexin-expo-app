@@ -54,7 +54,7 @@ export const authApi = {
     await api.put(ENDPOINTS.AUTH.FCM, { fcmToken });
   },
 
-  // Runs after the session is cleared, so it sends the captured token and never refreshes.
+  // Runs after the session is cleared, so it sends the captured token.
   logout: async (accessToken: string | null): Promise<void> => {
     await api.post(ENDPOINTS.AUTH.LOGOUT, undefined, {
       authToken: accessToken,

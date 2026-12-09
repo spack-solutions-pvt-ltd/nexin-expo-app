@@ -36,7 +36,6 @@ type OtpCodeOptions = {
   onWrongCode?: () => void;
 };
 
-// Code entry, verify and the resend cooldown, shared by the consumer and fleet OTP screens.
 export const useOtpCode = ({
   length,
   verify: verifyCode,

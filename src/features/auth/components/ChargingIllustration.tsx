@@ -21,7 +21,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// The car is drawn past the right edge (x > 360): the viewBox crops its rear half on purpose.
+// The viewBox crops the car's rear half on purpose.
 const VIEW_BOX = '0 30 360 150';
 
 const CABLE = 'M99 136 C112 172 160 178 178 160 C188 150 191 136 196 130';
@@ -31,7 +31,6 @@ const RING_LENGTH = 2 * Math.PI * RING.r;
 const LED = 46;
 const BAR = 50;
 
-// Side profile facing left (nose at the charger). Sill at y=152, front arch around the wheel.
 const BODY =
   'M172 148 C168 142 168 133 172 128 C177 122 187 119 199 118 L252 112 C268 97 287 85 311 81 L430 78 V152 H251 A29 29 0 0 0 193 152 H180 C175 152 172 151 172 148 Z';
 const SIDE_GLASS = 'M263 111 C277 99 293 90 313 87 L370 86 V111 Z';

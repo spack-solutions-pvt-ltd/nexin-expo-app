@@ -7,7 +7,6 @@ import { icon, useTheme } from '@/shared/theme';
 
 const OUTER = 216;
 const INNER = 152;
-// The brand tile in the middle of the orbits.
 const CORE = 76;
 const CORE_RADIUS = 24;
 const GLYPH = 32;

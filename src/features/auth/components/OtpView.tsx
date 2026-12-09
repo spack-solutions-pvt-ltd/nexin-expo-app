@@ -25,7 +25,6 @@ type OtpViewProps = {
   codeLabel?: string;
 };
 
-// Layout shared by the consumer and fleet OTP screens.
 const OtpView = ({
   otp,
   inputRef,

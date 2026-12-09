@@ -22,11 +22,10 @@ export type AuthScaffoldProps = {
   back?: boolean;
 };
 
-// Top bar (logo or back), a brand area over the contour lines, and a flat panel anchored to the bottom.
 const AuthScaffold = ({ hero, children, footer, back }: AuthScaffoldProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // Edge-to-edge Android never resizes the window, so lift the content by the keyboard ourselves.
+  // Edge-to-edge Android never resizes the window, so lift by the keyboard ourselves.
   const keyboard = useAnimatedKeyboard();
   const lift = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, keyboard.height.value - insets.bottom),

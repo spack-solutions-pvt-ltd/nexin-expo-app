@@ -28,8 +28,7 @@ const finishOnboarding = (): void => {
   router.replace(START_HREF.login);
 };
 
-// The screen owns the list ref and passes it in: returning a ref from a hook makes the React
-// Compiler reject every read of the result.
+// A ref returned from a hook makes the React Compiler reject every read.
 export const useOnboarding = (list: RefObject<FlatList<OnboardingSlide> | null>) => {
   const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();

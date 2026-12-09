@@ -14,7 +14,6 @@ import { brand } from '@/core/config';
 import { FLEET_LOGIN_COPY } from '../constants/auth.constants';
 import { useFleetLoginForm } from '../hooks/useFleetLoginForm';
 
-// The badge chip is shorter than a control, so its icons run below the meta size.
 const BADGE_HEIGHT = 28;
 const SMALL_ICON = 14;
 
