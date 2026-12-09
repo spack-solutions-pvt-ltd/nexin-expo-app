@@ -13,16 +13,14 @@ const loadPage = async (page: number) =>
 
 const showLoadMoreError = () => toast.error(HISTORY_COPY.loadMoreError);
 
-// Wallet History: every transaction a page at a time, grouped by month, filtered on the device
-// (the API has no type filter yet). A filter with nothing loaded keeps fetching pages.
+// The API has no type filter yet, so filters run on the loaded pages.
 export const useWalletHistory = () => {
   const list = usePagedRequest(loadPage, { onLoadMoreError: showLoadMoreError });
   const { loadMore } = list;
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const shown = filterTransactions(list.items, filter);
 
-  // Credit or Debit may have nothing in the loaded pages yet; fetch on until some show up, but
-  // not again after a page failed (the toast already said so).
+  // Fetch on until the filter shows something, but not again after a failed page.
   const needsMore =
     list.loaded && !shown.length && list.hasMore && !list.loadingMore && !list.failedMore;
   useEffect(() => {

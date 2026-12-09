@@ -10,7 +10,6 @@ import { ADD_MONEY_COPY } from '../constants/wallet.constants';
 
 const METHOD_ICONS = [Smartphone, CreditCard, Landmark];
 
-// Reassurance under the form: a secure-payment line and the ways people can pay.
 const SecureStrip = () => {
   const t = useTheme();
 

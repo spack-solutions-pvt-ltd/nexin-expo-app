@@ -17,16 +17,12 @@ type AmountHeroProps = {
   balancePaise: number;
   error: string | null;
   minPaise: number;
-  // What the wallet will hold once this top-up lands; null until the amount is valid.
   afterPaise: number | null;
   quickAmountsPaise: number[];
   onChange: (text: string) => void;
   onPick: (amountPaise: number) => void;
 };
 
-// A white card with the balance card's soft brand wash: the label with the current balance,
-// the amount large and left-aligned with its symbol, a thin line (accent once typed, red with
-// the reason when not valid), the hint or the balance after top-up, then the quick amounts.
 const AmountHero = ({
   amountText,
   amountPaise,
@@ -158,6 +154,5 @@ const styles = StyleSheet.create({
   balance: { gap: space[1] + space.half },
   field: { gap: space[2] },
   amount: { gap: space[1] },
-  // Same width as the focused input ring in the kit.
   underline: { height: 1.5, borderRadius: 1 },
 });

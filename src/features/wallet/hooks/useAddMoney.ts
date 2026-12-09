@@ -32,9 +32,7 @@ type Step = 'idle' | 'ordering' | 'paying' | 'verifying';
 
 const noCoupons = () => Promise.resolve<Coupon[]>([]);
 
-// Add Money (BLUEPRINT D3): amount and coupon, then create the order, open Razorpay, verify the
-// signed payment and refresh the balance. A failed or cancelled checkout can retry the same order;
-// a payment that went through but didn't verify must not be paid again.
+// A failed checkout can retry the same order; an unverified payment must not be paid again.
 export const useAddMoney = (initialAmount?: string) => {
   const t = useTheme();
   const { user, loadUser } = useAuth();
@@ -139,7 +137,6 @@ export const useAddMoney = (initialAmount?: string) => {
     await checkout(created, totalCreditsPaise(coupon, amountPaise));
   });
 
-  // "Try Again" after a failed or cancelled checkout reuses the same order.
   const retry = () => {
     if (!order || busy) return;
     setOutcome(null);
@@ -151,7 +148,7 @@ export const useAddMoney = (initialAmount?: string) => {
     setOutcome(null);
     if (!done) return;
 
-    // Opened from a deep link there is nothing behind it; land on the wallet instead.
+    // Opened from a deep link there is nothing behind it; land on the wallet.
     if (router.canGoBack()) router.back();
     else router.replace(WALLET_HREF.tab);
   };

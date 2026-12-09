@@ -44,8 +44,7 @@ const DetailRow = ({ label, value }: DetailRowProps) => {
   );
 };
 
-// Success, failure or "not confirmed", each with its own drawn mark. A payment that went through
-// but didn't verify has no retry: paying again could charge twice.
+// A payment that went through but didn't verify has no retry: it could charge twice.
 const PaymentResultSheet = ({ outcome, onClose, onRetry }: PaymentResultSheetProps) => {
   const t = useTheme();
   const kind = outcome?.kind ?? 'success';

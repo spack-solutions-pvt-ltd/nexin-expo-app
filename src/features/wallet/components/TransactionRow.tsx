@@ -16,12 +16,10 @@ import {
 
 type TransactionRowProps = {
   transaction: WalletTransaction;
-  // "Today, 4:05 pm" on the Wallet tab; History, grouped by month, shows the full date.
+  // The Wallet tab shows "Today, 4:05 pm"; History shows the full date.
   recent?: boolean;
 };
 
-// One wallet movement: a round icon (money in, or a charge), title over the date, and the
-// signed amount: money in green, money out red.
 const TransactionRow = ({ transaction, recent = false }: TransactionRowProps) => {
   const t = useTheme();
   const credit = transaction.type === 'credit';

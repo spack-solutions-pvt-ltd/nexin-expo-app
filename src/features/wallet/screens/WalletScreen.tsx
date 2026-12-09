@@ -20,7 +20,7 @@ import { useWallet } from '../hooks/useWallet';
 
 const SKELETON_ROWS = 5;
 
-// Wallet tab (BLUEPRINT D1): title, the balance card with Add Money, then recent transactions.
+// Wallet tab (BLUEPRINT D1).
 const WalletScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

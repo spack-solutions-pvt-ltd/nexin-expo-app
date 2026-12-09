@@ -8,7 +8,6 @@ import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { ADD_MONEY_COPY } from '../constants/wallet.constants';
 
-// The coupons list's empty state: a dashed card, not a filled notice.
 const NoCoupons = () => {
   const t = useTheme();
 

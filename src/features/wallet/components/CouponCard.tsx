@@ -16,8 +16,6 @@ type CouponCardProps = {
   onPress: (coupon: Coupon) => void;
 };
 
-// A ticket: the cashback on the left, a dashed tear line with notches, the code and terms on
-// the right. Applied coupons take the accent border.
 const NOTCH = space[3];
 const APPLIED_BORDER = 1.5;
 

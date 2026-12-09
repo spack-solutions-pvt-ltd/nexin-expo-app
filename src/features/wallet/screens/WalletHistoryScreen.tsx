@@ -32,8 +32,7 @@ const FILTERS: Segment<TransactionFilter>[] = [
 
 const SKELETON_ROWS = 6;
 
-// Wallet History (BLUEPRINT D2): All / Credit / Debit, months as sticky headers, more pages
-// as you scroll. Pull to refresh keeps the list on screen instead of swapping in a skeleton.
+// Wallet History (BLUEPRINT D2). Pull to refresh keeps the list on screen.
 const WalletHistoryScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

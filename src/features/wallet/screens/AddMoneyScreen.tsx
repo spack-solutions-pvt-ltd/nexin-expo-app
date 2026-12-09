@@ -25,9 +25,7 @@ type AddMoneyScreenProps = {
   initialAmount?: string;
 };
 
-// Add Money (BLUEPRINT D3): a big amount field with quick amounts, the coupon breakdown and
-// list when the brand has coupons, then Razorpay. Success, failure and "not confirmed" each get
-// their own sheet.
+// Add Money (BLUEPRINT D3).
 const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
   const money = useAddMoney(initialAmount);
   const showError = money.amountText.length > 0 && !!money.error;

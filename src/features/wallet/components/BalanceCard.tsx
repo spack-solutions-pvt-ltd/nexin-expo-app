@@ -21,9 +21,7 @@ type BalanceCardProps = {
   onAddMoney: () => void;
 };
 
-// A plain white card on the screen's brand wash: the animated wallet and the balance rolling up
-// to its value. Theme surfaces only, so it is light in light mode and dark in dark mode. The eye
-// hides the balance (not remembered, like the old app).
+// The eye hides the balance for this visit only, like the old app.
 const BalanceCard = ({ balancePaise, hidden, onToggleHidden, onAddMoney }: BalanceCardProps) => {
   const t = useTheme();
   const shown = useCountUp(balancePaise);

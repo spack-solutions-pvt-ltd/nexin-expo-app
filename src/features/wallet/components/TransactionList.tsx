@@ -22,8 +22,6 @@ type TransactionSkeletonProps = {
   rows: number;
 };
 
-// The latest transactions on one white card (hairline border, inset dividers), like the
-// charger card's connector rows; they rise in one after another.
 const TransactionList = ({ transactions, stagger = 0 }: TransactionListProps) => {
   const t = useTheme();
 

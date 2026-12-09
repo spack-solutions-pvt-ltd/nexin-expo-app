@@ -11,8 +11,7 @@ import { TRANSACTIONS_PREVIEW, WALLET_HREF } from '../constants/wallet.constants
 
 const loadRecent = () => walletApi.getTransactions(1, TRANSACTIONS_PREVIEW);
 
-// The Wallet tab: balance from the signed-in user, the latest transactions, and a quiet reload
-// each time the tab comes back into view (no skeleton flash, unlike the old app).
+// Coming back reloads quietly (no skeleton flash, unlike the old app).
 export const useWallet = () => {
   const { user, loadUser } = useAuth();
   const recent = useRequest(loadRecent);

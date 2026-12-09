@@ -8,7 +8,6 @@ import { radius, space, useTheme } from '@/shared/theme';
 
 import { ADD_MONEY_COPY } from '../constants/wallet.constants';
 
-// Covers the screen while the order is created and the payment verified.
 const PaymentOverlay = () => {
   const t = useTheme();
 

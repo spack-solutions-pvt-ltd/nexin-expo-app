@@ -20,7 +20,6 @@ type CouponBreakdownProps = {
   totalPaise: number;
 };
 
-// The amount, the coupon's cashback and the total credits, shown once a coupon applies.
 const CouponBreakdown = ({ coupon, amountPaise, bonusPaise, totalPaise }: CouponBreakdownProps) => {
   const t = useTheme();
 
