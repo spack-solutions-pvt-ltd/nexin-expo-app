@@ -22,7 +22,6 @@ type SessionRingProps = {
 const RING_MIN = 160;
 const RING_MAX = 230;
 
-// The circular bar takes the spare height, centred, with the charging percentage in the middle.
 const SessionRing = ({ center, live }: SessionRingProps) => {
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);

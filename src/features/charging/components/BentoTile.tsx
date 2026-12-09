@@ -14,13 +14,11 @@ type BentoTileProps = {
   value: string;
   unit?: string;
   note?: string;
-  // Off for values that tick every second (a fade per tick would flicker).
+  // Off for values that tick every second; a fade per tick would flicker.
   fade?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-// A compact card: icon and label on one line, then the tabular value (cross-fading) and an
-// optional note. Flat raised surface with a hairline; one accent for every icon.
 const BentoTile = ({
   icon: Icon,
   label,

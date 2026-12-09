@@ -51,7 +51,7 @@ export type Estimate = {
   targetPercent: number | null;
 };
 
-// GET /device-transactions/running/:sessionId, fields as BLUEPRINT C3 lists them.
+// Fields as BLUEPRINT C3 lists them.
 export type ActiveSessionDto = {
   transaction?: {
     id?: number | string | null;
@@ -90,7 +90,7 @@ export type ActiveSession = {
   // The transaction's database id (invoice) and OCPP id (stop).
   id: string | null;
   transactionId: string | null;
-  // As the transaction names it; the stop endpoint takes this (#35).
+  // The stop endpoint takes this (#35).
   chargerId: string;
   chargerName: string;
   stationName: string;
@@ -99,13 +99,13 @@ export type ActiveSession = {
   portType: string | null;
   state: SessionState;
   startedAt: number | null;
-  // When the server last touched the session; on a finished one, when it ended.
+  // On a finished session, when it ended.
   endedAt: number | null;
   kwh: number;
   ratePaise: number;
   taxPercent: number;
   spentPaise: number;
-  // What the server charged (`price`); null while it hasn't settled one.
+  // Null until the server has settled a price.
   paidPaise: number | null;
   batteryPercent: number | null;
   startSoc: number | null;
@@ -115,20 +115,16 @@ export type ActiveSession = {
   evDemandKw: number | null;
   targetKwh: number | null;
   helpNumber: string | null;
-  // The vehicle MAC the charger read, and the vehicle it matched; a MAC with no vehicle can be
-  // linked for auto charge.
+  // A MAC with no matching vehicle can be linked for auto charge.
   macId: string | null;
   vehicleId: string | null;
 };
 
-// GET /device-transactions/running-transaction. BLUEPRINT says an array of sessions with
-// `sessionId`; the old app read `data.sessionId` as one object. Both are accepted (#37).
+// BLUEPRINT says an array, the old app read one object; both are accepted (#37).
 export type RunningSessionDto = { sessionId?: number | string | null };
 
-// `session` is filled in when the live check loaded it (the bar shows its details).
 export type RunningSession = { sessionId: string; session?: ActiveSession };
 
-// What linking a MAC to one of the driver's vehicles sends.
 export type AutoChargeLink = {
   modelId: string;
   regNo: string;

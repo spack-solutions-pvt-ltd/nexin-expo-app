@@ -19,7 +19,6 @@ type RadialBarsProps = {
   progress: number;
   size: number;
   tone?: 'accent' | 'success';
-  // The leading bar pulses while the session is live.
   live?: boolean;
   children?: ReactNode;
 };
@@ -29,9 +28,7 @@ const AnimatedLine = Animated.createAnimatedComponent(Line);
 const BARS = 56;
 const PULSE_MS = 900;
 
-// A dial of radial capsule bars around a raised inner disc. Filled bars are longer and shade from
-// the deep to the bright tone; the rest stay short and faint; the leading bar is the longest and
-// breathes while charging. Still under Reduce Motion.
+// Still under Reduce Motion.
 const RadialBars = ({
   progress,
   size,

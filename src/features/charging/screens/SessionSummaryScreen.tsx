@@ -23,8 +23,7 @@ type SessionSummaryScreenProps = {
 
 const RING_MAX = 200;
 
-// Charging Session Summary (BLUEPRINT C4): after a stop, what the session came to. Back and Go
-// Back both go home, so the pre-charge screen underneath can't start the charge again.
+// Session Summary (BLUEPRINT C4). Both exits go home, so nothing can restart it.
 const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
   const { width } = useWindowDimensions();
   const screen = useSessionSummary(sessionId);

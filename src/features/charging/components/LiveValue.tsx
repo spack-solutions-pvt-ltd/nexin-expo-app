@@ -8,7 +8,7 @@ type LiveValueProps = ComponentProps<typeof AppText> & { children: string };
 
 const FADE_MS = 150;
 
-// A live number: tabular digits so nothing jumps, and a short cross-fade when it changes.
+// Tabular digits so nothing jumps, with a short cross-fade on change.
 const LiveValue = ({ children, ...text }: LiveValueProps) => {
   const reduceMotion = useReducedMotion();
 

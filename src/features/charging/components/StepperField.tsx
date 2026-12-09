@@ -21,7 +21,7 @@ type StepperFieldProps = {
 };
 
 const ROUND = 40;
-// Tabular digits are one width (~0.62 em in Inter); the slack covers the point and caret.
+// Tabular digits are ~0.62 em in Inter; the slack covers the point and caret.
 const DIGIT_WIDTH = 0.62;
 const SLACK = 12;
 

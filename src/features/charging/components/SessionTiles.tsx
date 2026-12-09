@@ -24,7 +24,7 @@ import type { SessionTile, TileKey } from '../utils/session';
 
 type SessionTilesProps = {
   rows: SessionTile[][];
-  // Where the rise-in stagger starts, after what sits above the cards.
+  // Where the rise-in stagger starts.
   firstIndex: number;
 };
 

@@ -19,7 +19,6 @@ type CameraPermissionProps = {
   onNotNow: () => void;
 };
 
-// Large enough to read as the screen's illustration, not an inline icon.
 const GLYPH = 34;
 
 const CameraPermission = ({ status, pending, onAllow, onNotNow }: CameraPermissionProps) => {

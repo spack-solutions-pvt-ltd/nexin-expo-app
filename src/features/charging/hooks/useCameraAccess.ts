@@ -4,12 +4,12 @@ import { AppState, Linking } from 'react-native';
 import { log } from '@/core/log';
 import { checkPermission, requestPermission, type PermissionResult } from '@/core/permissions';
 
-// null while the first check runs. 'denied' still allows asking (first time included).
+// Null while the first check runs; 'denied' still allows asking.
 export const useCameraAccess = () => {
   const [status, setStatus] = useState<PermissionResult | null>(null);
   const [pending, setPending] = useState(false);
 
-  // Check now, and again whenever the user comes back from Settings.
+  // Check again when the user comes back from Settings.
   useEffect(() => {
     let alive = true;
     const check = async () => {

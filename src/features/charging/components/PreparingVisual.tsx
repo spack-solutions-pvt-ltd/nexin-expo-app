@@ -50,8 +50,6 @@ const LOOK: Record<Exclude<StartPhase, 'idle'>, Look> = {
   timeout: { icon: Clock, soft: 'warningSoft', ink: 'warningText', ring: 'warning' },
 };
 
-// A thin ring around a soft badge. Starting: a short arc turns (the request is on its way).
-// Waiting: the ring empties with the time left. After: a full ring in the outcome's colour.
 const PreparingVisual = ({ phase, remaining }: PreparingVisualProps) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();

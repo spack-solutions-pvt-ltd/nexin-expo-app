@@ -17,7 +17,6 @@ type SelectFieldProps = {
 
 const RING = 1.5;
 
-// A dropdown that looks like the kit's inputs; the options open in a sheet.
 const SelectField = ({ label, value, placeholder, onPress, disabled, error }: SelectFieldProps) => {
   const t = useTheme();
 

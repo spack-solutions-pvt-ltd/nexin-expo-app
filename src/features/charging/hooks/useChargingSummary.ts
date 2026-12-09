@@ -52,7 +52,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   const displayId = charger.data?.chargerId ?? null;
   const starter = useStartCharging(displayId);
 
-  // The charger's room carries its `status` events (connector state), as in the old app.
+  // The charger's room carries its `status` events, as in the old app.
   useEffect(() => {
     if (displayId) join(displayId);
   }, [displayId, join]);
@@ -61,7 +61,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     void refetch();
   });
 
-  // Confirmed by the charger and the session id known (either can arrive first): go live.
+  // Either can arrive first; go live once both are in.
   const { phase: startPhase, sessionId: startedId, close: closeStarter } = starter;
   useEffect(() => {
     if (startPhase !== 'started' || !startedId) return;
@@ -122,7 +122,6 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     if (started) void refetch();
   };
 
-  // Pull to refresh: connector status, balance and vehicles together.
   const refresh = async () => {
     if (refreshing || !complete) return;
 

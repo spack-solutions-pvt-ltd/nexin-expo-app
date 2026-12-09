@@ -32,7 +32,6 @@ type TileProps = {
 };
 
 const SOFT = 0.14;
-// Smaller than the meta size so it fits the 24 pt circle.
 const TILE_ICON = 12;
 
 const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {

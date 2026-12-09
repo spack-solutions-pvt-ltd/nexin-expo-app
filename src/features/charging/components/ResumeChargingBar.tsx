@@ -48,8 +48,6 @@ const HALO_MS = 1400;
 const BAR = 3;
 const DOT = 6;
 
-// One running session: a bolt badge with a soft breathing halo, "Charging · 00:20:19" over the
-// station, the amount so far, and a thin line of progress toward the limit.
 const SessionCard = ({ card, label, onOpen }: SessionCardProps) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -155,8 +153,7 @@ const SessionCard = ({ card, label, onOpen }: SessionCardProps) => {
   );
 };
 
-// The running sessions above the tab bar or floating on other screens. Several sessions swipe
-// sideways, one card each, with dots underneath; a tap opens that session's live screen.
+// Several sessions swipe sideways, one card each, with dots underneath.
 const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
   const t = useTheme();
   const resume = useResumeCharging(placement);

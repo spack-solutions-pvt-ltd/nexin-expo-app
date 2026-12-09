@@ -39,8 +39,7 @@ export const chargerNotFound = () =>
 export const isChargerNotFound = (error: unknown): boolean =>
   (error instanceof Error && error.name === 'ChargerNotFound') || statusOf(error) === 404;
 
-// No charger, or it lists its connectors and the asked one isn't among them (e.g. a QR code for
-// a connector that was removed). Without this the summary would show the first connector.
+// Else a QR code for a removed connector would show the first one.
 export const isMissingConnector = (
   dto: ChargerSummaryDto | null | undefined,
   connectorId: string,
@@ -132,7 +131,7 @@ export const toRunningSessions = (data: unknown): RunningSession[] => {
   return [...new Set(ids)].map(sessionId => ({ sessionId }));
 };
 
-// The old app's body for linking a MAC: model, plate, the MAC as `vinNumber`, max amount.
+// The old app's body: model, plate, the MAC as `vinNumber`, max amount.
 export const toAutoChargeBody = (link: AutoChargeLink): AutoChargeBody => {
   const amount = link.maxAmountRupees;
 
@@ -149,11 +148,11 @@ export const unexpectedStartResponse = () =>
     name: 'UnexpectedStartResponse',
   });
 
-// BLUEPRINT and the old app: `data` is the session id. Anything else is reported, not guessed.
+// `data` is the session id (BLUEPRINT, old app); anything else is reported.
 export const toStartedSessionId = (data: unknown): string | null =>
   typeof data === 'string' || typeof data === 'number' ? String(data).trim() || null : null;
 
-// Dev builds log every start/stop response for OPEN_QUESTIONS (#34); log drops info in release.
+// Dev builds log every start/stop response for OPEN_QUESTIONS #34.
 const logResponse = (label: string, status: number | undefined, data: unknown) =>
   log.info(`${CHARGING_LOG} ${label} <- ${status ?? 'no response'}`, data);
 
@@ -173,9 +172,7 @@ export const chargingApi = {
     return toRunningSessions(unwrap(res));
   },
 
-  // The list can still name a session that has finished (#37), so each one is checked against
-  // its own status; status 1 is "not running" in both the blueprint and the old app (#27). A
-  // check that fails keeps the session: better a bar too many than a lost live session.
+  // The list can name finished sessions (#37); a failed check keeps the session.
   getLiveSessions: async (): Promise<RunningSession[]> => {
     const listed = await chargingApi.getRunningSessions();
     const checked = await Promise.all(
@@ -195,8 +192,7 @@ export const chargingApi = {
     return toActiveSession(unwrap(res) ?? {}, sessionId);
   },
 
-  // TODO(backend): #38. The response's data.sessionId is logged, not needed: the app already
-  // knows the session.
+  // TODO(backend): #38. data.sessionId is logged, not needed.
   stopCharging: async (chargerId: string, transactionId: string): Promise<void> => {
     const body = {
       transactionId: /^\d+$/.test(transactionId) ? Number(transactionId) : transactionId,

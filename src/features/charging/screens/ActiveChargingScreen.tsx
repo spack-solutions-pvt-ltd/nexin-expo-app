@@ -22,9 +22,6 @@ type ActiveChargingScreenProps = {
   sessionId: string;
 };
 
-// Fills the screen with no scrolling: a circular bar with the charging percentage in the middle
-// takes the spare height, centred; the session's values sit under it as compact cards, two to a
-// row.
 const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -53,7 +50,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
       <ScrollView
         testID="screen-scroll"
         style={styles.flex}
-        // The content fits the screen, so it doesn't scroll; pulling down still refreshes.
+        // The content fits the screen; pulling down still refreshes.
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={

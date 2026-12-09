@@ -15,13 +15,12 @@ import { SUMMARY_COPY } from '../constants/charging.constants';
 
 type SummaryHeroProps = {
   completed: boolean;
-  // The end battery % on DC, else null (the ring shows a check).
+  // DC only; null shows a check in the ring.
   batteryEnd: number | null;
   ringSize: number;
   subtitle: string;
 };
 
-// The full ring with the end battery (or a check), then the title and where it charged.
 const SummaryHero = ({ completed, batteryEnd, ringSize, subtitle }: SummaryHeroProps) => {
   const t = useTheme();
 

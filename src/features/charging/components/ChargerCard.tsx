@@ -18,7 +18,7 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-// The cell icons sit in a 24 pt circle, so they run smaller than the meta size.
+// The cell icons sit in a 24 pt circle, so they run below the meta size.
 const CELL_ICON = 12;
 const PLUG_ICON = 14;
 
@@ -27,7 +27,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const strong = t.colors.textPrimary;
   const muted = t.colors.textSecondary;
   const status = t.colors.status.connector[charger.connectorState].main;
-  // Status colours are too light for text on white; same shade as the Station Details rows.
+  // Status colours are too light for text on white.
   const ink = t.colors[statusInk(charger.connectorState)];
   const down = isOutOfService(charger.connectorState);
   const iconProps = { color: t.colors.accentText, size: CELL_ICON, strokeWidth: 2 };

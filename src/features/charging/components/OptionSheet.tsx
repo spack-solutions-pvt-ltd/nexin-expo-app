@@ -35,7 +35,6 @@ type OptionSheetProps = {
 
 const LIST_HEIGHT_RATIO = 0.45;
 
-// A searchable single-choice list in a sheet: the Brand and Model dropdowns.
 const OptionSheet = ({
   open,
   title,

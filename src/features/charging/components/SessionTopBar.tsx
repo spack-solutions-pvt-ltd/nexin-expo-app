@@ -16,8 +16,7 @@ type SessionTopBarProps = {
   onBack: () => void;
 };
 
-// Solid surfaces (no blur, so Android matches iOS): a round back button, the station as the
-// title, and a status chip driven by the socket and the session.
+// Solid surfaces, no blur, so Android matches iOS.
 const SessionTopBar = ({ title, subtitle, chip, onBack }: SessionTopBarProps) => {
   const t = useTheme();
   const look = chip

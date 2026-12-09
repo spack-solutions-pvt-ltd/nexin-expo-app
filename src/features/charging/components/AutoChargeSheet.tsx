@@ -84,7 +84,7 @@ const CarOption = ({ vehicle, selected, onPress }: CarOptionProps) => {
   );
 };
 
-// Pick one of the driver's vehicles to take the MAC the charger read (old AddAutoCharge sheet).
+// The old app's AddAutoCharge sheet.
 const AutoChargeSheet = ({
   open,
   vehicles,

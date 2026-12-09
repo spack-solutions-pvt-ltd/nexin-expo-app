@@ -15,11 +15,9 @@ type SetupStatusProps = {
   fromScan: boolean;
   errorMessage: string;
   onRetry: () => void;
-  // Back to the scanner or the map.
   exit: { label: string; icon: LucideIcon; go: () => void };
 };
 
-// Charging Summary before the charger is in: no charger named, not found, failed, or loading.
 const SetupStatus = ({
   missing,
   failed,

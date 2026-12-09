@@ -7,12 +7,11 @@ import { cleanRegNo, regNoSchema } from '@/shared/utils/regNo';
 import { AUTO_CHARGE_COPY } from '../constants/charging.constants';
 import type { ActiveSession } from '../types/charging.types';
 
-// The charger read the car's MAC but matched no vehicle: the driver can link it (old app rule).
+// Old app rule.
 export const canLinkAutoCharge = (session: Pick<ActiveSession, 'macId' | 'vehicleId'> | null) =>
   !!session?.macId && !session.vehicleId;
 
-// The vehicle Auto Charge Vehicle updates: the driver's vehicle of the picked model, the one
-// with the typed registration number first. None means the model isn't in My Vehicles.
+// The one with the typed plate first; none means the model isn't in My Vehicles.
 export function matchVehicle(
   vehicles: Vehicle[],
   modelId: string | null,

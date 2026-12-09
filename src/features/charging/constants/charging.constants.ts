@@ -22,14 +22,12 @@ export const RESUME_COPY = {
 // Re-check running sessions on navigation at most this often.
 export const RUNNING_STALE_MS = 10_000;
 
-// TODO(backend): #30, the exact charger QR format. The old app reads
-// `<host>/charger-details/<chargerId>?connectorId=<n>`.
+// TODO(backend): #30. The old app reads `<host>/charger-details/<id>?connectorId=<n>`.
 export const QR_CHARGER_SEGMENT = 'charger-details';
 export const QR_CONNECTOR_PARAM = 'connectorId';
 
-// Tells Charging Summary the ids came from a scan, so its error states offer the scanner again.
+// Tells Charging Summary the ids came from a scan, so errors offer the scanner.
 export const SCAN_SOURCE = 'scan';
-// Share of the screen width the scan window takes.
 export const SCAN_FRAME_RATIO = 0.72;
 
 export const SCANNER_COPY = {
@@ -67,7 +65,7 @@ export const ENERGY_STEP_KWH = 1;
 export const AMOUNT_MAX_LENGTH = 7;
 export const ENERGY_MAX_LENGTH = 6;
 
-// One switch to turn starting a charge off (the toast shows instead) if a charger misbehaves.
+// Kill switch if a charger misbehaves; the toast shows instead.
 export const START_CHARGING_ENABLED = true;
 
 export const MODE_LABEL: Record<ChargeMode, string> = {
@@ -239,10 +237,9 @@ export const SUMMARY_COPY = {
   viewLive: 'View live session',
 } as const;
 
-// TODO(backend): BLUEPRINT C6, the old app sent PUT from the sheet and POST from the Auto Charge
-// Vehicle screen. Both use this until the backend confirms one (OPEN_QUESTIONS #40).
+// TODO(backend): the old app sent both PUT and POST (OPEN_QUESTIONS #40).
 export const AUTO_CHARGE_METHOD: 'put' | 'post' = 'put';
-// The `type` query parameter the old app sent when linking a MAC to a vehicle.
+// The `type` query parameter the old app sent when linking a MAC.
 export const AUTO_CHARGE_TYPE = 'Charging';
 export const AUTO_CHARGE_MAX_AMOUNT_LENGTH = 6;
 

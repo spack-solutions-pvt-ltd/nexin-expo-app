@@ -14,8 +14,7 @@ type StartInput = {
   battery: BatteryRange;
 };
 
-// The old app's body: amount in rupees and energy in kWh (2 decimals) on every tab, plus the
-// target battery % on the Battery tab. Connector ids go as numbers, as the API sends them.
+// The old app's body; connector ids go as numbers, as the API sends them.
 export function startBody({ connectorId, mode, estimate, battery }: StartInput): StartBody {
   return {
     connectorId: /^\d+$/.test(connectorId) ? Number(connectorId) : connectorId,
@@ -25,7 +24,6 @@ export function startBody({ connectorId, mode, estimate, battery }: StartInput):
   };
 }
 
-// "1:05" for the Preparing countdown.
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

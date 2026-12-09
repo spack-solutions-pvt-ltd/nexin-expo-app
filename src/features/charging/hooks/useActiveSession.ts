@@ -47,8 +47,7 @@ export const useActiveSession = (sessionId: string) => {
     if (finished) markEnded(sessionId);
   }, [finished, sessionId, markEnded]);
 
-  // The driver stopped it: straight to the summary once the server has the final numbers. A
-  // charger that stops on its own stays here with Done, so the driver sees it ended.
+  // A driver's stop goes to the summary; a charger that stops itself stays here.
   useEffect(() => {
     if (finished && stop.stoppedByUser) openSummary();
   }, [finished, stop.stoppedByUser, openSummary]);

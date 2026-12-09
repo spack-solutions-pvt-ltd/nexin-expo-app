@@ -6,7 +6,6 @@ import ResumeChargingBar from './ResumeChargingBar';
 
 import { space } from '@/shared/theme';
 
-// The bar on screens outside the tabs, floating above the home indicator.
 const ResumeChargingOverlay = () => {
   const insets = useSafeAreaInsets();
 

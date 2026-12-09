@@ -24,7 +24,6 @@ type PreparingSheetProps = {
   onClose: () => void;
 };
 
-// The thin progress segment above each step label.
 const SEGMENT = 4;
 
 type StepState = 'done' | 'active' | 'pending';
@@ -34,7 +33,6 @@ type StepsProps = {
   second: StepState;
 };
 
-// Two segments that fill as the start moves on, labels under them.
 const Steps = ({ first, second }: StepsProps) => {
   const t = useTheme();
   const steps: [string, StepState][] = [
@@ -71,8 +69,7 @@ const Steps = ({ first, second }: StepsProps) => {
   );
 };
 
-// Real progress only: "Request sent" fills when the server accepts the start, "Charger
-// confirms" when StartTransaction arrives. Centred: the live visual, the words, then actions.
+// Real progress only: "Charger confirms" fills when StartTransaction arrives.
 const PreparingSheet = ({
   phase,
   chargerLine,

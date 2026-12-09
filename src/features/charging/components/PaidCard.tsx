@@ -13,14 +13,12 @@ import { SUMMARY_COPY } from '../constants/charging.constants';
 
 type PaidCardProps = {
   paid: string;
-  // Rate and GST lines on the right.
   notes: string[];
   completed: boolean;
 };
 
 const GLOW = 0.16;
 
-// The total paid, with a soft glow in the corner (green when completed, amber when stopped).
 const PaidCard = ({ paid, notes, completed }: PaidCardProps) => {
   const t = useTheme();
   const glow = completed ? t.colors.success : t.colors.warning;

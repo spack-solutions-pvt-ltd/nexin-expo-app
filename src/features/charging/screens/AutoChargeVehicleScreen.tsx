@@ -22,8 +22,7 @@ type AutoChargeVehicleScreenProps = {
   macId: string;
 };
 
-// Auto Charge Vehicle (BLUEPRINT C6), from the sheet's "Add New Vehicle": links the MAC to the
-// driver's vehicle of the picked model.
+// Auto Charge Vehicle (BLUEPRINT C6).
 const AutoChargeVehicleScreen = ({ macId }: AutoChargeVehicleScreenProps) => {
   const form = useAutoChargeVehicle(macId);
 

@@ -21,7 +21,6 @@ type SessionFooterProps = {
   onDone: () => void;
 };
 
-// Pinned under the session: Stop while live, Try again once a stop is slow, Done once it ended.
 const SessionFooter = ({
   live,
   connected,

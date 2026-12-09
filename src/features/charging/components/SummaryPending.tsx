@@ -17,7 +17,6 @@ type SummaryPendingProps = {
   onViewLive: () => void;
 };
 
-// Everything before there is a finished session to show: still charging, failed, or loading.
 const SummaryPending = ({
   running,
   failed,
