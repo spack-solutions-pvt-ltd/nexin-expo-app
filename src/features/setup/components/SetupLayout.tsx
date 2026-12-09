@@ -8,7 +8,7 @@ import { AppBackButton, AppReveal, AppText } from '@/shared/components';
 
 import SetupStepper from './SetupStepper';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 // Content-first frame for the setup steps: top bar, named stepper, title, body, pinned footer.
 type SetupLayoutProps = {
@@ -44,32 +44,22 @@ const SetupLayout = ({
     <Animated.View
       style={[styles.flex, { backgroundColor: t.colors.bg, paddingTop: insets.top }, lift]}
     >
-      <View
-        style={[
-          styles.bar,
-          { height: t.layout.topBarHeight, paddingHorizontal: t.layout.screenPadding },
-        ]}
-      >
+      <View style={styles.bar}>
         {onBack ? <AppBackButton onPress={onBack} hardwareBack /> : <View style={styles.back} />}
         {right}
       </View>
-      <View style={{ paddingHorizontal: t.layout.screenPadding }}>
+      <View style={styles.stepper}>
         <SetupStepper current={step} />
       </View>
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={{
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[8],
-          paddingBottom: t.space[6],
-          gap: t.space[6],
-        }}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <AppReveal index={0} style={{ gap: t.space[4] }}>
+        <AppReveal index={0} style={styles.header}>
           {aboveTitle}
-          <View style={{ gap: t.space[2] }}>
+          <View style={styles.titles}>
             <AppText variant="hero" accessibilityRole="header">
               {title}
             </AppText>
@@ -83,12 +73,7 @@ const SetupLayout = ({
         <AppReveal index={1}>{children}</AppReveal>
       </ScrollView>
       <View
-        style={{
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[3],
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[2],
-          gap: t.space[3],
-        }}
+        style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space[4]) + space[2] }]}
       >
         {footer}
       </View>
@@ -100,6 +85,23 @@ export default SetupLayout;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: layout.topBarHeight,
+    paddingHorizontal: layout.screenPadding,
+  },
+  stepper: { paddingHorizontal: layout.screenPadding },
+  content: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[8],
+    paddingBottom: space[6],
+    gap: space[6],
+  },
+  header: { gap: space[4] },
+  titles: { gap: space[2] },
+  footer: { paddingHorizontal: layout.screenPadding, paddingTop: space[3], gap: space[3] },
+  // Holds the back button's place so the right-hand slot doesn't shift.
+  back: { width: space[10], height: space[10], alignItems: 'center', justifyContent: 'center' },
 });

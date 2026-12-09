@@ -4,12 +4,15 @@ import { Check } from 'lucide-react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import { SETUP_STEPS } from '../constants/setup.constants';
 
 // Profile · Vehicle · Permissions: done steps show a check, the current one is accent.
 type SetupStepperProps = { current: number };
+
+// Sized to the caption it replaces.
+const CHECK = 14;
 
 const SetupStepper = ({ current }: SetupStepperProps) => {
   const t = useTheme();
@@ -17,7 +20,7 @@ const SetupStepper = ({ current }: SetupStepperProps) => {
 
   return (
     <View
-      style={[styles.row, { gap: t.space[2] }]}
+      style={styles.row}
       accessible
       accessibilityLabel={`Step ${current} of ${SETUP_STEPS.length}, ${SETUP_STEPS[current - 1]}`}
     >
@@ -26,19 +29,18 @@ const SetupStepper = ({ current }: SetupStepperProps) => {
         const done = n < current;
         const active = n === current;
         return (
-          <View key={label} style={[styles.item, { gap: t.space[2] }]}>
+          <View key={label} style={styles.item}>
             <View
               style={[
                 styles.track,
                 {
-                  borderRadius: t.radius.pill,
                   backgroundColor: done || active ? c.accent : c.border,
                 },
               ]}
             />
-            <View style={[styles.labelRow, { gap: t.space[1] }]}>
+            <View style={styles.labelRow}>
               {done ? (
-                <Check color={c.accentText} size={14} strokeWidth={2.5} />
+                <Check color={c.accentText} size={CHECK} strokeWidth={2.5} />
               ) : (
                 <AppText variant="caption" tone={active ? 'accent' : 'tertiary'} tabular>
                   {n}
@@ -62,8 +64,8 @@ const SetupStepper = ({ current }: SetupStepperProps) => {
 export default SetupStepper;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  item: { flex: 1 },
-  track: { height: 4 },
-  labelRow: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', gap: space[2] },
+  item: { flex: 1, gap: space[2] },
+  track: { height: space[1], borderRadius: radius.pill },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
 });
