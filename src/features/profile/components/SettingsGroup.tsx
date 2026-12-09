@@ -22,7 +22,6 @@ type SettingsGroupProps = {
 
 const APPEARANCES: AppearancePreference[] = ['system', 'light', 'dark'];
 
-// Appearance (system / light / dark) and the push notifications switch.
 const SettingsGroup = ({
   appearance,
   onAppearance,

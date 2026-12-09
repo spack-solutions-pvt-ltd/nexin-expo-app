@@ -10,7 +10,6 @@ type ProfileGroupProps = {
   children: ReactNode;
 };
 
-// A small uppercase label over one white card of rows.
 const ProfileGroup = ({ title, children }: ProfileGroupProps) => {
   const t = useTheme();
 

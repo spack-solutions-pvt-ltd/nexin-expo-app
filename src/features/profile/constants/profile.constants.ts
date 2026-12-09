@@ -10,15 +10,13 @@ export const PROFILE_HREF = {
 export const PROFILE_OTP_LENGTH = 4;
 export const PROFILE_OTP_RESEND_SECONDS = 30;
 
-// TODO(backend): flip once DELETE /profile and its OTP re-check are confirmed (OPEN_QUESTIONS #19).
+// TODO(backend): flip once DELETE /profile and its OTP are confirmed (OPEN_QUESTIONS #19).
 export const DELETE_ACCOUNT_API_ENABLED = false;
 
-// The browser opens when the confirm dialog reports it is gone (onDismiss); this is the fallback
-// if that never arrives. Presenting it earlier on iOS fails silently and the button seems stuck.
+// Fallback if onDismiss never comes; opening the browser earlier fails silently on iOS.
 export const DIALOG_CLOSE_FALLBACK_MS = 1000;
 
-// TODO(backend): set from a dev-backend test of /profile/send-otp with an email (OPEN_QUESTIONS #20).
-// Off: email changes save without OTP.
+// TODO(backend): confirm /profile/send-otp with an email (OPEN_QUESTIONS #20).
 export const EMAIL_OTP_ENABLED = false;
 
 export const PROFILE_COPY = {

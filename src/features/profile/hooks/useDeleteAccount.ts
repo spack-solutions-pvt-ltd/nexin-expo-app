@@ -18,8 +18,7 @@ import {
 } from '../constants/profile.constants';
 import { deletionPath } from '../utils/profile';
 
-// The one place that decides how an account gets deleted, so switching to DELETE /profile
-// later only touches the 'api' branch.
+// Switching to DELETE /profile later only touches the 'api' branch.
 export const useDeleteAccount = () => {
   const config = useClientConfig();
   const { logout } = useAuth();
@@ -43,7 +42,7 @@ export const useDeleteAccount = () => {
     if (next) void next();
   };
 
-  // Close the dialog, then hand over to the browser or mail app once it is gone.
+  // Open the browser or mail app only once the dialog is gone.
   const closeThen = (next: () => Promise<void>) => {
     if (handover.current) return;
     handover.current = next;
@@ -76,7 +75,7 @@ export const useDeleteAccount = () => {
       return;
     }
 
-    // TODO(backend): re-verify with an OTP to the user's phone before this (OPEN_QUESTIONS #19).
+    // TODO(backend): re-verify with an OTP to the user's phone first (OPEN_QUESTIONS #19).
     try {
       await remove.run();
       setOpen(false);

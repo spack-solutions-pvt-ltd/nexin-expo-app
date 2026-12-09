@@ -3,8 +3,6 @@ import type { DeletionPath, EditProfileForm, FieldErrors } from '../types/profil
 
 type CountKind = keyof typeof COUNT_COPY;
 
-// Friendly zero, correct singular and plural; null (unknown) stays null so the UI shows a
-// skeleton or nothing, never "undefined".
 export function countLabel(kind: CountKind, count: number | null): string | null {
   if (count === null) return null;
   const copy = COUNT_COPY[kind];
@@ -19,8 +17,7 @@ type DeletionInput = {
   supportEmail: string | null | undefined;
 };
 
-// In-app deletion when the API is on, else the brand's own page, else support. The row never
-// disappears: the app stores require a deletion path.
+// The row never disappears: the app stores require a deletion path.
 export function deletionPath(input: DeletionInput): DeletionPath {
   if (input.apiEnabled) return { kind: 'api' };
   if (input.deleteAccountUrl) return { kind: 'web', url: input.deleteAccountUrl };
@@ -43,9 +40,7 @@ const API_FIELDS: Record<string, keyof EditProfileForm> = {
   gst: 'gst',
 };
 
-// TODO(backend): the PUT /profile error shape is unconfirmed (OPEN_QUESTIONS #21). Reads
-// `errors: { field: message | [message] }` if present, else a message that clearly names one
-// field. Anything else returns {} and the caller shows a toast.
+// TODO(backend): the PUT /profile error shape is unconfirmed (OPEN_QUESTIONS #21).
 export function toFieldErrors(body: unknown): FieldErrors {
   if (!body || typeof body !== 'object') return {};
   const { errors, message } = body as { errors?: unknown; message?: unknown };

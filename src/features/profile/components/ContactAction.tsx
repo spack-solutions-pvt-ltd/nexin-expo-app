@@ -14,7 +14,6 @@ type ContactActionProps = {
   onVerify: () => void;
 };
 
-// "Verify" while a changed contact still needs its code, a green "Verified" once it has one.
 const ContactAction = ({ status, label, onVerify }: ContactActionProps) => {
   const t = useTheme();
   if (!status) return null;

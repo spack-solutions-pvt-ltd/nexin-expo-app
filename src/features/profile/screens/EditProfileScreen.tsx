@@ -24,8 +24,7 @@ import { riseIn } from '@/shared/utils/motion';
 import { EDIT_COPY, PROFILE_HREF } from '../constants/profile.constants';
 import { useEditProfile } from '../hooks/useEditProfile';
 
-// Edit Profile (BLUEPRINT E2): name, contact and GSTIN in three cards. A changed phone needs
-// its OTP before Save turns on; leaving with edits asks first.
+// Edit Profile (BLUEPRINT E2).
 const EditProfileScreen = () => {
   const edit = useEditProfile();
 

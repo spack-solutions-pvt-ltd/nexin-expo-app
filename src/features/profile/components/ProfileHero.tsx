@@ -16,8 +16,6 @@ type ProfileHeroProps = {
   onEdit: () => void;
 };
 
-// The account card: initials, name, email (or a quiet "No email provided") and phone, with the
-// edit button. Plain white, sitting on the screen's brand wash.
 const ProfileHero = ({ name, initials, email, phone, onEdit }: ProfileHeroProps) => {
   const t = useTheme();
 

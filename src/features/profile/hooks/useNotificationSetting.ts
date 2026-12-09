@@ -15,9 +15,7 @@ const openSettings = () =>
     log.warn('could not open settings', { error: String(error) }),
   );
 
-// The notification switch mirrors the real permission. On asks for it (and registers the push
-// token, as setup does); once blocked, or to turn it off, the phone's settings are the only
-// place to change it. Coming back from Settings re-checks it.
+// Mirrors the real permission; once blocked, only the phone's Settings can change it.
 export const useNotificationSetting = () => {
   const { user } = useAuth();
   const [status, setStatus] = useState<PermissionResult | null>(null);

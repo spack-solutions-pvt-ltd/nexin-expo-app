@@ -15,7 +15,6 @@ type EditSectionProps = {
   step: number;
 };
 
-// A small uppercase label over one card of fields.
 const EditSection = ({ title, children, step }: EditSectionProps) => {
   const t = useTheme();
 

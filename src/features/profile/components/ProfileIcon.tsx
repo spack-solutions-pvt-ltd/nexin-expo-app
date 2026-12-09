@@ -7,7 +7,6 @@ type ProfileIconProps = {
   tone?: 'accent' | 'neutral' | 'danger';
 };
 
-// A row's duotone icon, inked by tone.
 const ProfileIcon = ({ name, tone = 'accent' }: ProfileIconProps) => {
   const t = useTheme();
   const inks = {

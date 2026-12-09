@@ -15,13 +15,10 @@ type ProfileRowProps = {
   tone?: 'accent' | 'neutral' | 'danger';
   chevron?: boolean;
   first?: boolean;
-  // A control on the right (a switch), shown in place of the chevron.
   trailing?: ReactNode;
   onPress?: () => void;
 };
 
-// A compact row: an icon tile tinted by tone, the title over a quiet subtitle (or a skeleton
-// while it loads), and a chevron. Rows after the first get a hairline inset past the tile.
 const ProfileRow = ({
   icon,
   title,
@@ -82,8 +79,7 @@ const ProfileRow = ({
           ) : null}
         </View>
         {trailing ? (
-          // iOS 26 draws its switch larger than the size RN measures, so it gets a fixed box,
-          // centred on the row and ending where the chevrons do.
+          // iOS 26 draws its switch larger than RN measures, so it gets a fixed box.
           <View style={[styles.center, styles.trailing]}>{trailing}</View>
         ) : null}
         {chevron && !trailing ? (

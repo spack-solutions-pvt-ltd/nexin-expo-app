@@ -13,7 +13,6 @@ type ProfileHeaderProps = {
   onNotifications: () => void;
 };
 
-// The tab title over the user id, with the notifications bell on the right.
 const ProfileHeader = ({ userId, onNotifications }: ProfileHeaderProps) => {
   const t = useTheme();
 

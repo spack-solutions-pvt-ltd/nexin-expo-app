@@ -24,8 +24,6 @@ type OtpSheetProps = {
   onClose: () => void;
 };
 
-// 4 boxes that focus on open and verify on the last digit (paste and SMS autofill come from
-// the shared OtpInput), a clear wrong-code line, and resend after the countdown.
 const OtpSheet = ({
   open,
   kind,

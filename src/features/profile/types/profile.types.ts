@@ -4,7 +4,7 @@ export type ProfileStatsDto = {
   totalFavourites?: number | string | null;
 };
 
-// GET /profile: the old app read only `data.stats`; name and contact come from the auth user.
+// The old app read only `data.stats`; name and contact come from the auth user.
 export type ProfileDto = {
   stats?: ProfileStatsDto | null;
 };
@@ -15,7 +15,6 @@ export type ProfileStats = {
   favourites: number | null;
 };
 
-// PUT /profile: only the fields that changed.
 export type ProfileChangesDto = {
   first_name?: string;
   last_name?: string;

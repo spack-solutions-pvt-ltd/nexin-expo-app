@@ -19,8 +19,6 @@ import { initialsOf } from '../utils/form';
 import { countLabel } from '../utils/profile';
 import { readAppVersion } from '../utils/version';
 
-// Identity comes from the signed-in user; the counts come from GET /profile. Coming back to
-// the tab refreshes the counts quietly behind what is already on screen.
 export const useProfile = () => {
   const config = useClientConfig();
   const { user } = useAuth();
