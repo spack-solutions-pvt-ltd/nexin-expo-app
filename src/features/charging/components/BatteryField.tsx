@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppQuickPicks, AppRangeSlider, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import {
   BATTERY_MAX,
@@ -26,15 +26,15 @@ const BatteryField = ({ range, onChange, onPickTarget, enabled }: BatteryFieldPr
 
   if (!enabled) {
     return (
-      <AppText variant="caption" tone="secondary" style={{ paddingVertical: t.space[2] }}>
+      <AppText variant="caption" tone="secondary" style={styles.hint}>
         {CHARGING_COPY.batteryNeedsVehicle}
       </AppText>
     );
   }
 
   return (
-    <View style={{ gap: t.space[3] }}>
-      <View style={[styles.row, { gap: t.space[2] }]}>
+    <View style={styles.body}>
+      <View style={[styles.row, styles.gap]}>
         <View style={styles.grow}>
           <AppText variant="caption" tone="secondary">
             {CHARGING_COPY.current}
@@ -43,14 +43,7 @@ const BatteryField = ({ range, onChange, onPickTarget, enabled }: BatteryFieldPr
             {percent(range.start)}
           </AppText>
         </View>
-        <View
-          style={{
-            paddingHorizontal: t.space[2] + t.space[1] / 2,
-            paddingVertical: t.space[1] / 2,
-            borderRadius: t.radius.pill,
-            backgroundColor: withAlpha(t.colors.success, 0.12),
-          }}
-        >
+        <View style={[styles.gain, { backgroundColor: withAlpha(t.colors.success, 0.12) }]}>
           <AppText
             variant="caption"
             tabular
@@ -80,7 +73,7 @@ const BatteryField = ({ range, onChange, onPickTarget, enabled }: BatteryFieldPr
         format={percent}
       />
 
-      <View style={{ gap: t.space[2] }}>
+      <View style={styles.gap}>
         <AppText variant="caption" tone="secondary">
           {CHARGING_COPY.quickTarget}
         </AppText>
@@ -110,5 +103,13 @@ const styles = StyleSheet.create({
   },
   end: {
     alignItems: 'flex-end',
+  },
+  hint: { paddingVertical: space[2] },
+  body: { gap: space[3] },
+  gap: { gap: space[2] },
+  gain: {
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space.half,
+    borderRadius: radius.pill,
   },
 });

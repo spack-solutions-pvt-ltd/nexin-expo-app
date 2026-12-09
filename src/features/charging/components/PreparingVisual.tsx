@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import type { StartPhase } from '../hooks/useStartCharging';
 
@@ -121,18 +121,9 @@ const PreparingVisual = ({ phase, remaining }: PreparingVisualProps) => {
         </Svg>
       </Animated.View>
       <Animated.View
-        style={[
-          styles.center,
-          badge,
-          {
-            width: SIZE - 32,
-            height: SIZE - 32,
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors[look.soft],
-          },
-        ]}
+        style={[styles.center, badge, styles.badge, { backgroundColor: t.colors[look.soft] }]}
       >
-        <Icon color={t.colors[look.ink]} size={t.space[8]} strokeWidth={t.icon.stroke} />
+        <Icon color={t.colors[look.ink]} size={space[8]} strokeWidth={icon.stroke} />
       </Animated.View>
     </View>
   );
@@ -142,4 +133,5 @@ export default PreparingVisual;
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  badge: { width: SIZE - 32, height: SIZE - 32, borderRadius: radius.pill },
 });

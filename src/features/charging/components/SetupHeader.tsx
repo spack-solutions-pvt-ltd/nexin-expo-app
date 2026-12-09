@@ -4,7 +4,7 @@ import { CircleHelp } from 'lucide-react-native';
 
 import { AppBackButton, AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { CHARGING_COPY, CHARGING_HREF } from '../constants/charging.constants';
 
@@ -18,7 +18,7 @@ const SetupHeader = ({ onHelp }: SetupHeaderProps) => {
   const t = useTheme();
 
   return (
-    <View style={[styles.bar, { gap: t.space[2] }]}>
+    <View style={styles.bar}>
       <AppBackButton fallbackHref={CHARGING_HREF.map} />
       <AppText variant="headline" numberOfLines={1} accessibilityRole="header" style={styles.title}>
         {CHARGING_COPY.title}
@@ -29,16 +29,9 @@ const SetupHeader = ({ onHelp }: SetupHeaderProps) => {
           feedback="scale"
           accessibilityRole="button"
           accessibilityLabel={CHARGING_COPY.help}
-          style={[
-            styles.button,
-            { borderRadius: t.radius.pill, backgroundColor: t.colors.surfaceSunken },
-          ]}
+          style={[styles.button, styles.pill, { backgroundColor: t.colors.surfaceSunken }]}
         >
-          <CircleHelp
-            color={t.colors.textPrimary}
-            size={t.icon.control}
-            strokeWidth={t.icon.stroke}
-          />
+          <CircleHelp color={t.colors.textPrimary} size={icon.control} strokeWidth={icon.stroke} />
         </AppPressable>
       ) : (
         <View style={styles.button} />
@@ -53,6 +46,7 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[2],
   },
   title: {
     flex: 1,
@@ -64,4 +58,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pill: { borderRadius: radius.pill },
 });

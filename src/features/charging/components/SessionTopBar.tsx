@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { SESSION_COPY } from '../constants/charging.constants';
 import type { SessionChip } from '../hooks/useActiveSession';
@@ -56,7 +56,7 @@ const SessionTopBar = ({ title, subtitle, chip, onBack }: SessionTopBarProps) =>
     : null;
 
   return (
-    <View style={[styles.row, { gap: t.space[3] }]}>
+    <View style={[styles.row, styles.bar]}>
       <AppPressable
         onPress={onBack}
         feedback="scale"
@@ -65,20 +65,17 @@ const SessionTopBar = ({ title, subtitle, chip, onBack }: SessionTopBarProps) =>
         accessibilityLabel="Back"
         style={[
           styles.center,
+          styles.back,
           {
-            width: t.layout.minTouch,
-            height: t.layout.minTouch,
-            borderRadius: t.radius.pill,
-            borderWidth: t.layout.hairline,
             borderColor: t.colors.border,
             backgroundColor: t.colors.surfaceRaised,
           },
         ]}
       >
-        <ChevronLeft color={t.colors.textPrimary} size={t.icon.nav} strokeWidth={t.icon.stroke} />
+        <ChevronLeft color={t.colors.textPrimary} size={icon.nav} strokeWidth={icon.stroke} />
       </AppPressable>
 
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+      <View style={[styles.grow, styles.tight]}>
         <AppText
           variant="headline"
           numberOfLines={1}
@@ -98,18 +95,9 @@ const SessionTopBar = ({ title, subtitle, chip, onBack }: SessionTopBarProps) =>
         <View
           accessible
           accessibilityLabel={look.label}
-          style={[
-            styles.row,
-            {
-              gap: t.space[1] + t.space[1] / 2,
-              paddingHorizontal: t.space[3],
-              paddingVertical: t.space[1] + t.space[1] / 2,
-              borderRadius: t.radius.pill,
-              backgroundColor: look.bg,
-            },
-          ]}
+          style={[styles.row, styles.chip, { backgroundColor: look.bg }]}
         >
-          <View style={[styles.dot, { borderRadius: t.radius.pill, backgroundColor: look.dot }]} />
+          <View style={[styles.dot, { backgroundColor: look.dot }]} />
           <AppText
             variant="caption"
             style={{ color: look.ink, fontFamily: t.type.headline.fontFamily }}
@@ -128,5 +116,19 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
-  dot: { width: 8, height: 8 },
+  dot: { width: 8, height: 8, borderRadius: radius.pill },
+  bar: { gap: space[3] },
+  back: {
+    width: layout.minTouch,
+    height: layout.minTouch,
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
+  },
+  tight: { gap: space.half },
+  chip: {
+    gap: space[1] + space.half,
+    paddingHorizontal: space[3],
+    paddingVertical: space[1] + space.half,
+    borderRadius: radius.pill,
+  },
 });

@@ -14,7 +14,7 @@ import {
 
 import { vehicleTitle, type Vehicle } from '@/features/vehicles';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { AUTO_CHARGE_COPY } from '../constants/charging.constants';
 
@@ -49,18 +49,15 @@ const CarOption = ({ vehicle, selected, onPress }: CarOptionProps) => {
       accessibilityState={{ checked: selected }}
       style={[
         styles.row,
+        styles.option,
         {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.selectedBorder,
           borderColor: selected ? t.colors.accent : t.colors.border,
           backgroundColor: selected ? t.colors.accentSoft : t.colors.surfaceRaised,
         },
       ]}
     >
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-        <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.grow, styles.tight]}>
+        <View style={[styles.row, styles.gap]}>
           <AppText
             variant="subhead"
             numberOfLines={1}
@@ -75,14 +72,14 @@ const CarOption = ({ vehicle, selected, onPress }: CarOptionProps) => {
             {vehicle.modelName}
           </AppText>
         ) : null}
-        <View style={[styles.row, { gap: t.space[2] }]}>
+        <View style={[styles.row, styles.gap]}>
           <AppText variant="caption" tone="secondary" tabular>
             {vehicle.regNo}
           </AppText>
           {vehicle.autoCharge ? <AppBadge label={AUTO_CHARGE_COPY.autoCharge} /> : null}
         </View>
       </View>
-      {selected ? <Check color={t.colors.accentText} size={t.icon.meta} strokeWidth={2.5} /> : null}
+      {selected ? <Check color={t.colors.accentText} size={icon.meta} strokeWidth={2.5} /> : null}
     </AppPressable>
   );
 };
@@ -99,14 +96,12 @@ const AutoChargeSheet = ({
   onConfirm,
   onClose,
 }: AutoChargeSheetProps) => {
-  const t = useTheme();
-
   const list = () => {
     if (loading) {
       return (
-        <View testID="auto-charge-loading" style={{ gap: t.space[2] }}>
-          <AppSkeleton height={t.space[12] + t.space[4]} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] + t.space[4]} radius={t.radius.card} />
+        <View testID="auto-charge-loading" style={styles.gap}>
+          <AppSkeleton height={space[12] + space[4]} radius={radius.card} />
+          <AppSkeleton height={space[12] + space[4]} radius={radius.card} />
         </View>
       );
     }
@@ -137,7 +132,7 @@ const AutoChargeSheet = ({
       title={AUTO_CHARGE_COPY.sheetTitle}
       description={AUTO_CHARGE_COPY.sheetBody}
     >
-      <View style={{ gap: t.space[2] }}>{list()}</View>
+      <View style={styles.gap}>{list()}</View>
 
       <AppText variant="caption" tone="secondary" numberOfLines={1}>
         {picked
@@ -145,7 +140,7 @@ const AutoChargeSheet = ({
           : AUTO_CHARGE_COPY.noneSelected}
       </AppText>
 
-      <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.row, styles.gap]}>
         <AppButton
           label={AUTO_CHARGE_COPY.addNew}
           variant="secondary"
@@ -180,4 +175,12 @@ const styles = StyleSheet.create({
   shrink: {
     flexShrink: 1,
   },
+  option: {
+    gap: space[3],
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.selectedBorder,
+  },
+  tight: { gap: space.half },
+  gap: { gap: space[2] },
 });

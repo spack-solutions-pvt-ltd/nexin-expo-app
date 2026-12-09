@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Line } from 'react-native-svg';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, useTheme, withAlpha } from '@/shared/theme';
 import { mix } from '@/shared/theme/color';
 
 type RadialBarsProps = {
@@ -82,7 +82,7 @@ const RadialBars = ({
           r={inner}
           fill={t.colors.surfaceRaised}
           stroke={t.colors.border}
-          strokeWidth={t.layout.hairline * 2}
+          strokeWidth={layout.hairline * 2}
         />
         {Array.from({ length: BARS }, (_, i) => {
           const angle = (i / BARS) * 2 * Math.PI - Math.PI / 2;

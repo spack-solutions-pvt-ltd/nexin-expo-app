@@ -8,7 +8,7 @@ import SessionFooter from '../components/SessionFooter';
 import SessionTopBar from '../components/SessionTopBar';
 import StopSheet from '../components/StopSheet';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -41,7 +41,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
 
   return (
     <View style={[styles.flex, { backgroundColor: t.colors.bg, paddingTop: insets.top }]}>
-      <View style={{ paddingHorizontal: t.layout.screenPadding, paddingVertical: t.space[2] }}>
+      <View style={styles.top}>
         <SessionTopBar
           title={session?.stationName || SESSION_COPY.title}
           subtitle={subtitle}
@@ -54,12 +54,7 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
         testID="screen-scroll"
         style={styles.flex}
         // The content fits the screen, so it doesn't scroll; pulling down still refreshes.
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[1],
-          paddingBottom: t.space[3],
-        }}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -83,14 +78,14 @@ const ActiveChargingScreen = ({ sessionId }: ActiveChargingScreenProps) => {
 
       {session ? (
         <View
-          style={{
-            paddingTop: t.space[3],
-            paddingHorizontal: t.layout.screenPadding,
-            paddingBottom: Math.max(insets.bottom, t.space[3]),
-            borderTopWidth: t.layout.hairline,
-            borderTopColor: t.colors.border,
-            backgroundColor: t.colors.bg,
-          }}
+          style={[
+            styles.footer,
+            {
+              paddingBottom: Math.max(insets.bottom, space[3]),
+              borderTopColor: t.colors.border,
+              backgroundColor: t.colors.bg,
+            },
+          ]}
         >
           <SessionFooter
             live={live.live}
@@ -135,4 +130,16 @@ export default ActiveChargingScreen;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  top: { paddingHorizontal: layout.screenPadding, paddingVertical: space[2] },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[1],
+    paddingBottom: space[3],
+  },
+  footer: {
+    paddingTop: space[3],
+    paddingHorizontal: layout.screenPadding,
+    borderTopWidth: layout.hairline,
+  },
 });

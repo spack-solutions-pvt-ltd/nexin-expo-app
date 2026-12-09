@@ -7,7 +7,7 @@ import { AppText } from '@/shared/components';
 
 import RadialBars from './RadialBars';
 
-import { space, useTheme } from '@/shared/theme';
+import { icon, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
@@ -45,7 +45,7 @@ const SummaryHero = ({ completed, batteryEnd, ringSize, subtitle }: SummaryHeroP
           <CircleCheck
             color={completed ? t.colors.successText : t.colors.warningText}
             size={ringSize * 0.28}
-            strokeWidth={t.icon.stroke}
+            strokeWidth={icon.stroke}
           />
         )}
       </RadialBars>
@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
     gap: space[3],
     paddingVertical: space[2],
   },
-  battery: { alignItems: 'center', justifyContent: 'center', gap: space[1] / 2 },
+  battery: { alignItems: 'center', justifyContent: 'center', gap: space.half },
   titles: { alignItems: 'center', justifyContent: 'center', gap: space[1] },
 });

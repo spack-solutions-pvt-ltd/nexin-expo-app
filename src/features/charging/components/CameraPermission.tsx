@@ -6,7 +6,7 @@ import { AppBackButton, AppButton, AppScreen, AppText } from '@/shared/component
 
 import { useClientConfig } from '@/features/client-config';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import type { PermissionResult } from '@/core/permissions';
 
@@ -19,6 +19,9 @@ type CameraPermissionProps = {
   onNotNow: () => void;
 };
 
+// Large enough to read as the screen's illustration, not an inline icon.
+const GLYPH = 34;
+
 const CameraPermission = ({ status, pending, onAllow, onNotNow }: CameraPermissionProps) => {
   const t = useTheme();
   const app = useClientConfig().brandName;
@@ -30,7 +33,7 @@ const CameraPermission = ({ status, pending, onAllow, onNotNow }: CameraPermissi
       header={<AppBackButton onPress={onNotNow} fallbackHref={CHARGING_HREF.map} />}
       footer={
         status ? (
-          <View style={{ gap: t.space[2] }}>
+          <View style={styles.actions}>
             <AppButton
               label={blocked ? SCANNER_COPY.openSettings : SCANNER_COPY.allow}
               onPress={onAllow}
@@ -43,14 +46,9 @@ const CameraPermission = ({ status, pending, onAllow, onNotNow }: CameraPermissi
       }
     >
       {status ? (
-        <View style={[styles.center, { gap: t.space[3] }]}>
-          <View
-            style={[
-              styles.icon,
-              { borderRadius: t.radius.pill, backgroundColor: t.colors.accentSoft },
-            ]}
-          >
-            <Icon color={t.colors.accentText} size={34} strokeWidth={t.icon.stroke} />
+        <View style={[styles.center, styles.body]}>
+          <View style={[styles.icon, styles.pill, { backgroundColor: t.colors.accentSoft }]}>
+            <Icon color={t.colors.accentText} size={GLYPH} strokeWidth={icon.stroke} />
           </View>
           <AppText variant="subhead" tone="accent" align="center">
             {blocked ? SCANNER_COPY.blockedLabel : SCANNER_COPY.askLabel}
@@ -77,4 +75,7 @@ export default CameraPermission;
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center' },
+  actions: { gap: space[2] },
+  body: { gap: space[3] },
+  pill: { borderRadius: radius.pill },
 });

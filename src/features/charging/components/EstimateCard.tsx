@@ -5,7 +5,7 @@ import { BatteryCharging, ChevronDown, Timer, Zap, type LucideIcon } from 'lucid
 
 import { AppCard, AppFade, AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise, taxLines } from '@/shared/utils/money';
@@ -32,6 +32,8 @@ type TileProps = {
 };
 
 const SOFT = 0.14;
+// Smaller than the meta size so it fits the 24 pt circle.
+const TILE_ICON = 12;
 
 const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
   const t = useTheme();
@@ -42,33 +44,17 @@ const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
       style={[
         styles.grow,
         styles.clip,
-        {
-          gap: t.space[2],
-          padding: t.space[2] + t.space[1] / 2,
-          borderRadius: t.radius.control,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.borderStrong,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        styles.tile,
+        { borderColor: t.colors.borderStrong, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <AppFade id={`tile-${id}`} color={fill} from={0.1} to={0} top />
       </View>
-      <View
-        style={[
-          styles.center,
-          {
-            width: t.space[6],
-            height: t.space[6],
-            borderRadius: t.radius.pill,
-            backgroundColor: withAlpha(fill, SOFT),
-          },
-        ]}
-      >
-        <Icon color={ink} size={12} strokeWidth={2} />
+      <View style={[styles.center, styles.tileIcon, { backgroundColor: withAlpha(fill, SOFT) }]}>
+        <Icon color={ink} size={TILE_ICON} strokeWidth={2} />
       </View>
-      <View style={{ gap: t.space[1] / 2 }}>
+      <View style={styles.tight}>
         <AppText
           variant="subhead"
           tabular
@@ -108,7 +94,7 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
   ];
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
+    <AppCard elevation="elevated" style={styles.card}>
       <AppText
         variant="subhead"
         accessibilityRole="header"
@@ -116,7 +102,7 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
       >
         {CHARGING_COPY.youGet}
       </AppText>
-      <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.row, styles.gap]}>
         <Tile
           id="energy"
           icon={Zap}
@@ -143,14 +129,7 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
         />
       </View>
 
-      <View
-        style={{
-          gap: t.space[2],
-          paddingTop: t.space[3],
-          borderTopWidth: t.layout.hairline,
-          borderTopColor: t.colors.border,
-        }}
-      >
+      <View style={[styles.breakdown, { borderTopColor: t.colors.border }]}>
         {open
           ? rows.map(row => (
               <View key={row.label} style={[styles.row, styles.between]}>
@@ -170,16 +149,16 @@ const EstimateCard = ({ estimate, gstPercent, range, powerKw }: EstimateCardProp
           accessibilityLabel={`${CHARGING_COPY.total}, ${formatPaise(estimate.totalPaise)}`}
           accessibilityHint={open ? CHARGING_COPY.hideBreakdown : CHARGING_COPY.showBreakdown}
           accessibilityState={{ expanded: open }}
-          style={[styles.row, styles.between, { minHeight: t.layout.minTouch - t.space[1] }]}
+          style={[styles.row, styles.between, styles.total]}
         >
-          <View style={[styles.row, { gap: t.space[1] }]}>
+          <View style={[styles.row, styles.totalLabel]}>
             <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
               {CHARGING_COPY.total}
             </AppText>
             <ChevronDown
               color={t.colors.textSecondary}
-              size={t.icon.meta}
-              strokeWidth={t.icon.stroke}
+              size={icon.meta}
+              strokeWidth={icon.stroke}
               style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}
             />
           </View>
@@ -212,4 +191,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  tile: {
+    gap: space[2],
+    padding: space[2] + space.half,
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
+  tileIcon: { width: space[6], height: space[6], borderRadius: radius.pill },
+  tight: { gap: space.half },
+  card: { gap: space[3], padding: space[4] },
+  gap: { gap: space[2] },
+  breakdown: { gap: space[2], paddingTop: space[3], borderTopWidth: layout.hairline },
+  total: { minHeight: layout.minTouch - space[1] },
+  totalLabel: { gap: space[1] },
 });

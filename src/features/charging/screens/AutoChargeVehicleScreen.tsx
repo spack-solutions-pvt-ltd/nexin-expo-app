@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { Cpu, Hash, Zap } from 'lucide-react-native';
 
 import { AppButton, AppFormInput, AppPageHeader, AppScreen } from '@/shared/components';
@@ -5,7 +7,7 @@ import { AppButton, AppFormInput, AppPageHeader, AppScreen } from '@/shared/comp
 import OptionSheet from '../components/OptionSheet';
 import SelectField from '../components/SelectField';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
@@ -23,7 +25,6 @@ type AutoChargeVehicleScreenProps = {
 // Auto Charge Vehicle (BLUEPRINT C6), from the sheet's "Add New Vehicle": links the MAC to the
 // driver's vehicle of the picked model.
 const AutoChargeVehicleScreen = ({ macId }: AutoChargeVehicleScreenProps) => {
-  const t = useTheme();
   const form = useAutoChargeVehicle(macId);
 
   return (
@@ -31,7 +32,7 @@ const AutoChargeVehicleScreen = ({ macId }: AutoChargeVehicleScreenProps) => {
       <AppScreen
         scroll
         wash
-        contentStyle={{ gap: t.space[4], paddingTop: t.space[2] }}
+        contentStyle={styles.content}
         footer={
           <AppButton
             label={AUTO_CHARGE_COPY.submit}
@@ -107,3 +108,7 @@ const AutoChargeVehicleScreen = ({ macId }: AutoChargeVehicleScreenProps) => {
 };
 
 export default AutoChargeVehicleScreen;
+
+const styles = StyleSheet.create({
+  content: { gap: space[4], paddingTop: space[2] },
+});

@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react-native';
 
 import { AppButton, AppSheet, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 
@@ -42,15 +42,8 @@ const InsufficientBalanceSheet = ({
       title={CHARGING_COPY.insufficientTitle}
       description={CHARGING_COPY.insufficientBody}
     >
-      <View style={{ gap: t.space[4] }}>
-        <View
-          style={{
-            gap: t.space[2],
-            padding: t.space[3],
-            borderRadius: t.radius.control,
-            backgroundColor: t.colors.surfaceSunken,
-          }}
-        >
+      <View style={styles.body}>
+        <View style={[styles.summary, { backgroundColor: t.colors.surfaceSunken }]}>
           {rows.map(row => (
             <View key={row.label} style={[styles.row, styles.between]}>
               <AppText variant="caption" tone="secondary">
@@ -65,11 +58,8 @@ const InsufficientBalanceSheet = ({
             style={[
               styles.row,
               styles.between,
-              {
-                paddingTop: t.space[2],
-                borderTopWidth: t.layout.hairline,
-                borderTopColor: t.colors.border,
-              },
+              styles.totalRow,
+              { borderTopColor: t.colors.border },
             ]}
           >
             <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
@@ -85,7 +75,7 @@ const InsufficientBalanceSheet = ({
           </View>
         </View>
 
-        <View style={[styles.row, { gap: t.space[2] }]}>
+        <View style={[styles.row, styles.gap]}>
           <View style={styles.grow}>
             <AppButton label={CHARGING_COPY.cancel} variant="secondary" onPress={onClose} />
           </View>
@@ -115,4 +105,8 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  body: { gap: space[4] },
+  summary: { gap: space[2], padding: space[3], borderRadius: radius.control },
+  totalRow: { paddingTop: space[2], borderTopWidth: layout.hairline },
+  gap: { gap: space[2] },
 });

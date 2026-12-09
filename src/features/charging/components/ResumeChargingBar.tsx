@@ -24,7 +24,7 @@ import Animated, {
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 
@@ -76,50 +76,38 @@ const SessionCard = ({ card, label, onOpen }: SessionCardProps) => {
       accessibilityHint={RESUME_COPY.hint}
       style={[
         styles.card,
-        {
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.borderStrong,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        { borderColor: t.colors.borderStrong, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
-      <View
-        style={[
-          styles.row,
-          {
-            gap: t.space[3],
-            paddingVertical: t.space[2] + t.space[1] / 2,
-            paddingHorizontal: t.space[3],
-          },
-        ]}
-      >
-        <View style={[styles.center, { width: BADGE, height: BADGE }]}>
+      <View style={[styles.row, styles.body]}>
+        <View style={[styles.center, styles.badge]}>
           <Animated.View
             pointerEvents="none"
             style={[
               StyleSheet.absoluteFill,
               haloStyle,
-              { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
+              styles.pill,
+              { backgroundColor: t.colors.accent },
             ]}
           />
           <View
             style={[
               styles.center,
               StyleSheet.absoluteFill,
-              { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
+              styles.pill,
+              { backgroundColor: t.colors.accent },
             ]}
           >
             <Zap
               color={t.colors.onAccent}
               fill={t.colors.onAccent}
-              size={t.icon.control}
-              strokeWidth={t.icon.stroke}
+              size={icon.control}
+              strokeWidth={icon.stroke}
             />
           </View>
         </View>
 
-        <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+        <View style={[styles.grow, styles.tight]}>
           <AppText
             variant="caption"
             tabular
@@ -144,18 +132,8 @@ const SessionCard = ({ card, label, onOpen }: SessionCardProps) => {
             {formatPaise(card.spentPaise)}
           </AppText>
         ) : null}
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.space[6] + t.space[1],
-              height: t.space[6] + t.space[1],
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.surfaceSunken,
-            },
-          ]}
-        >
-          <ChevronRight color={t.colors.textSecondary} size={t.icon.meta} strokeWidth={2} />
+        <View style={[styles.center, styles.chevron, { backgroundColor: t.colors.surfaceSunken }]}>
+          <ChevronRight color={t.colors.textSecondary} size={icon.meta} strokeWidth={2} />
         </View>
       </View>
 
@@ -163,14 +141,13 @@ const SessionCard = ({ card, label, onOpen }: SessionCardProps) => {
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ height: BAR, backgroundColor: withAlpha(t.colors.accent, 0.15) }}
+          style={[styles.bar, { backgroundColor: withAlpha(t.colors.accent, 0.15) }]}
         >
           <View
-            style={{
-              width: `${Math.round(card.progress * 100)}%`,
-              height: BAR,
-              backgroundColor: t.colors.accent,
-            }}
+            style={[
+              styles.bar,
+              { width: `${Math.round(card.progress * 100)}%`, backgroundColor: t.colors.accent },
+            ]}
           />
         </View>
       ) : null}
@@ -186,7 +163,7 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const total = resume.cards.length;
-  const gap = t.space[2];
+  const gap = space[2];
   const current = Math.min(page, total - 1);
 
   if (!resume.visible) return null;
@@ -210,7 +187,7 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
       entering={FadeInDown}
       exiting={FadeOutDown}
       onLayout={onLayout}
-      style={[{ gap: t.space[1] + t.space[1] / 2 }, style]}
+      style={[styles.pager, style]}
     >
       <ScrollView
         horizontal
@@ -235,17 +212,18 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[styles.row, styles.dots, { gap: t.space[1] }]}
+        style={[styles.row, styles.dots]}
       >
         {resume.cards.map((card, index) => (
           <View
             key={card.sessionId}
-            style={{
-              width: index === current ? DOT * 2.5 : DOT,
-              height: DOT,
-              borderRadius: t.radius.pill,
-              backgroundColor: index === current ? t.colors.accent : t.colors.borderStrong,
-            }}
+            style={[
+              styles.dot,
+              {
+                width: index === current ? DOT * 2.5 : DOT,
+                backgroundColor: index === current ? t.colors.accent : t.colors.borderStrong,
+              },
+            ]}
           />
         ))}
       </View>
@@ -256,9 +234,17 @@ const ResumeChargingBar = ({ placement, style }: ResumeChargingBarProps) => {
 export default ResumeChargingBar;
 
 const styles = StyleSheet.create({
-  card: { overflow: 'hidden' },
+  card: { overflow: 'hidden', borderRadius: radius.card, borderWidth: layout.hairline },
+  body: { gap: space[3], paddingVertical: space[2] + space.half, paddingHorizontal: space[3] },
+  badge: { width: BADGE, height: BADGE },
+  pill: { borderRadius: radius.pill },
+  tight: { gap: space.half },
+  chevron: { width: space[6] + space[1], height: space[6] + space[1], borderRadius: radius.pill },
+  bar: { height: BAR },
+  pager: { gap: space[1] + space.half },
+  dot: { height: DOT, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
-  dots: { justifyContent: 'center' },
+  dots: { justifyContent: 'center', gap: space[1] },
 });

@@ -10,7 +10,7 @@ import CameraPermission from '../components/CameraPermission';
 import InvalidQrCard from '../components/InvalidQrCard';
 import ScanFrame from '../components/ScanFrame';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { SCANNER_COPY } from '../constants/charging.constants';
 import { useCameraAccess } from '../hooks/useCameraAccess';
@@ -32,7 +32,6 @@ const QrScannerScreen = () => {
     );
   }
 
-  const button = { width: t.layout.minTouch, height: t.layout.minTouch };
   const TorchIcon = scanner.torch ? FlashlightOff : Flashlight;
 
   return (
@@ -58,15 +57,15 @@ const QrScannerScreen = () => {
       />
 
       <SafeAreaView edges={['top']} style={styles.top} pointerEvents="box-none">
-        <View style={[styles.bar, { paddingHorizontal: t.space[4], gap: t.space[3] }]}>
+        <View style={styles.bar}>
           <AppPressable
             onPress={scanner.close}
             feedback="scale"
             accessibilityRole="button"
             accessibilityLabel={SCANNER_COPY.close}
           >
-            <AppGlass radius={t.radius.pill} style={[styles.center, button]}>
-              <X color={t.colors.textPrimary} size={t.icon.nav} strokeWidth={t.icon.stroke} />
+            <AppGlass radius={radius.pill} style={[styles.center, styles.button]}>
+              <X color={t.colors.textPrimary} size={icon.nav} strokeWidth={icon.stroke} />
             </AppGlass>
           </AppPressable>
           <AppText
@@ -88,23 +87,16 @@ const QrScannerScreen = () => {
               <View
                 style={[
                   styles.center,
-                  button,
-                  { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
+                  styles.button,
+                  styles.torchOn,
+                  { backgroundColor: t.colors.accent },
                 ]}
               >
-                <TorchIcon
-                  color={t.colors.onAccent}
-                  size={t.icon.nav}
-                  strokeWidth={t.icon.stroke}
-                />
+                <TorchIcon color={t.colors.onAccent} size={icon.nav} strokeWidth={icon.stroke} />
               </View>
             ) : (
-              <AppGlass radius={t.radius.pill} style={[styles.center, button]}>
-                <TorchIcon
-                  color={t.colors.textPrimary}
-                  size={t.icon.nav}
-                  strokeWidth={t.icon.stroke}
-                />
+              <AppGlass radius={radius.pill} style={[styles.center, styles.button]}>
+                <TorchIcon color={t.colors.textPrimary} size={icon.nav} strokeWidth={icon.stroke} />
               </AppGlass>
             )}
           </AppPressable>
@@ -112,10 +104,7 @@ const QrScannerScreen = () => {
       </SafeAreaView>
 
       {scanner.phase === 'invalid' ? (
-        <SafeAreaView
-          edges={['bottom']}
-          style={[styles.bottom, { paddingHorizontal: t.space[4], paddingBottom: t.space[4] }]}
-        >
+        <SafeAreaView edges={['bottom']} style={styles.bottom}>
           <InvalidQrCard onScanAgain={scanner.scanAgain} />
         </SafeAreaView>
       ) : null}
@@ -128,8 +117,17 @@ export default QrScannerScreen;
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: { position: 'absolute', top: 0, left: 0, right: 0 },
-  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0 },
-  bar: { flexDirection: 'row', alignItems: 'center' },
+  bottom: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: space[4],
+    paddingBottom: space[4],
+  },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[4], gap: space[3] },
+  button: { width: layout.minTouch, height: layout.minTouch },
+  torchOn: { borderRadius: radius.pill },
   title: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
 });

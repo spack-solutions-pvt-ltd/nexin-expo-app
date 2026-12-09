@@ -6,7 +6,7 @@ import { AppPressable, AppSkeleton, AppText } from '@/shared/components';
 
 import { vehicleTitle, type Vehicle } from '@/features/vehicles';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
 
@@ -36,34 +36,21 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
       accessibilityHint={vehicle ? CHARGING_COPY.changeVehicle : undefined}
       style={[
         styles.row,
+        styles.card,
         {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
           borderColor: t.colors.borderStrong,
           backgroundColor: t.colors.surfaceRaised,
         },
       ]}
     >
-      <View
-        style={[
-          styles.center,
-          {
-            width: t.space[10],
-            height: t.space[10],
-            borderRadius: t.radius.control,
-            backgroundColor: t.colors.accentSoft,
-          },
-        ]}
-      >
-        <Icon color={t.colors.accentText} size={t.icon.control} strokeWidth={t.icon.stroke} />
+      <View style={[styles.center, styles.iconBox, { backgroundColor: t.colors.accentSoft }]}>
+        <Icon color={t.colors.accentText} size={icon.control} strokeWidth={icon.stroke} />
       </View>
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+      <View style={[styles.grow, styles.tight]}>
         {loading ? (
           <>
-            <AppSkeleton width={t.space[12] * 2} height={t.space[3]} />
-            <AppSkeleton width={t.space[12] * 3} height={t.space[2] + t.space[1]} />
+            <AppSkeleton width={space[12] * 2} height={space[3]} />
+            <AppSkeleton width={space[12] * 3} height={space[2] + space[1]} />
           </>
         ) : (
           <>
@@ -80,7 +67,7 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
           </>
         )}
       </View>
-      <ChevronRight color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+      <ChevronRight color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
     </AppPressable>
   );
 };
@@ -99,4 +86,12 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  card: {
+    gap: space[3],
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  iconBox: { width: space[10], height: space[10], borderRadius: radius.control },
+  tight: { gap: space.half },
 });

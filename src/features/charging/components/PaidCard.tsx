@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: layout.hairline,
   },
-  total: { flex: 1, gap: space[1] / 2 },
-  notes: { alignItems: 'flex-end', gap: space[1] / 2 },
+  total: { flex: 1, gap: space.half },
+  notes: { alignItems: 'flex-end', gap: space.half },
   overline: { textTransform: 'uppercase', letterSpacing: 1 },
 });

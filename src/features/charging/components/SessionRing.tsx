@@ -61,5 +61,5 @@ export default SessionRing;
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  text: { gap: space[1] / 2 },
+  text: { gap: space.half },
 });

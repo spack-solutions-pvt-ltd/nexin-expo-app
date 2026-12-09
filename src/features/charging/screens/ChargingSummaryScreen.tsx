@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { router } from 'expo-router';
 import { MapPin, ScanLine } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
@@ -15,7 +17,7 @@ import StartFooter from '../components/StartFooter';
 import VehicleRow from '../components/VehicleRow';
 import VehicleSheet from '../components/VehicleSheet';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
@@ -34,7 +36,6 @@ const ChargingSummaryScreen = ({
   connectorId,
   fromScan,
 }: ChargingSummaryScreenProps) => {
-  const t = useTheme();
   const summary = useChargingSummary({ chargerId, connectorId });
   const { charger, vehicle } = summary;
   // A scanned code can name a charger the server doesn't know (#30), so give the scanner back.
@@ -60,7 +61,7 @@ const ChargingSummaryScreen = ({
       refreshing={summary.refreshing}
       onRefresh={summary.missing ? undefined : summary.refresh}
       header={<SetupHeader onHelp={summary.help} />}
-      contentStyle={{ gap: t.space[3], paddingTop: t.space[1] }}
+      contentStyle={styles.content}
       footer={
         charger ? (
           <StartFooter
@@ -157,3 +158,7 @@ const ChargingSummaryScreen = ({
 };
 
 export default ChargingSummaryScreen;
+
+const styles = StyleSheet.create({
+  content: { gap: space[3], paddingTop: space[1] },
+});

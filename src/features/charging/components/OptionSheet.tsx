@@ -13,7 +13,7 @@ import {
   AppText,
 } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { AUTO_CHARGE_COPY } from '../constants/charging.constants';
 
@@ -57,9 +57,9 @@ const OptionSheet = ({
   const body = () => {
     if (loading && !options.length) {
       return (
-        <View testID="options-loading" style={{ gap: t.space[2] }}>
+        <View testID="options-loading" style={styles.gap}>
           {[0, 1, 2, 3].map(i => (
-            <AppSkeleton key={i} height={t.layout.minTouch} radius={t.radius.control} />
+            <AppSkeleton key={i} height={layout.minTouch} radius={radius.control} />
           ))}
         </View>
       );
@@ -89,11 +89,8 @@ const OptionSheet = ({
               accessibilityState={{ checked: selected }}
               style={[
                 styles.row,
+                styles.option,
                 {
-                  gap: t.space[3],
-                  minHeight: t.layout.minTouch,
-                  paddingHorizontal: t.space[3],
-                  borderRadius: t.radius.control,
                   backgroundColor: selected ? t.colors.accentSoft : 'transparent',
                 },
               ]}
@@ -102,7 +99,7 @@ const OptionSheet = ({
                 {option.name}
               </AppText>
               {selected ? (
-                <Check color={t.colors.accentText} size={t.icon.meta} strokeWidth={2.5} />
+                <Check color={t.colors.accentText} size={icon.meta} strokeWidth={2.5} />
               ) : null}
             </AppPressable>
           );
@@ -128,5 +125,12 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  gap: { gap: space[2] },
+  option: {
+    gap: space[3],
+    minHeight: layout.minTouch,
+    paddingHorizontal: space[3],
+    borderRadius: radius.control,
   },
 });

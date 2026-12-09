@@ -6,7 +6,7 @@ import { AppButton, AppSheet, AppText } from '@/shared/components';
 
 import PreparingVisual from './PreparingVisual';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { PREPARING_COPY } from '../constants/charging.constants';
 import { START_TIMEOUT_MS } from '../constants/protocol.constants';
@@ -23,6 +23,9 @@ type PreparingSheetProps = {
   onKeepWaiting: () => void;
   onClose: () => void;
 };
+
+// The thin progress segment above each step label.
+const SEGMENT = 4;
 
 type StepState = 'done' | 'active' | 'pending';
 
@@ -46,15 +49,15 @@ const Steps = ({ first, second }: StepsProps) => {
         : t.colors.surfaceSunken;
 
   return (
-    <View style={[styles.row, { gap: t.space[2] }]}>
+    <View style={[styles.row, styles.gap]}>
       {steps.map(([label, state]) => (
         <View
           key={label}
-          style={[styles.grow, { gap: t.space[2] }]}
+          style={[styles.grow, styles.gap]}
           accessible
           accessibilityLabel={`${label}, ${state}`}
         >
-          <View style={{ height: 4, borderRadius: t.radius.pill, backgroundColor: color(state) }} />
+          <View style={[styles.segment, { backgroundColor: color(state) }]} />
           <AppText
             variant="caption"
             tone={state === 'pending' ? 'tertiary' : state === 'done' ? 'success' : 'primary'}
@@ -94,13 +97,10 @@ const PreparingSheet = ({
 
   return (
     <AppSheet open={phase !== 'idle'} onClose={onClose} dismissible={!busy}>
-      <View
-        style={[styles.center, { gap: t.space[4], paddingTop: t.space[2] }]}
-        accessibilityLiveRegion="polite"
-      >
+      <View style={[styles.center, styles.body]} accessibilityLiveRegion="polite">
         <PreparingVisual phase={phase} remaining={(secondsLeft * 1000) / START_TIMEOUT_MS} />
 
-        <View style={[styles.center, { gap: t.space[1] }]}>
+        <View style={[styles.center, styles.titles]}>
           <AppText variant="title3" align="center" accessibilityRole="header">
             {text.title}
           </AppText>
@@ -112,38 +112,26 @@ const PreparingSheet = ({
         </View>
 
         {phase === 'waiting' ? (
-          <View
-            style={{
-              paddingHorizontal: t.space[3],
-              paddingVertical: t.space[1],
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.surfaceSunken,
-            }}
-          >
+          <View style={[styles.timer, { backgroundColor: t.colors.surfaceSunken }]}>
             <AppText variant="caption" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
               {PREPARING_COPY.timeLeft(clock(secondsLeft))}
             </AppText>
           </View>
         ) : null}
 
-        <AppText
-          variant="callout"
-          tone="secondary"
-          align="center"
-          style={{ paddingHorizontal: t.space[2] }}
-        >
+        <AppText variant="callout" tone="secondary" align="center" style={styles.message}>
           {text.body}
         </AppText>
       </View>
 
       {busy ? (
-        <View style={{ gap: t.space[4] }}>
+        <View style={styles.steps}>
           <Steps
             first={phase === 'waiting' ? 'done' : 'active'}
             second={phase === 'waiting' ? 'active' : 'pending'}
           />
-          <View style={[styles.row, styles.centerRow, { gap: t.space[2] }]}>
-            <Wifi color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          <View style={[styles.row, styles.centerRow, styles.gap]}>
+            <Wifi color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
             <AppText variant="caption" tone="tertiary">
               {PREPARING_COPY.keepOpen}
             </AppText>
@@ -155,13 +143,13 @@ const PreparingSheet = ({
         <AppButton label={PREPARING_COPY.done} onPress={onClose} fullWidth />
       ) : null}
       {phase === 'failed' ? (
-        <View style={{ gap: t.space[2] }}>
+        <View style={styles.gap}>
           <AppButton label={PREPARING_COPY.retry} onPress={onRetry} fullWidth />
           <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
         </View>
       ) : null}
       {phase === 'timeout' ? (
-        <View style={{ gap: t.space[2] }}>
+        <View style={styles.gap}>
           <AppButton label={PREPARING_COPY.keepWaiting} onPress={onKeepWaiting} fullWidth />
           <AppButton label={PREPARING_COPY.close} variant="ghost" onPress={onClose} fullWidth />
         </View>
@@ -177,4 +165,11 @@ const styles = StyleSheet.create({
   centerRow: { justifyContent: 'center', alignItems: 'center' },
   center: { alignItems: 'center' },
   grow: { flex: 1 },
+  gap: { gap: space[2] },
+  segment: { height: SEGMENT, borderRadius: radius.pill },
+  body: { gap: space[4], paddingTop: space[2] },
+  titles: { gap: space[1] },
+  timer: { paddingHorizontal: space[3], paddingVertical: space[1], borderRadius: radius.pill },
+  message: { paddingHorizontal: space[2] },
+  steps: { gap: space[4] },
 });
