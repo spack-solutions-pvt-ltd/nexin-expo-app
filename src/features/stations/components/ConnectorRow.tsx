@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
-    paddingVertical: space[2] + space[1] / 2,
+    paddingVertical: space[2] + space.half,
   },
   plug: {
     width: space[10],
@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1, gap: space[1] / 2 },
+  text: { flex: 1, gap: space.half },
 });

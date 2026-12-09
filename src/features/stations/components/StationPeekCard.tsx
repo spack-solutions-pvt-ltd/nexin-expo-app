@@ -5,7 +5,7 @@ import Animated, { Easing, FadeInDown, FadeOutDown } from 'react-native-reanimat
 
 import { AppPressable, AppStatusChip, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
 import type { StationPin } from '../types/stations.types';
@@ -30,17 +30,14 @@ const StationPeekCard = ({ pin, onPress }: StationPeekCardProps) => {
         accessibilityLabel={`${pin.name}, ${STATUS_LABEL[pin.status]}. ${MAP_COPY.viewDetails}`}
         style={[
           styles.row,
+          styles.card,
           {
-            gap: t.space[4],
-            padding: t.space[5],
-            borderRadius: t.radius.sheet,
-            borderWidth: t.layout.selectedBorder,
             backgroundColor: t.colors.surfaceRaised,
             borderColor: t.colors.accent,
           },
         ]}
       >
-        <View style={[styles.grow, { gap: t.space[1] }]}>
+        <View style={[styles.grow, styles.text]}>
           <AppStatusChip label={STATUS_LABEL[pin.status]} connector={pinColorKey(pin.status)} />
           <AppText variant="headline" numberOfLines={1}>
             {pin.name}
@@ -49,17 +46,7 @@ const StationPeekCard = ({ pin, onPress }: StationPeekCardProps) => {
             {MAP_COPY.viewDetails}
           </AppText>
         </View>
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.layout.minTouch,
-              height: t.layout.minTouch,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.surfaceSunken,
-            },
-          ]}
-        >
+        <View style={[styles.center, styles.chevron, { backgroundColor: t.colors.surfaceSunken }]}>
           <ChevronRight
             color={t.colors.textSecondary}
             size={t.icon.control}
@@ -85,4 +72,12 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  card: {
+    gap: space[4],
+    padding: space[5],
+    borderRadius: radius.sheet,
+    borderWidth: layout.selectedBorder,
+  },
+  text: { gap: space[1] },
+  chevron: { width: layout.minTouch, height: layout.minTouch, borderRadius: radius.pill },
 });

@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
   free: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[1] + space[1] / 2,
-    paddingHorizontal: space[2] + space[1] / 2,
+    gap: space[1] + space.half,
+    paddingHorizontal: space[2] + space.half,
     paddingVertical: space[1],
     borderRadius: radius.pill,
   },
   dot: {
-    width: space[1] + space[1] / 2,
-    height: space[1] + space[1] / 2,
+    width: space[1] + space.half,
+    height: space[1] + space.half,
     borderRadius: radius.pill,
   },
   connectors: { paddingVertical: space[1] },

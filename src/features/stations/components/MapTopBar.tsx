@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBadge, AppGlass, AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, type Theme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { dropIn } from '@/shared/utils/motion';
 
@@ -18,14 +18,13 @@ type MapTopBarProps = {
   onFilters: () => void;
 };
 
-export const mapTopBarHeight = (t: Theme) => t.space[12] + t.space[2];
+export const MAP_TOP_BAR_HEIGHT = space[12] + space[2];
+// The filter button sits centred in the capsule, the same distance from top, bottom and edge.
+const INSET = (MAP_TOP_BAR_HEIGHT - layout.minTouch) / 2;
 
 const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const height = mapTopBarHeight(t);
-  // The filter button sits centred in the capsule, the same distance from top, bottom and edge.
-  const inset = (height - t.layout.minTouch) / 2;
 
   const filtersLabel = activeFilterCount
     ? `${MAP_COPY.filters}, ${activeFilterCount} active`
@@ -35,15 +34,15 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) =
     <Animated.View
       entering={dropIn()}
       pointerEvents="box-none"
-      style={[styles.wrap, { top: insets.top + t.space[2], paddingHorizontal: t.space[4] }]}
+      style={[styles.wrap, { top: insets.top + space[2] }]}
     >
-      <AppGlass radius={t.radius.pill} style={[styles.capsule, { height, paddingRight: inset }]}>
+      <AppGlass radius={radius.pill} style={styles.capsule}>
         <AppPressable
           onPress={onSearch}
           feedback="opacity"
           accessibilityRole="search"
           accessibilityLabel={MAP_COPY.searchPlaceholder}
-          style={[styles.search, { gap: t.space[3], paddingLeft: t.space[5] }]}
+          style={styles.search}
         >
           <Search
             color={t.colors.textSecondary}
@@ -55,12 +54,7 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) =
           </AppText>
         </AppPressable>
 
-        <View
-          style={[
-            styles.divider,
-            { height: t.space[6], marginHorizontal: inset, backgroundColor: t.colors.borderStrong },
-          ]}
-        />
+        <View style={[styles.divider, { backgroundColor: t.colors.borderStrong }]} />
 
         <AppPressable
           onPress={onFilters}
@@ -70,9 +64,6 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) =
           style={[
             styles.filter,
             {
-              width: t.layout.minTouch,
-              height: t.layout.minTouch,
-              borderRadius: t.radius.pill,
               backgroundColor: activeFilterCount ? t.colors.accentSoft : 'transparent',
             },
           ]}
@@ -86,7 +77,7 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) =
             <Animated.View
               key={activeFilterCount}
               entering={ZoomIn.springify()}
-              style={[styles.badge, { top: -t.space[1], right: -t.space[1] }]}
+              style={styles.badge}
             >
               <AppBadge label={activeFilterCount} />
             </Animated.View>
@@ -104,25 +95,37 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    paddingHorizontal: space[4],
   },
   capsule: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: MAP_TOP_BAR_HEIGHT,
+    paddingRight: INSET,
   },
   search: {
     flex: 1,
     height: '100%',
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[3],
+    paddingLeft: space[5],
   },
   divider: {
     width: StyleSheet.hairlineWidth,
+    height: space[6],
+    marginHorizontal: INSET,
   },
   filter: {
+    width: layout.minTouch,
+    height: layout.minTouch,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
+    top: -space[1],
+    right: -space[1],
   },
 });

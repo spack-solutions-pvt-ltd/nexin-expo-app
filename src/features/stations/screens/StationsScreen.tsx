@@ -12,7 +12,7 @@ import StationsEmpty from '../components/StationsEmpty';
 import StationsHeaderArt from '../components/StationsHeaderArt';
 import StationSkeletons from '../components/StationSkeletons';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
 
@@ -32,17 +32,10 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View
-        style={{
-          gap: t.space[3],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: t.space[3],
-        }}
-      >
+      <View style={[styles.top, { paddingTop: insets.top + space[2] }]}>
         <AppFade id="stations-wash" color={t.colors.accent} from={0.22} to={0} top />
-        <View style={[styles.header, { gap: t.space[3] }]}>
-          <Animated.View entering={riseIn(0)} style={[styles.grow, { gap: t.space[1] / 2 }]}>
+        <View style={styles.header}>
+          <Animated.View entering={riseIn(0)} style={[styles.grow, styles.titles]}>
             <AppText variant="title2" accessibilityRole="header">
               {LIST_COPY.title}
             </AppText>
@@ -51,7 +44,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
             </AppText>
           </Animated.View>
           <Animated.View entering={riseIn(1)}>
-            <StationsHeaderArt size={t.space[12] + t.space[4]} />
+            <StationsHeaderArt size={space[12] + space[4]} />
           </Animated.View>
         </View>
         <Animated.View entering={dropIn(2)}>
@@ -96,13 +89,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[3],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[1],
-          paddingBottom: tabBarHeight + t.space[4],
-        }}
+        contentContainerStyle={[styles.list, { paddingBottom: tabBarHeight + space[4] }]}
         refreshControl={
           <RefreshControl
             refreshing={list.refreshing}
@@ -121,9 +108,22 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  top: {
+    gap: space[3],
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: space[3],
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[3],
+  },
+  titles: { gap: space.half },
+  list: {
+    flexGrow: 1,
+    gap: space[3],
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[1],
   },
   grow: {
     flex: 1,

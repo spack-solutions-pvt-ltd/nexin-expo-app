@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { space, useTheme, withAlpha } from '@/shared/theme';
 
 export type Stat = { value: string; label: string };
 
@@ -27,18 +27,7 @@ const StatRow = ({ stats, inverse }: StatRowProps) => {
     <View style={styles.row}>
       {stats.map((stat, index) => (
         <View key={stat.label} style={styles.row}>
-          {index > 0 ? (
-            <View
-              style={[
-                styles.divider,
-                {
-                  height: t.space[6],
-                  marginHorizontal: t.space[3],
-                  backgroundColor: dividerColor,
-                },
-              ]}
-            />
-          ) : null}
+          {index > 0 ? <View style={[styles.divider, { backgroundColor: dividerColor }]} /> : null}
           <View style={styles.stat}>
             <AppText
               variant="subhead"
@@ -72,5 +61,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     width: StyleSheet.hairlineWidth,
+    height: space[6],
+    marginHorizontal: space[3],
   },
 });

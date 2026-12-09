@@ -13,7 +13,7 @@ import Animated, {
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
 
@@ -42,25 +42,19 @@ const MapLocating = () => {
       style={[
         StyleSheet.absoluteFill,
         styles.center,
-        { gap: t.space[4], backgroundColor: t.colors.surfaceSunken },
+        styles.screen,
+        { backgroundColor: t.colors.surfaceSunken },
       ]}
       accessibilityRole="progressbar"
       accessibilityLabel={MAP_COPY.locatingYou}
     >
       <View style={[styles.center, { width: DOT * 4, height: DOT * 4 }]}>
-        <Animated.View
-          style={[
-            styles.dot,
-            ring,
-            { borderRadius: t.radius.pill, backgroundColor: t.colors.accent },
-          ]}
-        />
+        <Animated.View style={[styles.dot, ring, { backgroundColor: t.colors.accent }]} />
         <View
           style={[
             styles.dot,
+            styles.core,
             {
-              borderRadius: t.radius.pill,
-              borderWidth: 3,
               borderColor: t.colors.surfaceRaised,
               backgroundColor: t.colors.accent,
             },
@@ -78,5 +72,8 @@ export default MapLocating;
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', width: DOT, height: DOT },
+  screen: { gap: space[4] },
+  dot: { position: 'absolute', width: DOT, height: DOT, borderRadius: radius.pill },
+  // The white edge that separates the dot from its pulsing ring.
+  core: { borderWidth: 3 },
 });

@@ -5,7 +5,7 @@ import Svg, { Line, Rect } from 'react-native-svg';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { DETAILS_COPY } from '../constants/stations.constants';
 
@@ -18,14 +18,14 @@ type MapPreviewProps = {
 // Where the pin sits, as shares of the preview's width and height.
 const PIN = { x: 0.52, y: 0.45 };
 const YOU = { x: 0.12, y: 0.7 };
+const PIN_SIZE = space[10];
+const HALO = PIN_SIZE + space[4];
 
 // A drawn street-map hint, not a live map: a few roads, the route from you to the station and
 // its pin. Tapping it opens directions.
 const MapPreview = ({ height, label, onPress }: MapPreviewProps) => {
   const t = useTheme();
   const road = t.colors.surface;
-  const pin = t.space[10];
-  const halo = pin + t.space[4];
 
   return (
     <AppPressable
@@ -63,29 +63,11 @@ const MapPreview = ({ height, label, onPress }: MapPreviewProps) => {
         style={[
           styles.center,
           styles.absolute,
-          {
-            left: `${PIN.x * 100}%`,
-            top: `${PIN.y * 100}%`,
-            width: halo,
-            height: halo,
-            marginLeft: -halo / 2,
-            marginTop: -halo / 2,
-            borderRadius: t.radius.pill,
-            backgroundColor: withAlpha(t.colors.accent, 0.25),
-          },
+          styles.halo,
+          { backgroundColor: withAlpha(t.colors.accent, 0.25) },
         ]}
       >
-        <View
-          style={[
-            styles.center,
-            {
-              width: pin,
-              height: pin,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.accent,
-            },
-          ]}
-        >
+        <View style={[styles.center, styles.pin, { backgroundColor: t.colors.accent }]}>
           <Zap color={t.colors.onAccent} size={t.icon.control} strokeWidth={t.icon.stroke} />
         </View>
       </View>
@@ -93,17 +75,7 @@ const MapPreview = ({ height, label, onPress }: MapPreviewProps) => {
       {label ? (
         <View
           pointerEvents="none"
-          style={[
-            styles.absolute,
-            {
-              top: t.space[3],
-              right: t.space[3],
-              paddingHorizontal: t.space[3],
-              paddingVertical: t.space[1] + t.space[1] / 2,
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.surface,
-            },
-          ]}
+          style={[styles.absolute, styles.label, { backgroundColor: t.colors.surface }]}
         >
           <AppText variant="subhead" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
             {label}
@@ -123,5 +95,22 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  halo: {
+    left: `${PIN.x * 100}%`,
+    top: `${PIN.y * 100}%`,
+    width: HALO,
+    height: HALO,
+    marginLeft: -HALO / 2,
+    marginTop: -HALO / 2,
+    borderRadius: radius.pill,
+  },
+  pin: { width: PIN_SIZE, height: PIN_SIZE, borderRadius: radius.pill },
+  label: {
+    top: space[3],
+    right: space[3],
+    paddingHorizontal: space[3],
+    paddingVertical: space[1] + space.half,
+    borderRadius: radius.pill,
   },
 });

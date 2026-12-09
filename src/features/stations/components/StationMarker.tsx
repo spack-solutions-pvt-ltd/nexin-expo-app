@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Marker } from 'react-native-maps';
 import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { useTheme } from '@/shared/theme';
+import { space, useTheme } from '@/shared/theme';
 
 import { MARKER_TRACK_MS } from '../constants/stations.constants';
 import type { StationPin } from '../types/stations.types';
@@ -43,9 +43,9 @@ const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
     return () => clearTimeout(timer);
   }, [look]);
 
-  const ring = t.space[1] / 2;
-  const tile = selected ? t.space[8] : t.space[6];
-  const tail = t.space[1] + t.space[1] / 2;
+  const ring = space.half;
+  const tile = selected ? space[8] : space[6];
+  const tail = space[1] + space.half;
   const width = tile + ring * 2;
   const height = width + tail;
   const corner = tile * CORNER_RATIO;

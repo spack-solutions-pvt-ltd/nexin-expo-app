@@ -5,7 +5,7 @@ import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha, type Theme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha, type Theme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
@@ -38,6 +38,9 @@ type SpecTokenProps = {
 const MAX_CELLS = 8;
 const CELL = 10;
 const LOGO = 40;
+const CELL_RADIUS = 3;
+// The bolt and clock inside a spec token sit a little smaller than meta icons.
+const TOKEN_ICON = icon.meta - 4;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
@@ -57,25 +60,19 @@ const SpecToken = ({ label, icon }: SpecTokenProps) => {
   const t = useTheme();
   const open = icon === 'clock';
   const ink = open ? t.colors.successText : t.colors.accentText;
-  const iconSize = t.icon.meta - 4;
 
   return (
     <View
       style={[
         styles.row,
-        {
-          gap: t.space[1] / 2,
-          height: t.space[5],
-          paddingHorizontal: t.space[2],
-          borderRadius: t.radius.pill,
-          backgroundColor: open ? t.colors.successSoft : t.colors.surfaceSunken,
-        },
+        styles.token,
+        { backgroundColor: open ? t.colors.successSoft : t.colors.surfaceSunken },
       ]}
     >
       {icon === 'bolt' ? (
-        <Zap color={ink} fill={ink} size={iconSize} strokeWidth={t.icon.stroke} />
+        <Zap color={ink} fill={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} />
       ) : null}
-      {open ? <Clock color={ink} size={iconSize} strokeWidth={t.icon.stroke} /> : null}
+      {open ? <Clock color={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} /> : null}
       <AppText
         variant="caption"
         tabular
@@ -118,18 +115,13 @@ const StationListCard = ({
       accessibilityLabel={`${station.name}, ${availability.label}`}
       style={[
         styles.clip,
-        {
-          gap: compact ? t.space[2] + t.space[1] / 2 : t.space[3],
-          padding: compact ? t.space[3] : t.space[4],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.borderStrong,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        styles.card,
+        compact ? styles.cardCompact : styles.cardRegular,
+        { borderColor: t.colors.borderStrong, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
-      <View style={[styles.top, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: compact ? t.space[1] + t.space[1] / 2 : t.space[2] }]}>
+      <View style={styles.top}>
+        <View style={[styles.grow, compact ? styles.infoCompact : styles.infoRegular]}>
           <View>
             <AppText
               variant={compact ? 'subhead' : 'headline'}
@@ -145,7 +137,7 @@ const StationListCard = ({
             ) : null}
           </View>
           {hasSpecs ? (
-            <View style={[styles.row, styles.wrap, { gap: t.space[1] + t.space[1] / 2 }]}>
+            <View style={[styles.row, styles.wrap, styles.specs]}>
               {station.maxPowerKw !== null ? (
                 <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
               ) : null}
@@ -162,14 +154,8 @@ const StationListCard = ({
           <View
             style={[
               styles.center,
-              {
-                width: LOGO,
-                height: LOGO,
-                borderRadius: t.radius.control,
-                borderWidth: t.layout.hairline,
-                borderColor: t.colors.border,
-                backgroundColor: t.colors.surfaceRaised,
-              },
+              styles.logo,
+              { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
             ]}
           >
             <AppText variant="headline" style={{ color: t.colors.accentText }}>
@@ -179,10 +165,10 @@ const StationListCard = ({
         )}
       </View>
 
-      <View style={[styles.row, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: t.space[1] + t.space[1] / 2 }]}>
+      <View style={[styles.row, styles.bottom]}>
+        <View style={[styles.grow, styles.meter]}>
           {cells ? (
-            <View style={[styles.row, { gap: t.space[1] - 1 }]}>
+            <View style={[styles.row, styles.cells]}>
               {Array.from({ length: cells }, (_, index) => {
                 const on = index < lit;
                 return (
@@ -192,7 +178,7 @@ const StationListCard = ({
                       {
                         width: cell,
                         height: cell,
-                        borderRadius: 3,
+                        borderRadius: CELL_RADIUS,
                         backgroundColor: on ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
                       },
                       on ? { boxShadow: `0 0 6px ${withAlpha(tone.dot, 0.6)}` } : null,
@@ -228,15 +214,13 @@ const StationListCard = ({
             haptic="light"
             accessibilityRole="button"
             accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
-            hitSlop={t.space[2]}
+            hitSlop={space[2]}
             style={[
               styles.row,
+              styles.pill,
+              compact ? styles.pillCompact : styles.pillRegular,
               {
-                gap: t.space[1],
-                height: compact ? t.space[8] : t.space[8] + t.space[1],
-                paddingLeft: km !== null ? t.space[3] + (compact ? 0 : t.space[1]) : t.space[2],
-                paddingRight: t.space[2] + t.space[1] / 2,
-                borderRadius: t.radius.pill,
+                paddingLeft: km !== null ? space[3] + (compact ? 0 : space[1]) : space[2],
                 backgroundColor: t.colors.textPrimary,
               },
             ]}
@@ -274,7 +258,32 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
   },
+  card: { borderRadius: radius.card, borderWidth: layout.hairline },
+  cardRegular: { gap: space[3], padding: space[4] },
+  cardCompact: { gap: space[2] + space.half, padding: space[3] },
+  infoRegular: { gap: space[2] },
+  infoCompact: { gap: space[1] + space.half },
+  specs: { gap: space[1] + space.half },
+  token: {
+    gap: space.half,
+    height: space[5],
+    paddingHorizontal: space[2],
+    borderRadius: radius.pill,
+  },
+  logo: {
+    width: LOGO,
+    height: LOGO,
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
+  bottom: { gap: space[3] },
+  meter: { gap: space[1] + space.half },
+  cells: { gap: space[1] - 1 },
+  pill: { gap: space[1], paddingRight: space[2] + space.half, borderRadius: radius.pill },
+  pillRegular: { height: space[8] + space[1] },
+  pillCompact: { height: space[8] },
   center: {
     alignItems: 'center',
     justifyContent: 'center',

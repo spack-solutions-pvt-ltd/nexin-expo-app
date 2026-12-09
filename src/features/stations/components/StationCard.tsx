@@ -7,7 +7,7 @@ import { AppPressable, AppText } from '@/shared/components';
 import ChargerArt from './ChargerArt';
 import StatRow, { type Stat } from './StatRow';
 
-import { useTheme, withAlpha, type Theme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
@@ -26,8 +26,10 @@ type StationCardProps = {
   onDirections: (station: NearbyStation) => void;
 };
 
-const pillHeight = (t: Theme) => t.space[6] + t.space[1];
-const artSize = (t: Theme) => t.space[12] + t.space[6];
+const PILL_HEIGHT = space[6] + space[1];
+const ART = space[12] + space[6];
+// The clock and history icons sit a little smaller than meta icons.
+const SMALL_ICON = icon.meta - 4;
 
 const footerStats = (station: NearbyStation): Stat[] => {
   const km = station.distanceKm;
@@ -48,14 +50,6 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
   const stats = footerStats(station);
   const statusColor = t.colors.connector[pinColorKey(station.status)];
   const meta = useStationMeta(station);
-  const iconSize = t.icon.meta - 4;
-
-  const pill = {
-    height: pillHeight(t),
-    gap: t.space[2],
-    paddingHorizontal: t.space[3],
-    borderRadius: t.radius.pill,
-  };
 
   return (
     <AppPressable
@@ -64,35 +58,25 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
       accessibilityLabel={`${station.name}, ${availability.label}`}
       style={[
         styles.card,
-        {
-          width,
-          gap: t.space[3],
-          padding: t.space[4],
-          borderRadius: t.radius.sheet,
-          borderWidth: t.layout.hairline,
-          backgroundColor: t.colors.surfaceRaised,
-          borderColor: t.colors.border,
-        },
+        { width, backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.border },
       ]}
     >
       <View style={[styles.row, styles.between]}>
-        <View style={[styles.row, { gap: t.space[2] }]}>
-          <View style={[styles.row, pill, { backgroundColor: t.colors.surface }]}>
-            <View
-              style={{
-                width: t.space[2],
-                height: t.space[2],
-                borderRadius: t.radius.pill,
-                backgroundColor: statusColor,
-              }}
-            />
+        <View style={[styles.row, styles.pills]}>
+          <View style={[styles.row, styles.pill, { backgroundColor: t.colors.surface }]}>
+            <View style={[styles.dot, { backgroundColor: statusColor }]} />
             <AppText variant="caption">{STATUS_LABEL[station.status]}</AppText>
           </View>
           {meta?.open24x7 ? (
             <View
-              style={[styles.row, pill, { gap: t.space[1], backgroundColor: t.colors.successSoft }]}
+              style={[
+                styles.row,
+                styles.pill,
+                styles.tight,
+                { backgroundColor: t.colors.successSoft },
+              ]}
             >
-              <Clock color={t.colors.successText} size={iconSize} strokeWidth={t.icon.stroke} />
+              <Clock color={t.colors.successText} size={SMALL_ICON} strokeWidth={t.icon.stroke} />
               <AppText
                 variant="caption"
                 style={{ fontFamily: t.type.headline.fontFamily, color: t.colors.successText }}
@@ -107,8 +91,9 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
           <View
             style={[
               styles.row,
-              pill,
-              { gap: t.space[1], backgroundColor: withAlpha(t.colors.surface, 0.8) },
+              styles.pill,
+              styles.tight,
+              { backgroundColor: withAlpha(t.colors.surface, 0.8) },
             ]}
           >
             <Zap
@@ -124,7 +109,7 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
         ) : null}
       </View>
 
-      <View style={[styles.row, { height: artSize(t), gap: t.space[3] }]}>
+      <View style={[styles.row, styles.middle]}>
         <View style={styles.grow}>
           <AppText variant="headline" numberOfLines={meta?.lastUsed ? 1 : 2}>
             {station.name}
@@ -135,18 +120,22 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
             </AppText>
           ) : null}
           {meta?.lastUsed ? (
-            <View style={[styles.row, { gap: t.space[1], marginTop: t.space[1] }]}>
-              <History color={t.colors.textTertiary} size={iconSize} strokeWidth={t.icon.stroke} />
+            <View style={[styles.row, styles.lastUsed]}>
+              <History
+                color={t.colors.textTertiary}
+                size={SMALL_ICON}
+                strokeWidth={t.icon.stroke}
+              />
               <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
                 {meta.lastUsed}
               </AppText>
             </View>
           ) : null}
         </View>
-        <ChargerArt size={artSize(t)} glow={statusColor} />
+        <ChargerArt size={ART} glow={statusColor} />
       </View>
 
-      <View style={[styles.row, { height: t.layout.minTouch, gap: t.space[3] }]}>
+      <View style={[styles.row, styles.footer]}>
         <View style={styles.grow}>
           <StatRow stats={stats} />
         </View>
@@ -156,16 +145,7 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
           haptic="light"
           accessibilityRole="button"
           accessibilityLabel={`${CARD_COPY.directions} ${station.name}`}
-          style={[
-            styles.row,
-            {
-              gap: t.space[2],
-              height: t.layout.minTouch,
-              paddingHorizontal: t.space[4],
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.textPrimary,
-            },
-          ]}
+          style={[styles.row, styles.go, { backgroundColor: t.colors.textPrimary }]}
         >
           <Navigation color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
           <AppText variant="subhead" style={{ color: t.colors.surface }}>
@@ -182,6 +162,28 @@ export default StationCard;
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.sheet,
+    borderWidth: layout.hairline,
+  },
+  pills: { gap: space[2] },
+  pill: {
+    height: PILL_HEIGHT,
+    gap: space[2],
+    paddingHorizontal: space[3],
+    borderRadius: radius.pill,
+  },
+  tight: { gap: space[1] },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
+  middle: { height: ART, gap: space[3] },
+  lastUsed: { gap: space[1], marginTop: space[1] },
+  footer: { height: layout.minTouch, gap: space[3] },
+  go: {
+    gap: space[2],
+    height: layout.minTouch,
+    paddingHorizontal: space[4],
+    borderRadius: radius.pill,
   },
   row: {
     flexDirection: 'row',

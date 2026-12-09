@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppSkeleton } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 type DetailsLoadingProps = {
   heroHeight: number;
@@ -15,16 +15,20 @@ const DetailsLoading = ({ heroHeight }: DetailsLoadingProps) => {
   return (
     <>
       <View testID="station-details-loading">
-        <AppSkeleton height={heroHeight} radius={t.radius.sheet} />
+        <AppSkeleton height={heroHeight} radius={radius.sheet} />
       </View>
-      <View style={{ gap: t.space[3], padding: t.layout.screenPadding }}>
+      <View style={styles.body}>
         <AppSkeleton width="70%" height={Number(t.type.display.lineHeight)} />
-        <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-        <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-        <AppSkeleton height={t.space[12] * 4} radius={t.radius.sheet} />
+        <AppSkeleton height={space[12] * 3} radius={radius.sheet} />
+        <AppSkeleton height={space[12] * 2} radius={radius.card} />
+        <AppSkeleton height={space[12] * 4} radius={radius.sheet} />
       </View>
     </>
   );
 };
 
 export default DetailsLoading;
+
+const styles = StyleSheet.create({
+  body: { gap: space[3], padding: layout.screenPadding },
+});

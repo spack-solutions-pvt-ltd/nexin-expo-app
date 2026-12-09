@@ -4,7 +4,7 @@ import { AppText } from '@/shared/components';
 
 import StatusDot from './StatusDot';
 
-import { useTheme } from '@/shared/theme';
+import { space, useTheme } from '@/shared/theme';
 
 import type { ConnectorState } from '@brand/schema';
 
@@ -22,7 +22,7 @@ const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const main = t.colors.status.connector[state].main;
 
   return (
-    <View style={[styles.row, { gap: t.space[2] + t.space[1] / 2 }]}>
+    <View style={styles.row}>
       <StatusDot color={main} glow live={state === 'charging'} />
       <AppText
         variant="caption"
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
+    gap: space[2] + space.half,
   },
   shrink: {
     flexShrink: 1,

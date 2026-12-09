@@ -12,7 +12,7 @@ import {
   type ConnectorType,
 } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import {
   ACCESS_OPTIONS,
@@ -61,7 +61,7 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
 
   return (
     <AppSheet open={open} onClose={onClose} title={FILTERS_COPY.title}>
-      <View style={{ gap: t.space[2] }}>
+      <View style={styles.section}>
         <AppText variant="subhead" tone="secondary">
           {FILTERS_COPY.minPower}
         </AppText>
@@ -75,7 +75,7 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
         />
       </View>
 
-      <View style={{ gap: t.space[2] }}>
+      <View style={styles.section}>
         <AppText variant="subhead" tone="secondary">
           {FILTERS_COPY.access}
         </AppText>
@@ -87,11 +87,11 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
         />
       </View>
 
-      <View style={{ gap: t.space[2] }}>
+      <View style={styles.section}>
         <AppText variant="subhead" tone="secondary">
           {FILTERS_COPY.connectors}
         </AppText>
-        <View style={[styles.grid, { gap: t.space[2] }]}>
+        <View style={styles.grid}>
           {CONNECTOR_TYPES.map(type => {
             const selected = draft.connectorTypes.includes(type);
             return (
@@ -104,7 +104,6 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
                 style={[
                   styles.connector,
                   {
-                    borderRadius: t.radius.control,
                     borderColor: selected ? t.colors.accent : t.colors.border,
                     backgroundColor: selected ? t.colors.accentSoft : t.colors.surface,
                   },
@@ -117,7 +116,7 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
         </View>
       </View>
 
-      <View style={[styles.actions, { gap: t.space[3] }]}>
+      <View style={styles.actions}>
         <AppButton
           label={FILTERS_COPY.clear}
           variant="secondary"
@@ -133,18 +132,23 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
 export default FiltersSheet;
 
 const styles = StyleSheet.create({
+  section: { gap: space[2] },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: space[2],
   },
   connector: {
+    // Four to a row with the gaps between them.
     width: '23%',
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
+    borderRadius: radius.control,
   },
   actions: {
     flexDirection: 'row',
+    gap: space[3],
   },
   grow: {
     flex: 1,

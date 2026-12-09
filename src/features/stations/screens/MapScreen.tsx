@@ -10,14 +10,14 @@ import { AppButton, AppGlass, AppText } from '@/shared/components';
 import FiltersSheet from '../components/FiltersSheet';
 import MapLocateButton from '../components/MapLocateButton';
 import MapLocating from '../components/MapLocating';
-import MapTopBar, { mapTopBarHeight } from '../components/MapTopBar';
+import MapTopBar, { MAP_TOP_BAR_HEIGHT } from '../components/MapTopBar';
 import MapUnavailable from '../components/MapUnavailable';
-import NearbySheet, { nearbySheetPeek } from '../components/NearbySheet';
+import NearbySheet, { NEARBY_SHEET_PEEK } from '../components/NearbySheet';
 import StationCard from '../components/StationCard';
 import type { StationMapProps } from '../components/StationMap';
 import StationPeekCard from '../components/StationPeekCard';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import { mapsSupport } from '@/core/maps';
 import { riseIn } from '@/shared/utils/motion';
@@ -38,8 +38,8 @@ const MapScreen = () => {
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? insets.bottom;
   const { width } = useWindowDimensions();
   const { mapRef, ...map } = useMapScreen();
-  const top = insets.top + mapTopBarHeight(t) + t.space[2];
-  const peek = nearbySheetPeek(t);
+  const top = insets.top + MAP_TOP_BAR_HEIGHT + space[2];
+  const peek = NEARBY_SHEET_PEEK;
 
   const mapPadding = { top, right: 0, bottom: tabBarHeight + peek, left: 0 };
   // The sheet's position: the locate button and the picked station fade as it opens.
@@ -79,29 +79,19 @@ const MapScreen = () => {
 
       <Animated.View
         pointerEvents="box-none"
-        style={[
-          styles.bottom,
-          floating,
-          { bottom: tabBarHeight + peek, gap: t.space[3], paddingBottom: t.space[3] },
-        ]}
+        style={[styles.bottom, floating, { bottom: tabBarHeight + peek }]}
       >
         <Animated.View
           entering={riseIn(2)}
           pointerEvents="box-none"
-          style={[styles.fabs, { paddingHorizontal: t.space[4] }]}
+          style={[styles.fabs, styles.inset]}
         >
           <MapLocateButton locating={map.locating} onPress={map.onLocate} />
         </Animated.View>
 
         {map.failed ? (
-          <View style={{ paddingHorizontal: t.space[4] }}>
-            <AppGlass
-              radius={t.radius.card}
-              style={[
-                styles.row,
-                { gap: t.space[3], padding: t.space[3], paddingLeft: t.space[4] },
-              ]}
-            >
+          <View style={styles.inset}>
+            <AppGlass radius={radius.card} style={[styles.row, styles.error]}>
               <AppText variant="subhead" style={styles.grow}>
                 {MAP_COPY.loadErrorShort}
               </AppText>
@@ -116,22 +106,18 @@ const MapScreen = () => {
         ) : null}
 
         {map.selectedStation ? (
-          <Animated.View
-            key={map.selectedStation.id}
-            entering={riseIn(0)}
-            style={{ paddingHorizontal: t.space[4] }}
-          >
+          <Animated.View key={map.selectedStation.id} entering={riseIn(0)} style={styles.inset}>
             <StationCard
               station={map.selectedStation}
               selected
-              width={width - t.space[4] * 2}
+              width={width - space[4] * 2}
               onPress={map.openStation}
               onDirections={map.openDirections}
             />
           </Animated.View>
         ) : null}
         {map.peekPin ? (
-          <View style={{ paddingHorizontal: t.space[4] }}>
+          <View style={styles.inset}>
             <StationPeekCard key={map.peekPin.id} pin={map.peekPin} onPress={map.openStation} />
           </View>
         ) : null}
@@ -173,7 +159,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    gap: space[3],
+    paddingBottom: space[3],
   },
+  inset: { paddingHorizontal: space[4] },
+  error: { gap: space[3], padding: space[3], paddingLeft: space[4] },
   fabs: {
     alignItems: 'flex-end',
   },

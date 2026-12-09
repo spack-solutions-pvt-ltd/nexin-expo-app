@@ -20,7 +20,7 @@ import MapsChooserSheet from '../components/MapsChooserSheet';
 import StationHero from '../components/StationHero';
 import StationSummary from '../components/StationSummary';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { getErrorMessage } from '@/core/api';
 import { riseIn } from '@/shared/utils/motion';
@@ -48,10 +48,10 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const details = useStationDetails(stationId);
   const { station } = details;
   const heroHeight = Math.round(screenHeight * HERO_RATIO);
-  const top = topBarSpace(t, insets.top);
+  const top = topBarSpace(insets.top);
   const [tabsY, setTabsY] = useState<number | null>(null);
   const stickAt = tabsY === null ? NOT_MEASURED : tabsY - top;
-  const header = useHeaderReveal(heroHeight - top + t.space[12], t.space[10]);
+  const header = useHeaderReveal(heroHeight - top + space[12], space[10]);
   const heroStyle = useHeroParallax(header.scrollY, heroHeight);
   const { tab, selectTab, scrollRef, pinnedStyle } = useStickyTabs<DetailsTab>(
     'chargers',
@@ -110,11 +110,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
     );
   }
 
-  const tabsWrap = {
-    paddingHorizontal: t.layout.screenPadding,
-    paddingVertical: t.space[2],
-    backgroundColor: t.colors.bg,
-  };
+  const tabsWrap = [styles.tabs, { backgroundColor: t.colors.bg }];
 
   const tabsBar = (
     <DetailsTabs tab={tab} chargerCount={details.chargers.length} onChange={selectTab} />
@@ -127,7 +123,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         ref={scrollRef}
         onScroll={header.onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, t.space[4]) }}
+        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, space[4]) }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -149,21 +145,11 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
             height={heroHeight}
             onPageChange={hero.setPage}
             onImageError={hero.onError}
-            overlap={t.radius.sheet}
+            overlap={radius.sheet}
           />
         </Animated.View>
 
-        <View
-          style={{
-            marginTop: -t.radius.sheet,
-            paddingHorizontal: t.layout.screenPadding,
-            paddingTop: t.space[5],
-            paddingBottom: t.space[1],
-            borderTopLeftRadius: t.radius.sheet,
-            borderTopRightRadius: t.radius.sheet,
-            backgroundColor: t.colors.bg,
-          }}
-        >
+        <View style={[styles.sheet, { backgroundColor: t.colors.bg }]}>
           <StationSummary
             station={station}
             distance={details.distance}
@@ -177,14 +163,9 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         </View>
 
         <View
-          style={{
-            minHeight: screenHeight - top,
-            paddingHorizontal: t.layout.screenPadding,
-            paddingTop: t.space[2],
-            backgroundColor: t.colors.bg,
-          }}
+          style={[styles.content, { minHeight: screenHeight - top, backgroundColor: t.colors.bg }]}
         >
-          <Animated.View key={tab} entering={riseIn(0)} style={{ gap: t.space[2] }}>
+          <Animated.View key={tab} entering={riseIn(0)} style={styles.tabContent}>
             <DetailsTabContent
               tab={tab}
               station={station}
@@ -240,4 +221,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  // Overlaps the hero's rounded bottom so the photo tucks under the sheet.
+  sheet: {
+    marginTop: -radius.sheet,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[5],
+    paddingBottom: space[1],
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+  },
+  tabs: { paddingHorizontal: layout.screenPadding, paddingVertical: space[2] },
+  content: { paddingHorizontal: layout.screenPadding, paddingTop: space[2] },
+  tabContent: { gap: space[2] },
 });

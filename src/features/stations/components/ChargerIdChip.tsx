@@ -57,7 +57,7 @@ const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
       </AppText>
       <Icon
         color={copied ? t.colors.successText : t.colors.textTertiary}
-        size={space[3] + space[1] / 2}
+        size={space[3] + space.half}
         strokeWidth={2}
       />
     </AppPressable>
@@ -71,10 +71,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
-    gap: space[1] + space[1] / 2,
+    gap: space[1] + space.half,
     paddingLeft: space[2],
-    paddingRight: space[2] - space[1] / 2,
-    paddingVertical: space[1] / 2,
+    paddingRight: space[2] - space.half,
+    paddingVertical: space.half,
     borderRadius: radius.pill,
     borderWidth: layout.hairline,
   },
