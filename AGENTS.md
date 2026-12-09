@@ -86,6 +86,8 @@ This file is the single rulebook. When another doc disagrees with it, this file 
    provider sits in the file of its hook (`useAuth.tsx` holds `AuthProvider` + `useAuth`).
    Screens call hooks and stay UI only. Load data with `useRequest`, run writes with
    `useAction`, keep per-account data (user, driver) in `useSessionData` (src/core/request.ts).
+   A list loaded a page at a time uses `usePagedRequest`; reloading when the user comes back
+   to a mounted screen uses `useRefocus` (both in src/core/request.ts). Don't hand-roll either.
    No `useEffect` + `useState` fetching, no TanStack Query, Redux or SWR.
 5. `utils/`: pure helpers and rules with no React or UI imports, so tests load them directly.
    A file that also reads storage or calls the API says so in its first comment.
@@ -178,8 +180,16 @@ Prettier (.prettierrc): `singleQuote`, `trailingComma: all`, `printWidth: 100`,
   for all data shapes (`interface` only for module augmentation).
 - Component file order: imports -> props type -> component -> `export default` ->
   `StyleSheet.create` at the bottom.
-- Static styles go in `StyleSheet.create` with theme tokens; theme-dependent values (colours)
-  go inline as the second array item: `style={[styles.card, { backgroundColor: t.colors.surface }]}`.
+- Static styles go in `StyleSheet.create` at the bottom of the file, using the static tokens
+  (`space`, `radius`, `layout`, `icon` from `@/shared/theme`). Inline stays only for theme
+  colours, the theme font, and values that depend on props, state or insets, as the second
+  array item: `style={[styles.card, { backgroundColor: t.colors.surface }]}`. A prop-driven
+  variant is a second style (`compact ? styles.compact : styles.regular`), not an inline object.
+- Spacing comes from `space`. Use `space.half` (2) for the tight gap between a title and its
+  caption, never `space[1] / 2`. An odd one-off size (36, 52, ...) is a named constant at the
+  top of the file with a short comment saying why.
+- A tinted box for a state the user should notice (success, warning, error, info) is
+  `AppNotice` from the kit; don't build one per screen.
 - Forms: react-hook-form + zod; the schema lives in the feature's `utils/`. Show a field's
   error once it has been touched (`mode: 'onTouched'`) unless the screen has a reason not to.
 - Import order, with a blank line between groups (ESLint `import/order` enforces it):
