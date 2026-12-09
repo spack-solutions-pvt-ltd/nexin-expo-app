@@ -13,8 +13,7 @@ type ProfileGlyphProps = {
 
 const STROKE = 1.6;
 
-// The Profile screen's own duotone icons, drawn on a 24 x 24 grid: a soft fill in the ink's
-// colour under a crisp outline. Colours come from the caller, so every brand gets its own.
+// 24 x 24 grid; colours come from the caller, so every brand gets its own.
 const ProfileGlyph = ({ name, color, size }: ProfileGlyphProps) => {
   const soft = withAlpha(color, 0.2);
   const line = {

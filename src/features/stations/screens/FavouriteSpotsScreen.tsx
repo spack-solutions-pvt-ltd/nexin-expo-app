@@ -16,7 +16,7 @@ import {
 import FavouriteHeart from '../components/FavouriteHeart';
 import StationListCard from '../components/StationListCard';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { listRiseIn } from '@/shared/utils/motion';
 
@@ -28,19 +28,18 @@ import {
 import { useFavouriteSpots } from '../hooks/useFavouriteSpots';
 
 const SKELETONS = 4;
+const CARD_HEIGHT = space[12] * 2 + space[4];
 
-// Favourite Spots (BLUEPRINT E7): every station the driver hearted, with search, paging and a
-// filled heart to remove one. A station hearted elsewhere shows up when the screen opens again.
+// Favourite Spots (BLUEPRINT E7).
 const FavouriteSpotsScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const spots = useFavouriteSpots();
-  const card = t.space[12] * 2 + t.space[4];
 
   const skeletons = (count: number) => (
-    <View style={{ gap: t.space[3] }}>
+    <View style={styles.skeletons}>
       {Array.from({ length: count }, (_, index) => (
-        <AppSkeleton key={index} height={card} radius={t.radius.card} />
+        <AppSkeleton key={index} height={CARD_HEIGHT} radius={radius.card} />
       ))}
     </View>
   );
@@ -83,7 +82,7 @@ const FavouriteSpotsScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="favourites-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
@@ -107,7 +106,7 @@ const FavouriteSpotsScreen = () => {
           </Animated.View>
         )}
         ListHeaderComponent={
-          <View style={{ gap: t.space[3], marginBottom: t.space[1] }}>
+          <View style={styles.header}>
             <AppPageHeader
               title={FAVOURITES_COPY.title}
               subtitle={
@@ -132,13 +131,13 @@ const FavouriteSpotsScreen = () => {
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[3],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[4],
-        }}
+        contentContainerStyle={[
+          styles.list,
+          {
+            paddingTop: insets.top + space[2],
+            paddingBottom: Math.max(insets.bottom, space[4]) + space[4],
+          },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={spots.refreshing}
@@ -164,4 +163,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  skeletons: { gap: space[3] },
+  header: { gap: space[3], marginBottom: space[1] },
+  list: { flexGrow: 1, gap: space[3], paddingHorizontal: layout.screenPadding },
 });

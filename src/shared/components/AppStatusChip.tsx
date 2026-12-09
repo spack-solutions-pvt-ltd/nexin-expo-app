@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import AppText from './AppText';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import type { ConnectorStatus } from '@brand/schema';
 
@@ -30,20 +30,8 @@ const AppStatusChip = ({ label, tone = 'neutral', connector }: AppStatusChipProp
   const fg = connector ? c.textPrimary : toneColors.fg;
 
   return (
-    <View
-      accessibilityLabel={label}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        gap: t.space[2],
-        paddingHorizontal: t.space[3],
-        height: 28,
-        borderRadius: t.radius.pill,
-        backgroundColor: bg,
-      }}
-    >
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />
+    <View accessibilityLabel={label} style={[styles.chip, { backgroundColor: bg }]}>
+      <View style={[styles.dot, { backgroundColor: dot }]} />
       <AppText variant="caption" style={{ color: fg }}>
         {label}
       </AppText>
@@ -52,3 +40,19 @@ const AppStatusChip = ({ label, tone = 'neutral', connector }: AppStatusChipProp
 };
 
 export default AppStatusChip;
+
+const CHIP_HEIGHT = 28;
+const DOT = 8;
+
+const styles = StyleSheet.create({
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space[2],
+    paddingHorizontal: space[3],
+    height: CHIP_HEIGHT,
+    borderRadius: radius.pill,
+  },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
+});

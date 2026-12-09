@@ -21,8 +21,7 @@ type WalletArtProps = {
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-// Drawn in a 120 x 120 viewBox, for light or dark cards: a wallet with a charge card peeking out and
-// two energy coins floating above it.
+// 120 x 120 viewBox.
 const CARD = { x: 30, y: 30, width: 54, height: 34 };
 const CARD_RISE = 8;
 const COINS = [
@@ -33,8 +32,7 @@ const COIN_FLOAT = 5;
 const CARD_MS = 1800;
 const COIN_MS = 1600;
 
-// The balance card's illustration. The card slides in and out of the wallet and the coins bob;
-// all still with Reduce Motion on. Theme colours only, so every brand gets its own.
+// Theme colours only, so every brand gets its own; still with Reduce Motion on.
 const WalletArt = ({ size }: WalletArtProps) => {
   const t = useTheme();
   const c = t.colors;

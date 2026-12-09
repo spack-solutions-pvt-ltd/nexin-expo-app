@@ -4,7 +4,7 @@ import { AppText } from '@/shared/components';
 
 import StatusDot from './StatusDot';
 
-import { useTheme } from '@/shared/theme';
+import { space, useTheme } from '@/shared/theme';
 
 import type { ConnectorState } from '@brand/schema';
 
@@ -15,14 +15,12 @@ type StatusLabelProps = {
   state: ConnectorState;
 };
 
-// A glowing dot in the state's colour and the label in a readable shade of it, with no pill
-// behind. The dot pulses while charging.
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
   const main = t.colors.status.connector[state].main;
 
   return (
-    <View style={[styles.row, { gap: t.space[2] + t.space[1] / 2 }]}>
+    <View style={styles.row}>
       <StatusDot color={main} glow live={state === 'charging'} />
       <AppText
         variant="caption"
@@ -42,6 +40,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
+    gap: space[2] + space.half,
   },
   shrink: {
     flexShrink: 1,

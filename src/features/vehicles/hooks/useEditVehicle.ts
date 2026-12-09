@@ -26,9 +26,7 @@ const leave = () => {
   else router.replace(VEHICLES_HREF.list);
 };
 
-// Loads the vehicle by id (from the list: there is no single-vehicle endpoint), shows it as a
-// form, and swaps brand / model / battery through the wizard's picks. Save stays off until
-// something changed; leaving with edits asks first.
+// No single-vehicle endpoint, so it is found in the list.
 export const useEditVehicle = (vehicleId: string) => {
   const navigation = useNavigation();
   const request = useRequest(vehiclesApi.getVehicles);
@@ -53,7 +51,7 @@ export const useEditVehicle = (vehicleId: string) => {
     if (!draft || prefilled.current) return;
     prefilled.current = true;
     form.reset(draft.details);
-    // Says why Save stays off when a number saved earlier doesn't fit the format.
+    // Says why Save stays off when an old number doesn't fit the format.
     if (draft.details.regNo) void form.trigger('regNo');
   }, [draft, form]);
 

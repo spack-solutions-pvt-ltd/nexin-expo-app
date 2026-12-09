@@ -4,7 +4,7 @@ import { ChevronRight, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha, type Theme } from '@/shared/theme';
+import { icon, layout, radius, space, type Theme, useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -41,11 +41,8 @@ const Token = ({ label, bolt }: TokenProps) => {
     <View
       style={[
         styles.row,
+        styles.token,
         {
-          gap: t.space[1] / 2,
-          height: t.space[5],
-          paddingHorizontal: t.space[2],
-          borderRadius: t.radius.pill,
           backgroundColor: t.colors.surfaceSunken,
         },
       ]}
@@ -54,8 +51,8 @@ const Token = ({ label, bolt }: TokenProps) => {
         <Zap
           color={t.colors.accentText}
           fill={t.colors.accentText}
-          size={t.icon.meta - 4}
-          strokeWidth={t.icon.stroke}
+          size={icon.meta - 4}
+          strokeWidth={icon.stroke}
         />
       ) : null}
       <AppText variant="caption" tabular>
@@ -65,9 +62,6 @@ const Token = ({ label, bolt }: TokenProps) => {
   );
 };
 
-// One session in the Stations card's language: the station with its address and the cost,
-// small tokens for energy, time, connector and power, then a hairline footer with the glowing
-// status and the date. Tapping opens the invoice.
 const SessionCard = ({ session, onPress }: SessionCardProps) => {
   const t = useTheme();
   const tone = statusTone(t, session.status);
@@ -94,17 +88,13 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
       accessibilityRole="button"
       accessibilityLabel={[station, STATUS_COPY[session.status], when].filter(Boolean).join(', ')}
       accessibilityHint={HISTORY_COPY.open}
-      style={{
-        gap: t.space[2] + t.space[1] / 2,
-        padding: t.space[3],
-        borderRadius: t.radius.card,
-        borderWidth: t.layout.hairline,
-        borderColor: t.colors.border,
-        backgroundColor: t.colors.surfaceRaised,
-      }}
+      style={[
+        styles.card,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+      ]}
     >
-      <View style={[styles.top, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+      <View style={styles.top}>
+        <View style={[styles.grow, styles.tight]}>
           <AppText
             variant="subhead"
             numberOfLines={1}
@@ -126,7 +116,7 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
       </View>
 
       {tokens.length ? (
-        <View style={[styles.wrap, { gap: t.space[1] + t.space[1] / 2 }]}>
+        <View style={styles.wrap}>
           {tokens.map(token => (
             <Token key={token.key} label={token.label} bolt={token.bolt} />
           ))}
@@ -136,22 +126,17 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
       <View
         style={[
           styles.row,
+          styles.footer,
           {
-            gap: t.space[2],
-            paddingTop: t.space[2] + t.space[1] / 2,
-            borderTopWidth: t.layout.hairline,
             borderTopColor: t.colors.border,
           },
         ]}
       >
         <View
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: t.radius.pill,
-            backgroundColor: tone.dot,
-            boxShadow: `0 0 6px 1px ${withAlpha(tone.dot, 0.55)}`,
-          }}
+          style={[
+            styles.dot,
+            { backgroundColor: tone.dot, boxShadow: `0 0 6px 1px ${withAlpha(tone.dot, 0.55)}` },
+          ]}
         />
         <AppText
           variant="caption"
@@ -165,11 +150,7 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
             {when}
           </AppText>
         ) : null}
-        <ChevronRight
-          color={t.colors.textTertiary}
-          size={t.icon.meta}
-          strokeWidth={t.icon.stroke}
-        />
+        <ChevronRight color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
       </View>
     </AppPressable>
   );
@@ -185,6 +166,7 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
   },
   grow: {
     flex: 1,
@@ -192,5 +174,21 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: space[1] + space.half,
   },
+  token: {
+    gap: space.half,
+    height: space[5],
+    paddingHorizontal: space[2],
+    borderRadius: radius.pill,
+  },
+  card: {
+    gap: space[2] + space.half,
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  tight: { gap: space.half },
+  footer: { gap: space[2], paddingTop: space[2] + space.half, borderTopWidth: layout.hairline },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
 });

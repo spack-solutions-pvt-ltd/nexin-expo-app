@@ -4,7 +4,7 @@ import { MapPinned } from 'lucide-react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import type { MapsSupport } from '@/core/maps';
 
@@ -21,18 +21,8 @@ const MapUnavailable = ({ reason }: MapUnavailableProps) => {
     <View
       style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: t.colors.surfaceSunken }]}
     >
-      <View style={[styles.copy, { gap: t.space[3], paddingHorizontal: t.space[8] }]}>
-        <View
-          style={[
-            styles.icon,
-            {
-              width: t.space[12] + t.space[4],
-              height: t.space[12] + t.space[4],
-              backgroundColor: t.colors.accentSoft,
-              borderRadius: t.radius.pill,
-            },
-          ]}
-        >
+      <View style={styles.copy}>
+        <View style={[styles.icon, { backgroundColor: t.colors.accentSoft }]}>
           <MapPinned color={t.colors.accentText} size={t.icon.nav} strokeWidth={t.icon.stroke} />
         </View>
         <AppText variant="headline" align="center">
@@ -55,8 +45,13 @@ const styles = StyleSheet.create({
   },
   copy: {
     alignItems: 'center',
+    gap: space[3],
+    paddingHorizontal: space[8],
   },
   icon: {
+    width: space[12] + space[4],
+    height: space[12] + space[4],
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

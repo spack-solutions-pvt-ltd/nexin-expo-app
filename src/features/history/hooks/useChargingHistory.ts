@@ -1,33 +1,23 @@
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 
 import { historyApi } from '../api/history.api';
 import { HISTORY_TABS } from '../constants/history.constants';
 import type { ChargingSession, HistoryTab } from '../types/history.types';
 import { filterSessions, groupByMonth, sortSessions } from '../utils/history';
 
-// The whole list at once (the API has no paging), newest first, filtered on the device. Coming
-// back refreshes it quietly. A card opens its invoice, or the live screen while it is charging.
+// The API has no paging, so the whole list loads and filters on the device.
 export const useChargingHistory = (initialTab: HistoryTab = 'all') => {
   const request = useRequest(historyApi.getSessions);
   const [tab, setTab] = useState<HistoryTab>(initialTab);
   const [refreshing, setRefreshing] = useState(false);
-  const firstFocus = useRef(true);
   const { refetch } = request;
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void refetch();
-    }, [refetch]),
-  );
+  useRefocus(refetch);
 
   const all = sortSessions(request.data ?? []);
   const shown = filterSessions(all, tab);

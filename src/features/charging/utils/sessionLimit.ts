@@ -1,10 +1,9 @@
-// Reads and writes device storage (kv): the limit a driver chose on Charging Summary, kept per
-// session id, because the live session from the server carries only `targetKwh` (#36).
+// Reads and writes kv: the live session carries only `targetKwh` (#36).
 import { kv, KV_KEYS } from '@/core/storage';
 
 import type { ChargeMode } from '../types/charging.types';
 
-// `limit` is paise for 'amount', kWh for 'energy' and the target % for 'battery'.
+// Paise for 'amount', kWh for 'energy', the target % for 'battery'.
 export type SessionLimit = { mode: ChargeMode; limit: number; connectorId: string };
 
 type Stored = SessionLimit & { savedAt: number };

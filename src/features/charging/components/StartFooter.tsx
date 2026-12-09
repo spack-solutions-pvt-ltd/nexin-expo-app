@@ -4,7 +4,7 @@ import { Wallet, Zap } from 'lucide-react-native';
 
 import { AppButton, AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, space, useTheme } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 
@@ -29,14 +29,14 @@ const StartFooter = ({
   const short = totalPaise > 0 && totalPaise > balancePaise;
 
   return (
-    <View style={{ gap: t.space[3] }}>
+    <View style={styles.footer}>
       <View style={[styles.row, styles.between]}>
         <View
           accessible
           accessibilityLabel={`${CHARGING_COPY.wallet} ${formatPaise(balancePaise)}`}
-          style={[styles.row, { gap: t.space[2] }]}
+          style={[styles.row, styles.gap]}
         >
-          <Wallet color={t.colors.textSecondary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          <Wallet color={t.colors.textSecondary} size={icon.meta} strokeWidth={icon.stroke} />
           <AppText variant="caption" tone="secondary">
             {CHARGING_COPY.wallet}
           </AppText>
@@ -56,7 +56,7 @@ const StartFooter = ({
           feedback="opacity"
           accessibilityRole="link"
           accessibilityLabel={CHARGING_COPY.addMoneyLink}
-          hitSlop={{ top: t.space[2], bottom: t.space[2], left: t.space[2], right: t.space[2] }}
+          hitSlop={{ top: space[2], bottom: space[2], left: space[2], right: space[2] }}
         >
           <AppText
             variant="caption"
@@ -90,4 +90,6 @@ const styles = StyleSheet.create({
   between: {
     justifyContent: 'space-between',
   },
+  footer: { gap: space[3] },
+  gap: { gap: space[2] },
 });

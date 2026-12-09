@@ -40,7 +40,7 @@ export const useSessionSummary = (sessionId: string) => {
       if (session?.id) pdf.download(session.id, session.transactionId);
     },
     viewLive: () => router.replace({ pathname: CHARGING_HREF.session, params: { sessionId } }),
-    // Home, never back: the screen under this one is the one that started the charge.
+    // Never back: the screen underneath is the one that started the charge.
     goHome: () => router.dismissTo(CHARGING_HREF.map),
   };
 };

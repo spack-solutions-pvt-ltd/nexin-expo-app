@@ -6,7 +6,6 @@ import { useRequest } from '@/core/request';
 import { useInvoiceDownload } from './useInvoiceDownload';
 import { historyApi } from '../api/history.api';
 
-// The receipt for one session, and its PDF.
 export const useInvoice = (id: string) => {
   const load = useCallback(() => historyApi.getInvoice(id), [id]);
   const request = useRequest(load);

@@ -13,13 +13,12 @@ const openWithFallback = (url: string, fallback: string) =>
     ),
   );
 
-// Straight into the platform's maps app (the map and list cards' Go button).
 export const openStationDirections = (point: Coordinates) => {
   const { app, web } = directionsUrls(point, Platform.OS === 'ios' ? 'ios' : 'android');
   void openWithFallback(app, web);
 };
 
-// iOS asks Apple Maps or Google Maps (BLUEPRINT B3); Android goes straight to Google Maps.
+// iOS asks Apple Maps or Google Maps (BLUEPRINT B3); Android goes to Google Maps.
 export const useDirections = () => {
   const [target, setTarget] = useState<Coordinates | null>(null);
 

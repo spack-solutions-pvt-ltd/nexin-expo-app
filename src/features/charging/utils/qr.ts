@@ -17,8 +17,7 @@ function decode(value: string): string | null {
   }
 }
 
-// TODO(backend): #30. The id goes through as printed. If QR codes carry the display id
-// (Kalpa_60KW_01) rather than the database id, map or look it up here.
+// TODO(backend): #30. If codes carry the display id, map it here.
 export function parseChargerQr(text: string): ChargerQr {
   const raw = text.trim();
   if (!/^https?:\/\//i.test(raw)) return INVALID;

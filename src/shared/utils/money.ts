@@ -21,14 +21,12 @@ export const formatRate = (paise: number): string =>
     maximumFractionDigits: 2,
   })}`;
 
-// `rate` is null when the server sent no tax %; the line is then just "Tax".
+// `rate` is null when the server sent no tax %.
 export type TaxLine = { kind: 'cgst' | 'sgst' | 'gst'; rate: string | null; paise: number };
 
 const rateText = (n: number) => String(Math.round(n * 100) / 100);
 
-// The brand's tax model (GST_SPLIT: CGST + SGST, each half; SINGLE: one GST line). The halves
-// always add up to the total: the odd paisa goes to SGST. No rate known: one "Tax" line with the
-// whole amount. 0%: one "GST (0%)" line, never two empty halves.
+// The halves always add up to the total: the odd paisa goes to SGST.
 export function taxLines(
   taxPaise: number,
   gstPercent: number | null,

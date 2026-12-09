@@ -11,12 +11,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, withAlpha } from '@/shared/theme';
 
 type StatusDotProps = {
   color: string;
   live?: boolean;
-  // A soft halo around the dot, so it reads as lit.
   glow?: boolean;
 };
 
@@ -25,9 +24,7 @@ const PULSE_SCALE = 2.6;
 const GLOW_BLUR = 6;
 const GLOW_ALPHA = 0.7;
 
-// A small status dot, optionally with a soft glow. When live a ring keeps radiating from it.
 const StatusDot = ({ color, live, glow }: StatusDotProps) => {
-  const t = useTheme();
   const reduceMotion = useReducedMotion();
   const pulse = useSharedValue(0);
   const animate = live && !reduceMotion;
@@ -45,14 +42,13 @@ const StatusDot = ({ color, live, glow }: StatusDotProps) => {
     transform: [{ scale: 1 + pulse.value * (PULSE_SCALE - 1) }],
   }));
 
-  const size = t.space[2];
-  const dot = { width: size, height: size, borderRadius: t.radius.pill, backgroundColor: color };
+  const dot = [styles.dot, { backgroundColor: color }];
 
   // A real light bleed in the dot's own colour, not a flat circle behind it.
   const lit = glow ? { boxShadow: `0 0 ${GLOW_BLUR}px 1px ${withAlpha(color, GLOW_ALPHA)}` } : null;
 
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={styles.box}>
       {animate ? <Animated.View style={[StyleSheet.absoluteFill, dot, ring]} /> : null}
       <View style={[dot, lit]} />
     </View>
@@ -60,3 +56,8 @@ const StatusDot = ({ color, live, glow }: StatusDotProps) => {
 };
 
 export default StatusDot;
+
+const styles = StyleSheet.create({
+  box: { width: space[2], height: space[2] },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
+});

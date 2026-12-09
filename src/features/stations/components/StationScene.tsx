@@ -13,18 +13,17 @@ type CarProps = {
   transform: string;
 };
 
-// Drawn in a 400 x 112 slice (y 40 to 152) of a 400-wide canvas; the cars run off both edges.
+// A 400 x 112 slice of a 400-wide canvas; the cars run off both edges.
 const VIEW_BOX = '0 40 400 112';
 const GROUND = 146;
 const CHARGER = { top: 56, width: 40, height: 84 };
 
-// Side profile with the nose at x = 0, facing left. Sill at y 128, wheels at x 30 and 134.
+// Nose at x = 0, sill at y 128, wheels at x 30 and 134.
 const CAR_BODY =
   'M0 124 C-2 116 0 108 8 105 L44 100 L62 86 C70 79 80 76 92 76 L124 76 C138 76 148 82 154 92 L162 104 C168 106 170 112 170 120 V124 C170 127 168 128 165 128 H151 A17 17 0 0 0 117 128 H47 A17 17 0 0 0 13 128 H4 C1 128 0 127 0 124 Z';
 const CAR_GLASS = 'M54 100 L68 88 C74 83 81 81 90 81 L120 81 C131 81 140 86 145 94 L149 100 Z';
 const WHEELS = [30, 134];
 
-// Each charger's cable runs from its holster to the charge port on the car's front fender.
 const CABLES = ['M156 98 C144 134 128 130 122 108', 'M244 98 C256 134 272 130 278 108'];
 
 const Charger = ({ x, holsterSide }: ChargerProps) => {
@@ -84,8 +83,7 @@ const Car = ({ transform }: CarProps) => {
   );
 };
 
-// The no-photo hero: two chargers on an island, each plugged into a car. Theme colours only,
-// so every brand gets its own version.
+// The no-photo hero; theme colours only, so every brand gets its own.
 const StationScene = () => {
   const t = useTheme();
   const c = t.colors;

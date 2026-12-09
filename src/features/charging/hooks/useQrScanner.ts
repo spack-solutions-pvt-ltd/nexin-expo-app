@@ -20,14 +20,14 @@ export const useQrScanner = () => {
   const [phase, setPhase] = useState<ScanPhase>('scanning');
   const [torch, setTorch] = useState(false);
   const [focused, setFocused] = useState(true);
-  // The camera reports the same code several times a second; only the first read counts.
+  // The camera reports the same code several times a second; only the first counts.
   const locked = useRef(false);
   const page = t.scheme === 'dark' ? 'light' : 'dark';
 
   // The camera and torch stop whenever the screen is covered or closed.
   const navigation = useNavigation();
 
-  // Light on the camera: iOS reads it from the screen's options.
+  // Light status bar on the camera: iOS reads it from the screen's options.
   useEffect(() => {
     navigation.setOptions(screenStatusBar('light'));
   }, [navigation]);

@@ -4,7 +4,7 @@ import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { TYPE_SCALE, useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, TYPE_SCALE, useTheme } from '@/shared/theme';
 
 type StepperFieldProps = {
   label: string;
@@ -21,7 +21,7 @@ type StepperFieldProps = {
 };
 
 const ROUND = 40;
-// Tabular digits are one width (~0.62 em in Inter); the slack covers the point and caret.
+// Tabular digits are ~0.62 em in Inter; the slack covers the point and caret.
 const DIGIT_WIDTH = 0.62;
 const SLACK = 12;
 
@@ -38,15 +38,14 @@ const StepButton = ({ icon: Icon, label, onPress }: StepButtonProps) => {
       accessibilityLabel={label}
       style={[
         styles.round,
+        styles.ring,
         {
-          borderRadius: t.radius.pill,
-          borderWidth: t.layout.hairline,
           borderColor: t.colors.borderStrong,
           backgroundColor: t.colors.surfaceRaised,
         },
       ]}
     >
-      <Icon color={t.colors.textPrimary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+      <Icon color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
     </AppPressable>
   );
 };
@@ -71,10 +70,10 @@ const StepperField = ({
     Math.max(1, (value || placeholder).length) * TYPE_SCALE.title1.size * DIGIT_WIDTH + SLACK;
 
   return (
-    <View style={{ gap: t.space[2] }}>
-      <View style={[styles.row, { gap: t.space[2] }]}>
+    <View style={styles.gap}>
+      <View style={[styles.row, styles.gap]}>
         <StepButton icon={Minus} label={decreaseLabel} onPress={() => onStep(-1)} />
-        <View style={[styles.row, styles.middle, { gap: t.space[1] }]}>
+        <View style={[styles.row, styles.middle, styles.value]}>
           {prefix ? (
             <AppText variant="title3" tone={typed ? 'secondary' : 'tertiary'}>
               {prefix}
@@ -89,7 +88,7 @@ const StepperField = ({
             returnKeyType="done"
             selectionColor={t.colors.accent}
             accessibilityLabel={label}
-            maxFontSizeMultiplier={t.layout.maxFontScale}
+            maxFontSizeMultiplier={layout.maxFontScale}
             style={[
               t.type.title1,
               t.tabularNums,
@@ -142,4 +141,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ring: { borderRadius: radius.pill, borderWidth: layout.hairline },
+  gap: { gap: space[2] },
+  value: { gap: space[1] },
 });

@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 type SelectFieldProps = {
   label: string;
@@ -15,12 +15,13 @@ type SelectFieldProps = {
   error?: string;
 };
 
-// A dropdown that looks like the kit's inputs; the options open in a sheet.
+const RING = 1.5;
+
 const SelectField = ({ label, value, placeholder, onPress, disabled, error }: SelectFieldProps) => {
   const t = useTheme();
 
   return (
-    <View style={{ gap: t.space[2] }}>
+    <View style={styles.wrap}>
       <AppText variant="subhead" tone="secondary">
         {label}
       </AppText>
@@ -35,12 +36,8 @@ const SelectField = ({ label, value, placeholder, onPress, disabled, error }: Se
         accessibilityState={{ disabled: !!disabled }}
         style={[
           styles.field,
+          styles.box,
           {
-            height: t.layout.inputHeight,
-            gap: t.space[3],
-            paddingHorizontal: t.space[4] - 1.5,
-            borderRadius: t.radius.control,
-            borderWidth: 1.5,
             borderColor: error ? t.colors.danger : 'transparent',
             backgroundColor: t.colors.surfaceSunken,
             opacity: disabled ? 0.6 : 1,
@@ -55,7 +52,7 @@ const SelectField = ({ label, value, placeholder, onPress, disabled, error }: Se
         >
           {value ?? placeholder}
         </AppText>
-        <ChevronDown color={t.colors.textTertiary} size={20} strokeWidth={1.75} />
+        <ChevronDown color={t.colors.textTertiary} size={icon.control} strokeWidth={icon.stroke} />
       </AppPressable>
       {error ? (
         <AppText variant="caption" tone="danger" accessibilityLiveRegion="polite">
@@ -75,5 +72,14 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  wrap: { gap: space[2] },
+  box: {
+    height: layout.inputHeight,
+    gap: space[3],
+    // Less padding by the ring width, so the text lines up with AppInput.
+    paddingHorizontal: space[4] - RING,
+    borderRadius: radius.control,
+    borderWidth: RING,
   },
 });

@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 export type AppBadgeProps = {
   label: string | number;
@@ -19,18 +19,7 @@ const AppBadge = ({ label, tone = 'accent' }: AppBadgeProps) => {
   }[tone];
 
   return (
-    <View
-      style={{
-        minWidth: 20,
-        height: 20,
-        paddingHorizontal: t.space[2],
-        borderRadius: t.radius.pill,
-        backgroundColor: palette.bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-        alignSelf: 'flex-start',
-      }}
-    >
+    <View style={[styles.badge, { backgroundColor: palette.bg }]}>
       <AppText variant="caption" tabular style={{ color: palette.fg }}>
         {label}
       </AppText>
@@ -39,3 +28,17 @@ const AppBadge = ({ label, tone = 'accent' }: AppBadgeProps) => {
 };
 
 export default AppBadge;
+
+const SIZE = 20;
+
+const styles = StyleSheet.create({
+  badge: {
+    minWidth: SIZE,
+    height: SIZE,
+    paddingHorizontal: space[2],
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+  },
+});

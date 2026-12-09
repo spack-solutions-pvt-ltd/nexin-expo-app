@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Line } from 'react-native-svg';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, useTheme, withAlpha } from '@/shared/theme';
 import { mix } from '@/shared/theme/color';
 
 type RadialBarsProps = {
@@ -19,7 +19,6 @@ type RadialBarsProps = {
   progress: number;
   size: number;
   tone?: 'accent' | 'success';
-  // The leading bar pulses while the session is live.
   live?: boolean;
   children?: ReactNode;
 };
@@ -29,9 +28,7 @@ const AnimatedLine = Animated.createAnimatedComponent(Line);
 const BARS = 56;
 const PULSE_MS = 900;
 
-// A dial of radial capsule bars around a raised inner disc. Filled bars are longer and shade from
-// the deep to the bright tone; the rest stay short and faint; the leading bar is the longest and
-// breathes while charging. Still under Reduce Motion.
+// Still under Reduce Motion.
 const RadialBars = ({
   progress,
   size,
@@ -82,7 +79,7 @@ const RadialBars = ({
           r={inner}
           fill={t.colors.surfaceRaised}
           stroke={t.colors.border}
-          strokeWidth={t.layout.hairline * 2}
+          strokeWidth={layout.hairline * 2}
         />
         {Array.from({ length: BARS }, (_, i) => {
           const angle = (i / BARS) * 2 * Math.PI - Math.PI / 2;

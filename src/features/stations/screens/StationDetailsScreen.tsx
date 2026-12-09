@@ -7,38 +7,31 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { PlugZap } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppSegmentedControl,
-  AppSkeleton,
-  AppText,
-} from '@/shared/components';
+import { AppErrorState } from '@/shared/components';
 
-import ChargerGroup from '../components/ChargerGroup';
+import DetailsLoading from '../components/DetailsLoading';
+import DetailsTabContent from '../components/DetailsTabContent';
+import DetailsTabs from '../components/DetailsTabs';
 import DetailsTopBar, { topBarSpace } from '../components/DetailsTopBar';
 import MapsChooserSheet from '../components/MapsChooserSheet';
 import StationHero from '../components/StationHero';
-import StationInfo from '../components/StationInfo';
 import StationSummary from '../components/StationSummary';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { getErrorMessage } from '@/core/api';
 import { riseIn } from '@/shared/utils/motion';
 
-import { DETAILS_COPY, pad2, type DetailsTab } from '../constants/stations.constants';
+import { DETAILS_COPY, type DetailsTab } from '../constants/stations.constants';
 import { useFocusedStatusBar } from '../hooks/useFocusedStatusBar';
 import { useHeaderReveal } from '../hooks/useHeaderReveal';
 import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
 import { useStationDetails } from '../hooks/useStationDetails';
 import { useStickyTabs } from '../hooks/useStickyTabs';
-import { freeConnectors } from '../utils/connector';
 import { pinColorKey, STATUS_LABEL } from '../utils/status';
 
 type StationDetailsScreenProps = {
@@ -55,10 +48,10 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const details = useStationDetails(stationId);
   const { station } = details;
   const heroHeight = Math.round(screenHeight * HERO_RATIO);
-  const top = topBarSpace(t, insets.top);
+  const top = topBarSpace(insets.top);
   const [tabsY, setTabsY] = useState<number | null>(null);
   const stickAt = tabsY === null ? NOT_MEASURED : tabsY - top;
-  const header = useHeaderReveal(heroHeight - top + t.space[12], t.space[10]);
+  const header = useHeaderReveal(heroHeight - top + space[12], space[10]);
   const heroStyle = useHeroParallax(header.scrollY, heroHeight);
   const { tab, selectTab, scrollRef, pinnedStyle } = useStickyTabs<DetailsTab>(
     'chargers',
@@ -97,15 +90,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   if (details.loading) {
     return (
       <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-        <View testID="station-details-loading">
-          <AppSkeleton height={heroHeight} radius={t.radius.sheet} />
-        </View>
-        <View style={{ gap: t.space[3], padding: t.layout.screenPadding }}>
-          <AppSkeleton width="70%" height={Number(t.type.display.lineHeight)} />
-          <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-          <AppSkeleton height={t.space[12] * 2} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] * 4} radius={t.radius.sheet} />
-        </View>
+        <DetailsLoading heroHeight={heroHeight} />
         {topBar}
       </View>
     );
@@ -125,26 +110,10 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
     );
   }
 
-  const tabsWrap = {
-    paddingHorizontal: t.layout.screenPadding,
-    paddingVertical: t.space[2],
-    backgroundColor: t.colors.bg,
-  };
+  const tabsWrap = [styles.tabs, { backgroundColor: t.colors.bg }];
 
   const tabsBar = (
-    <AppSegmentedControl
-      segments={[
-        {
-          value: 'chargers',
-          label: DETAILS_COPY.chargers,
-          badge: details.chargers.length ? pad2(details.chargers.length) : undefined,
-        },
-        { value: 'info', label: DETAILS_COPY.info },
-      ]}
-      value={tab}
-      onChange={selectTab}
-      accessibilityLabel={DETAILS_COPY.sections}
-    />
+    <DetailsTabs tab={tab} chargerCount={details.chargers.length} onChange={selectTab} />
   );
 
   return (
@@ -154,7 +123,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         ref={scrollRef}
         onScroll={header.onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, t.space[4]) }}
+        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, space[4]) }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -176,21 +145,11 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
             height={heroHeight}
             onPageChange={hero.setPage}
             onImageError={hero.onError}
-            overlap={t.radius.sheet}
+            overlap={radius.sheet}
           />
         </Animated.View>
 
-        <View
-          style={{
-            marginTop: -t.radius.sheet,
-            paddingHorizontal: t.layout.screenPadding,
-            paddingTop: t.space[5],
-            paddingBottom: t.space[1],
-            borderTopLeftRadius: t.radius.sheet,
-            borderTopRightRadius: t.radius.sheet,
-            backgroundColor: t.colors.bg,
-          }}
-        >
+        <View style={[styles.sheet, { backgroundColor: t.colors.bg }]}>
           <StationSummary
             station={station}
             distance={details.distance}
@@ -204,65 +163,24 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         </View>
 
         <View
-          style={{
-            minHeight: screenHeight - top,
-            paddingHorizontal: t.layout.screenPadding,
-            paddingTop: t.space[2],
-            backgroundColor: t.colors.bg,
-          }}
+          style={[styles.content, { minHeight: screenHeight - top, backgroundColor: t.colors.bg }]}
         >
-          <Animated.View key={tab} entering={riseIn(0)} style={{ gap: t.space[2] }}>
-            {details.partialError ? (
-              <AppErrorState
-                title={DETAILS_COPY.loadError}
-                message={getErrorMessage(details.partialError)}
-                onRetry={details.retry}
-                retryLabel={DETAILS_COPY.retry}
-              />
-            ) : details.partial ? (
-              <View testID="station-details-partial" style={{ gap: t.space[2] }}>
-                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-                <AppSkeleton height={t.space[12] * 3} radius={t.radius.sheet} />
-              </View>
-            ) : tab === 'chargers' ? (
-              details.chargers.length ? (
-                <>
-                  {details.chargers.some(charger => freeConnectors(charger) > 0) ? (
-                    <AppText
-                      variant="caption"
-                      tone="secondary"
-                      style={{ paddingHorizontal: t.space[1] }}
-                    >
-                      {DETAILS_COPY.tip}
-                    </AppText>
-                  ) : null}
-                  {details.chargers.map((charger, index) => (
-                    <ChargerGroup
-                      key={charger.id}
-                      charger={charger}
-                      index={index}
-                      onConnectorPress={details.openConnector}
-                      onCopyId={details.copyChargerId}
-                    />
-                  ))}
-                </>
-              ) : (
-                <AppEmptyState
-                  icon={PlugZap}
-                  title={DETAILS_COPY.noChargers}
-                  description={DETAILS_COPY.noChargersBody}
-                />
-              )
-            ) : (
-              <StationInfo
-                station={station}
-                distance={details.distance}
-                eta={details.eta}
-                onCopyAddress={details.copyAddress}
-                onCall={details.call}
-                onDirections={details.openDirections}
-              />
-            )}
+          <Animated.View key={tab} entering={riseIn(0)} style={styles.tabContent}>
+            <DetailsTabContent
+              tab={tab}
+              station={station}
+              chargers={details.chargers}
+              partial={details.partial}
+              partialError={details.partialError}
+              distance={details.distance}
+              eta={details.eta}
+              onRetry={details.retry}
+              onConnectorPress={details.openConnector}
+              onCopyChargerId={details.copyChargerId}
+              onCopyAddress={details.copyAddress}
+              onCall={details.call}
+              onDirections={details.openDirections}
+            />
           </Animated.View>
         </View>
       </Animated.ScrollView>
@@ -303,4 +221,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  // Overlaps the hero's rounded bottom so the photo tucks under the sheet.
+  sheet: {
+    marginTop: -radius.sheet,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[5],
+    paddingBottom: space[1],
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+  },
+  tabs: { paddingHorizontal: layout.screenPadding, paddingVertical: space[2] },
+  content: { paddingHorizontal: layout.screenPadding, paddingTop: space[2] },
+  tabContent: { gap: space[2] },
 });

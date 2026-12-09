@@ -4,8 +4,7 @@ import { PUSH_HREF, PUSH_TYPES, type PushChannelId } from '../constants/push.con
 
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
-// Where a tapped push goes. A charging push opens that session when it names one (#44);
-// without a session id it opens Charging History. Everything else opens Notifications.
+// A charging push opens its session (#44), or Charging History without an id.
 export function pushRoute(data: Record<string, unknown> | undefined): Href {
   const type = text(data?.type);
   const sessionId = text(data?.sessionId);
@@ -36,5 +35,4 @@ export function pushChannel(data: Record<string, unknown> | undefined): PushChan
   }
 }
 
-// "<account>:<token>": the pair last sent to the API.
 export const sentKey = (accountId: string, token: string) => `${accountId}:${token}`;

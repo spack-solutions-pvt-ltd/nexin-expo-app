@@ -7,8 +7,7 @@ import { useVehicleWizard } from '@/features/vehicles';
 
 import { SETUP_HREF } from '../constants/setup.constants';
 
-// Added or skipped, the vehicle step is done: it is saved first so a restart opens
-// Permissions and never offers a second "Add Vehicle".
+// Saved first, so a restart never offers a second "Add Vehicle".
 export const useVehicleSetup = () => {
   const { user } = useAuth();
   const userId = user?.id;

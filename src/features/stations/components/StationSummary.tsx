@@ -6,7 +6,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
@@ -18,17 +18,16 @@ import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const GLOW = 0.14;
-// Busy connectors keep their status colour, quieter than the free and charging ones.
+// Busy connectors stay quieter than the free and charging ones.
 const BUSY = 0.45;
 
 type Grid = { size: number; gap: number; columns: number };
 
-// Squares shrink and pack tighter as connectors grow, so even a big station stays a few rows.
-function squareGrid(count: number, space: { 1: number; 2: number; 3: number }): Grid {
-  const s1 = space[1];
-  if (count <= 8) return { size: space[3], gap: s1, columns: 4 };
-  if (count <= 24) return { size: space[2], gap: s1 / 2, columns: 8 };
-  return { size: s1 + s1 / 2, gap: s1 / 2, columns: 12 };
+// Squares shrink as connectors grow, so a big station stays a few rows.
+function squareGrid(count: number): Grid {
+  if (count <= 8) return { size: space[3], gap: space[1], columns: 4 };
+  if (count <= 24) return { size: space[2], gap: space.half, columns: 8 };
+  return { size: space[1] + space.half, gap: space.half, columns: 12 };
 }
 
 type StationSummaryProps = {
@@ -51,21 +50,14 @@ const FigureTile = ({ label, value, unit }: FigureTileProps) => {
     <View
       style={[
         styles.grow,
-        {
-          gap: t.space[1] / 2,
-          paddingHorizontal: t.space[3],
-          paddingVertical: t.space[2] + t.space[1] / 2,
-          borderRadius: t.radius.control,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        styles.tile,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
       <AppText variant="caption" tone="secondary">
         {label}
       </AppText>
-      <View style={[styles.baseline, { gap: t.space[1] / 2 }]}>
+      <View style={[styles.baseline, styles.tight]}>
         <AppText variant="headline" tabular numberOfLines={1} style={styles.shrink}>
           {value}
         </AppText>
@@ -77,8 +69,6 @@ const FigureTile = ({ label, value, unit }: FigureTileProps) => {
   );
 };
 
-// Under the hero: the name, then the figures a driver decides on, biggest first: how many
-// connectors are free (with one square per connector), power and price, and the drive there.
 const StationSummary = ({ station, distance, eta, onDirections }: StationSummaryProps) => {
   const t = useTheme();
   const connectors = station.chargers.flatMap(charger => charger.connectors);
@@ -90,11 +80,11 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
   const glow = free ? t.colors.success : t.colors.danger;
-  const grid = squareGrid(connectors.length, t.space);
+  const grid = squareGrid(connectors.length);
 
   return (
-    <View style={{ gap: t.space[2] }}>
-      <Animated.View entering={riseIn(0)} style={{ gap: t.space[1] / 2, marginBottom: t.space[1] }}>
+    <View style={styles.summary}>
+      <Animated.View entering={riseIn(0)} style={styles.titles}>
         <AppText variant="title3" accessibilityRole="header">
           {station.name}
         </AppText>
@@ -113,15 +103,9 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           style={[
             styles.row,
             styles.clip,
-            {
-              gap: t.space[3],
-              paddingHorizontal: t.space[3],
-              paddingVertical: t.space[2] + t.space[1] / 2,
-              borderRadius: t.radius.control,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              backgroundColor: t.colors.surfaceRaised,
-            },
+            styles.tile,
+            styles.freeCard,
+            { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
           ]}
         >
           <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -134,7 +118,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             <Rect x="0" y="0" width="100%" height="100%" fill={`url(#free-glow-${station.id})`} />
           </Svg>
 
-          <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+          <View style={[styles.grow, styles.tight]}>
             <AppText variant="caption" tone="secondary" style={styles.overline}>
               {DETAILS_COPY.connectorsFree}
             </AppText>
@@ -181,7 +165,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
       ) : null}
 
       {powers.length || prices.length ? (
-        <Animated.View entering={riseIn(2)} style={[styles.row, { gap: t.space[2] }]}>
+        <Animated.View entering={riseIn(2)} style={[styles.row, styles.figures]}>
           {powers.length ? (
             <FigureTile label={DETAILS_COPY.power} value={`${Math.max(...powers)}`} unit="kW" />
           ) : null}
@@ -203,16 +187,8 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           accessibilityLabel={DETAILS_COPY.directions}
           style={[
             styles.row,
-            {
-              gap: t.space[3],
-              paddingVertical: t.space[2],
-              paddingLeft: t.space[3],
-              paddingRight: t.space[2],
-              borderRadius: t.radius.card,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              backgroundColor: t.colors.surfaceRaised,
-            },
+            styles.route,
+            { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
           ]}
         >
           <View style={styles.grow}>
@@ -230,17 +206,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                 : DETAILS_COPY.directions}
             </AppText>
           </View>
-          <View
-            style={[
-              styles.center,
-              {
-                width: t.space[8],
-                height: t.space[8],
-                borderRadius: t.radius.pill,
-                backgroundColor: t.colors.textPrimary,
-              },
-            ]}
-          >
+          <View style={[styles.center, styles.go, { backgroundColor: t.colors.textPrimary }]}>
             <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
           </View>
         </AppPressable>
@@ -252,6 +218,27 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
 export default StationSummary;
 
 const styles = StyleSheet.create({
+  summary: { gap: space[2] },
+  titles: { gap: space.half, marginBottom: space[1] },
+  tight: { gap: space.half },
+  tile: {
+    gap: space.half,
+    paddingHorizontal: space[3],
+    paddingVertical: space[2] + space.half,
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
+  freeCard: { gap: space[3] },
+  figures: { gap: space[2] },
+  route: {
+    gap: space[3],
+    paddingVertical: space[2],
+    paddingLeft: space[3],
+    paddingRight: space[2],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  go: { width: space[8], height: space[8], borderRadius: radius.pill },
   clip: {
     overflow: 'hidden',
   },

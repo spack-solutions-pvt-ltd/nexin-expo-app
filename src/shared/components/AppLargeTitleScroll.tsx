@@ -16,7 +16,7 @@ import AppBackButton from './AppBackButton';
 import { HEADER_BAR_HEIGHT, type AppHeaderProps } from './AppHeader';
 import AppText from './AppText';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, space, useTheme, withAlpha } from '@/shared/theme';
 
 export type AppLargeTitleScrollProps = AppHeaderProps & {
   children: ReactNode;
@@ -34,7 +34,7 @@ const AppLargeTitleScroll = ({
 }: AppLargeTitleScrollProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // The tab bar floats over the content, so leave room for it inside tab screens.
+  // The tab bar floats over the content, so leave room for it.
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler(e => {
@@ -71,20 +71,16 @@ const AppLargeTitleScroll = ({
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{
-          paddingTop: barHeight,
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, tabBarHeight, t.space[4]) + t.space[8],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: barHeight,
+            paddingBottom: Math.max(insets.bottom, tabBarHeight, space[4]) + space[8],
+          },
+        ]}
         scrollIndicatorInsets={{ top: HEADER_BAR_HEIGHT }}
       >
-        <Animated.View
-          style={[
-            largeTitle,
-            styles.largeTitle,
-            { paddingTop: t.space[2], paddingBottom: t.space[6], gap: t.space[1] },
-          ]}
-        >
+        <Animated.View style={[largeTitle, styles.largeTitle]}>
           <AppText variant="title2" accessibilityRole="header">
             {title}
           </AppText>
@@ -103,8 +99,8 @@ const AppLargeTitleScroll = ({
           style={[
             StyleSheet.absoluteFill,
             barBackground,
+            styles.barBackground,
             {
-              borderBottomWidth: t.layout.hairline,
               borderBottomColor: t.colors.border,
               backgroundColor: USE_BLUR ? withAlpha(t.colors.bg, 0.72) : t.colors.bg,
             },
@@ -118,12 +114,7 @@ const AppLargeTitleScroll = ({
             />
           ) : null}
         </Animated.View>
-        <View
-          style={[
-            styles.bar,
-            { marginTop: insets.top, height: HEADER_BAR_HEIGHT, paddingHorizontal: t.space[2] },
-          ]}
-        >
+        <View style={[styles.bar, { marginTop: insets.top }]}>
           <View style={styles.side}>
             {back ? (
               <AppBackButton
@@ -148,10 +139,23 @@ export default AppLargeTitleScroll;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center' },
+  content: { paddingHorizontal: layout.screenPadding },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: HEADER_BAR_HEIGHT,
+    paddingHorizontal: space[2],
+  },
+  barBackground: { borderBottomWidth: layout.hairline },
+  // Same width both sides keeps the compact title centred.
   side: { width: 88, flexDirection: 'row', alignItems: 'center' },
   right: { justifyContent: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },
   floatingBar: { position: 'absolute', top: 0, left: 0, right: 0 },
-  largeTitle: { transformOrigin: 'left' },
+  largeTitle: {
+    transformOrigin: 'left',
+    paddingTop: space[2],
+    paddingBottom: space[6],
+    gap: space[1],
+  },
 });

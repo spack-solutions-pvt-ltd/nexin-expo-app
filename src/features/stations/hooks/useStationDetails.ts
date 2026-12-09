@@ -25,7 +25,7 @@ import { distanceKm, formatEta } from '../utils/geo';
 import { shareMessage } from '../utils/share';
 import { fetchStation, peekStation } from '../utils/stationCache';
 
-// Android 13+ shows its own clipboard confirmation; a toast on top would say it twice.
+// Android 13+ shows its own clipboard notice; a toast would say it twice.
 const SYSTEM_COPY_NOTICE = Platform.OS === 'android' && Number(Platform.Version) >= 33;
 
 const copyText = (value: string, done: string) =>
@@ -38,7 +38,7 @@ const copyText = (value: string, done: string) =>
 export const useStationDetails = (stationId: string) => {
   const loadDetails = useCallback(() => fetchStation(stationId), [stationId]);
   const details = useRequest(loadDetails);
-  // Shown until the request lands: the tapped card's data, or this station from an earlier visit.
+  // The tapped card's data, or this station from an earlier visit.
   const [cached] = useState(() => peekStation(stationId));
   const favourites = useRequest(stationsApi.getFavouriteIds);
   const { location } = useUserLocation();
@@ -49,7 +49,6 @@ export const useStationDetails = (stationId: string) => {
   const [savingFavourite, setSavingFavourite] = useState(false);
 
   const station = details.data ?? cached?.station ?? null;
-  // Only the card's data so far: chargers, photos and info are still loading.
   const partial = !details.data && !!cached && !cached.full;
   const isFavourite = favouriteOverride ?? favourites.data?.includes(stationId) ?? false;
   const distance = station && location ? distanceKm(location, station) : null;
@@ -113,12 +112,12 @@ export const useStationDetails = (stationId: string) => {
 
     router.push({
       pathname: DETAILS_HREF.chargingSummary,
-      // The charger endpoint takes the charger's database id, not its display id (as the old app).
+      // The charger endpoint takes the database id, not the display id (as the old app).
       params: { stationId, chargerId: charger.id, connectorId: connector.connectorId },
     });
   };
 
-  // A deep link opens this screen with nothing behind it; go to the map instead of nowhere.
+  // A deep link has nothing behind it; go to the map instead.
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else router.replace(DETAILS_HREF.home);
@@ -130,7 +129,6 @@ export const useStationDetails = (stationId: string) => {
     loading: details.loading && !station,
     partial,
     error: station ? null : details.error,
-    // The card's data is up but the rest failed to load.
     partialError: partial && !details.loading ? details.error : null,
     refreshing,
     copyAddress,

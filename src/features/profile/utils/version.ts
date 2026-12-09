@@ -1,5 +1,4 @@
-// Not pure: reads the installed app's version from the native module (expo-application), with
-// the config version as a fallback for dev builds made before the module was added.
+// Not pure: reads the app version from expo-application, else the config version.
 import Constants from 'expo-constants';
 
 import { log } from '@/core/log';

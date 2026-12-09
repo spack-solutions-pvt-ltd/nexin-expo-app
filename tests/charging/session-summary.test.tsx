@@ -44,7 +44,9 @@ jest.mock('@/features/history/api/history.api', () => ({
 const getSession = jest.mocked(chargingApi.getSession);
 const downloadPdf = jest.mocked(historyApi.downloadInvoicePdf);
 
-const session = (over: { status?: number; powerType?: string; price?: string } = {}) =>
+const session = (
+  over: { status?: number; powerType?: string; price?: string; portType?: string | null } = {},
+) =>
   toActiveSession(
     {
       transaction: {
@@ -69,10 +71,27 @@ const session = (over: { status?: number; powerType?: string; price?: string } =
           },
         },
       },
-      connectorDetails: [{ portType: 'CCS2' }],
+      connectorDetails: over.portType === null ? [] : [{ portType: over.portType ?? 'CCS2' }],
     },
     'S-77',
   );
+
+const STAT = /^(Energy Used|Duration|Battery|Connector), /;
+const statsOf = () =>
+  screen.getAllByLabelText(STAT).map(s => s.props.accessibilityLabel.split(',')[0]);
+// Stats that share a parent sit on one row.
+const rowsOf = () => {
+  const parents: unknown[] = [];
+  const sizes: number[] = [];
+  screen.getAllByLabelText(STAT).forEach(stat => {
+    const index = parents.indexOf(stat.parent);
+    if (index === -1) {
+      parents.push(stat.parent);
+      sizes.push(1);
+    } else sizes[index] += 1;
+  });
+  return sizes;
+};
 
 const open = () => renderWithApp(<SessionSummaryScreen sessionId="S-77" />);
 
@@ -96,6 +115,32 @@ describe('Charging Session Summary', () => {
     expect(screen.getByText('35% → 80%')).toBeTruthy();
     expect(screen.getByText('CCS2')).toBeTruthy();
     expect(screen.queryByText('+919000000000')).toBeNull();
+  });
+
+  it('stats: DC shows energy, duration, battery and connector, two to a row', async () => {
+    await open();
+    await screen.findByText('Charging Complete');
+
+    expect(statsOf()).toEqual(['Energy Used', 'Duration', 'Battery', 'Connector']);
+    expect(rowsOf()).toEqual([2, 2]);
+  });
+
+  it('stats: AC leaves the connector on its own row', async () => {
+    getSession.mockResolvedValue(session({ powerType: 'AC' }));
+    await open();
+    await screen.findByText('Charging Complete');
+
+    expect(statsOf()).toEqual(['Energy Used', 'Duration', 'Connector']);
+    expect(rowsOf()).toEqual([2, 1]);
+  });
+
+  it('stats: no connector type and no battery leaves two', async () => {
+    getSession.mockResolvedValue(session({ powerType: 'AC', portType: null }));
+    await open();
+    await screen.findByText('Charging Complete');
+
+    expect(statsOf()).toEqual(['Energy Used', 'Duration']);
+    expect(rowsOf()).toEqual([2]);
   });
 
   it('forgets the saved limit once the session has ended', async () => {

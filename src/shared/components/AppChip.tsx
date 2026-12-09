@@ -1,7 +1,9 @@
+import { StyleSheet } from 'react-native';
+
 import AppPressable from './AppPressable';
 import AppText from './AppText';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 export type AppChipProps = {
   label: string;
@@ -30,19 +32,14 @@ const AppChip = ({
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
-      hitSlop={{ top: t.space[1], bottom: t.space[1] }}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: t.space[1] + t.space[1] / 2,
-        height: t.space[8] + t.space[1],
-        paddingHorizontal: t.space[3] + t.space[1],
-        borderRadius: t.radius.pill,
-        borderWidth: t.layout.hairline,
-        borderColor: selected ? t.colors.textPrimary : t.colors.border,
-        backgroundColor: selected ? t.colors.textPrimary : t.colors.surfaceRaised,
-      }}
+      hitSlop={{ top: space[1], bottom: space[1] }}
+      style={[
+        styles.chip,
+        {
+          borderColor: selected ? t.colors.textPrimary : t.colors.border,
+          backgroundColor: selected ? t.colors.textPrimary : t.colors.surfaceRaised,
+        },
+      ]}
     >
       <AppText
         variant="caption"
@@ -68,3 +65,16 @@ const AppChip = ({
 };
 
 export default AppChip;
+
+const styles = StyleSheet.create({
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[1] + space.half,
+    height: space[8] + space[1],
+    paddingHorizontal: space[3] + space[1],
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
+  },
+});

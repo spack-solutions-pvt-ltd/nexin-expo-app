@@ -35,8 +35,7 @@ export const ClientConfigProvider = ({ children }: ClientConfigProviderProps) =>
     }
   }, []);
 
-  // Called at boot once storage is ready. Cached config shows instantly and refreshes in the
-  // background; with no cache, wait for the server up to the boot timeout, then use brand values.
+  // Cache shows instantly; with none, wait for the server up to the boot timeout.
   const prime = useCallback(async () => {
     const cached = fromCache(kv.getJSON<unknown>(KV_KEYS.clientConfig));
     if (cached) {

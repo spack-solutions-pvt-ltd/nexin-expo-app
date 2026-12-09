@@ -1,16 +1,10 @@
-import { View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { router } from 'expo-router';
-import { MapPin, ScanLine, SearchX, Unplug } from 'lucide-react-native';
+import { MapPin, ScanLine } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import {
-  AppButton,
-  AppEmptyState,
-  AppErrorState,
-  AppScreen,
-  AppSkeleton,
-} from '@/shared/components';
+import { AppScreen } from '@/shared/components';
 
 import ChargeInputCard from '../components/ChargeInputCard';
 import ChargerCard from '../components/ChargerCard';
@@ -18,11 +12,12 @@ import EstimateCard from '../components/EstimateCard';
 import InsufficientBalanceSheet from '../components/InsufficientBalanceSheet';
 import PreparingSheet from '../components/PreparingSheet';
 import SetupHeader from '../components/SetupHeader';
+import SetupStatus from '../components/SetupStatus';
 import StartFooter from '../components/StartFooter';
 import VehicleRow from '../components/VehicleRow';
 import VehicleSheet from '../components/VehicleSheet';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
@@ -41,10 +36,9 @@ const ChargingSummaryScreen = ({
   connectorId,
   fromScan,
 }: ChargingSummaryScreenProps) => {
-  const t = useTheme();
   const summary = useChargingSummary({ chargerId, connectorId });
   const { charger, vehicle } = summary;
-  // A scanned code can name a charger the server doesn't know (#30), so give the scanner back.
+  // A scanned code can name an unknown charger (#30), so give the scanner back.
   const exit = fromScan
     ? {
         label: CHARGING_COPY.scanAgain,
@@ -58,92 +52,7 @@ const ChargingSummaryScreen = ({
     router.push(CHARGING_HREF.addVehicle);
   };
 
-  const body = () => {
-    if (summary.missing) {
-      return (
-        <AppEmptyState
-          icon={Unplug}
-          title={CHARGING_COPY.loadError}
-          description={CHARGING_COPY.missing}
-          actionLabel={exit.label}
-          actionIcon={exit.icon}
-          onAction={exit.go}
-        />
-      );
-    }
-    if (summary.failed && summary.notFound) {
-      return (
-        <AppEmptyState
-          icon={SearchX}
-          title={CHARGING_COPY.notFound}
-          description={fromScan ? CHARGING_COPY.notFoundBody : CHARGING_COPY.notFoundFromStation}
-          actionLabel={exit.label}
-          actionIcon={exit.icon}
-          onAction={exit.go}
-        />
-      );
-    }
-    if (summary.failed) {
-      return (
-        <View style={{ gap: t.space[2] }}>
-          <AppErrorState
-            title={CHARGING_COPY.loadError}
-            message={summary.errorMessage}
-            onRetry={summary.retry}
-            retryLabel={CHARGING_COPY.retry}
-          />
-          {fromScan ? <AppButton label={exit.label} variant="ghost" onPress={exit.go} /> : null}
-        </View>
-      );
-    }
-    if (!charger) {
-      return (
-        <View testID="charging-loading" style={{ gap: t.space[3] }}>
-          <AppSkeleton height={t.space[12] * 3} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] + t.space[6]} radius={t.radius.card} />
-          <AppSkeleton height={t.space[12] * 4} radius={t.radius.card} />
-        </View>
-      );
-    }
-
-    const cards = [
-      <ChargerCard key="charger" charger={charger} startable={summary.startable} />,
-      <VehicleRow
-        key="vehicle"
-        vehicle={vehicle.vehicle}
-        loading={vehicle.loading}
-        onPress={vehicle.vehicles.length ? vehicle.openSheet : addVehicle}
-      />,
-      <ChargeInputCard
-        key="input"
-        mode={summary.mode}
-        modes={summary.modes}
-        onMode={summary.setMode}
-        inputs={summary.inputs}
-        estimate={summary.estimate}
-        gstPercent={charger.gstPercent}
-        batteryEnabled={!!vehicle.vehicle?.capacityKwh}
-        minError={summary.tooLittle ? CHARGING_COPY.minimum(formatPaise(summary.minPaise)) : null}
-        onAmount={summary.setAmount}
-        onEnergy={summary.setEnergy}
-        onStep={summary.step}
-        onBattery={summary.setBattery}
-        onPickTarget={summary.pickTarget}
-      />,
-      <EstimateCard
-        key="estimate"
-        estimate={summary.estimate}
-        gstPercent={charger.gstPercent}
-        range={summary.mode === 'battery' ? summary.inputs.battery : null}
-        powerKw={charger.capacityKw}
-      />,
-    ];
-    return cards.map((card, index) => (
-      <Animated.View key={card.key} entering={riseIn(index + 1)}>
-        {card}
-      </Animated.View>
-    ));
-  };
+  const ready = charger && !summary.missing && !summary.failed ? charger : null;
 
   return (
     <AppScreen
@@ -151,7 +60,7 @@ const ChargingSummaryScreen = ({
       refreshing={summary.refreshing}
       onRefresh={summary.missing ? undefined : summary.refresh}
       header={<SetupHeader onHelp={summary.help} />}
-      contentStyle={{ gap: t.space[3], paddingTop: t.space[1] }}
+      contentStyle={styles.content}
       footer={
         charger ? (
           <StartFooter
@@ -164,7 +73,57 @@ const ChargingSummaryScreen = ({
         ) : null
       }
     >
-      {body()}
+      {ready ? (
+        <>
+          <Animated.View entering={riseIn(1)}>
+            <ChargerCard charger={ready} startable={summary.startable} />
+          </Animated.View>
+          <Animated.View entering={riseIn(2)}>
+            <VehicleRow
+              vehicle={vehicle.vehicle}
+              loading={vehicle.loading}
+              onPress={vehicle.vehicles.length ? vehicle.openSheet : addVehicle}
+            />
+          </Animated.View>
+          <Animated.View entering={riseIn(3)}>
+            <ChargeInputCard
+              mode={summary.mode}
+              modes={summary.modes}
+              onMode={summary.setMode}
+              inputs={summary.inputs}
+              estimate={summary.estimate}
+              gstPercent={ready.gstPercent}
+              batteryEnabled={!!vehicle.vehicle?.capacityKwh}
+              minError={
+                summary.tooLittle ? CHARGING_COPY.minimum(formatPaise(summary.minPaise)) : null
+              }
+              onAmount={summary.setAmount}
+              onEnergy={summary.setEnergy}
+              onStep={summary.step}
+              onBattery={summary.setBattery}
+              onPickTarget={summary.pickTarget}
+            />
+          </Animated.View>
+          <Animated.View entering={riseIn(4)}>
+            <EstimateCard
+              estimate={summary.estimate}
+              gstPercent={ready.gstPercent}
+              range={summary.mode === 'battery' ? summary.inputs.battery : null}
+              powerKw={ready.capacityKw}
+            />
+          </Animated.View>
+        </>
+      ) : (
+        <SetupStatus
+          missing={summary.missing}
+          failed={summary.failed}
+          notFound={summary.notFound}
+          fromScan={!!fromScan}
+          errorMessage={summary.errorMessage}
+          onRetry={summary.retry}
+          exit={exit}
+        />
+      )}
 
       <VehicleSheet
         open={vehicle.sheetOpen}
@@ -198,3 +157,7 @@ const ChargingSummaryScreen = ({
 };
 
 export default ChargingSummaryScreen;
+
+const styles = StyleSheet.create({
+  content: { gap: space[3], paddingTop: space[1] },
+});

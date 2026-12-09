@@ -7,7 +7,7 @@ import { AppEmptyState, AppPressable, AppText } from '@/shared/components';
 import AmenityChip from './AmenityChip';
 import MapPreview from './MapPreview';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
@@ -57,11 +57,9 @@ const ActionPill = ({
         styles.row,
         styles.grow,
         styles.center,
+        styles.pill,
         {
-          gap: t.space[2],
-          height: t.space[10],
-          borderRadius: t.radius.pill,
-          borderWidth: primary ? 0 : t.layout.hairline,
+          borderWidth: primary ? 0 : layout.hairline,
           borderColor: t.colors.borderStrong,
           backgroundColor: primary ? t.colors.accent : t.colors.surface,
         },
@@ -75,8 +73,7 @@ const ActionPill = ({
   );
 };
 
-// The Info tab: a map card with the address and its actions, big-number tiles, the help line
-// and the amenities. Anything without data is left out.
+// Anything without data is left out.
 const StationInfo = ({
   station,
   distance,
@@ -129,20 +126,18 @@ const StationInfo = ({
     );
   }
 
-  const card = {
-    borderRadius: t.radius.card,
-    borderWidth: t.layout.hairline,
-    borderColor: t.colors.border,
-    backgroundColor: t.colors.surfaceRaised,
-  };
+  const card = [
+    styles.card,
+    { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+  ];
 
   return (
-    <View style={{ gap: t.space[2] }}>
+    <View style={styles.list}>
       {station.address ? (
         <View style={[styles.clip, card]}>
           <MapPreview height={MAP_HEIGHT} label={route} onPress={onDirections} />
-          <View style={{ gap: t.space[2] + t.space[1], padding: t.space[3] }}>
-            <View style={{ gap: t.space[1] / 2 }}>
+          <View style={styles.addressBody}>
+            <View style={styles.tight}>
               <AppText variant="caption" tone="secondary" style={styles.overline}>
                 {DETAILS_COPY.address}
               </AppText>
@@ -150,7 +145,7 @@ const StationInfo = ({
                 {station.address}
               </AppText>
             </View>
-            <View style={[styles.row, { gap: t.space[2] }]}>
+            <View style={[styles.row, styles.list]}>
               <ActionPill
                 icon={Copy}
                 label={DETAILS_COPY.copy}
@@ -170,12 +165,9 @@ const StationInfo = ({
       ) : null}
 
       {factRows.map(row => (
-        <View key={row[0]!.label} style={[styles.stretch, { gap: t.space[2] }]}>
+        <View key={row[0]!.label} style={[styles.stretch, styles.list]}>
           {row.map(fact => (
-            <View
-              key={fact.label}
-              style={[styles.grow, card, { gap: t.space[1] / 2, padding: t.space[3] }]}
-            >
+            <View key={fact.label} style={[styles.grow, card, styles.fact]}>
               <AppText
                 variant="headline"
                 tabular
@@ -195,7 +187,7 @@ const StationInfo = ({
       ))}
 
       {station.phone ? (
-        <View style={[styles.row, card, { gap: t.space[3], padding: t.space[3] }]}>
+        <View style={[styles.row, card, styles.help]}>
           <View style={styles.grow}>
             <AppText variant="caption" tone="secondary">
               {DETAILS_COPY.helpLine}
@@ -209,15 +201,7 @@ const StationInfo = ({
             haptic="light"
             accessibilityRole="button"
             accessibilityLabel={DETAILS_COPY.call}
-            style={[
-              styles.center,
-              {
-                width: t.space[8] + t.space[1],
-                height: t.space[8] + t.space[1],
-                borderRadius: t.radius.pill,
-                backgroundColor: t.colors.textPrimary,
-              },
-            ]}
+            style={[styles.center, styles.call, { backgroundColor: t.colors.textPrimary }]}
           >
             <Phone color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
           </AppPressable>
@@ -225,16 +209,16 @@ const StationInfo = ({
       ) : null}
 
       {station.amenities.length ? (
-        <View style={{ gap: t.space[2], marginTop: t.space[2] }}>
+        <View style={styles.amenities}>
           <AppText
             variant="caption"
             tone="secondary"
             accessibilityRole="header"
-            style={[styles.overline, { paddingHorizontal: t.space[1] }]}
+            style={[styles.overline, styles.label]}
           >
             {DETAILS_COPY.amenities}
           </AppText>
-          <View style={[styles.wrap, { gap: t.space[2] }]}>
+          <View style={[styles.wrap, styles.list]}>
             {station.amenities.map(amenity => (
               <AmenityChip key={amenity} label={amenity} withIcon />
             ))}
@@ -248,6 +232,16 @@ const StationInfo = ({
 export default StationInfo;
 
 const styles = StyleSheet.create({
+  list: { gap: space[2] },
+  tight: { gap: space.half },
+  card: { borderRadius: radius.card, borderWidth: layout.hairline },
+  pill: { gap: space[2], height: space[10], borderRadius: radius.pill },
+  addressBody: { gap: space[2] + space[1], padding: space[3] },
+  fact: { gap: space.half, padding: space[3] },
+  help: { gap: space[3], padding: space[3] },
+  call: { width: space[8] + space[1], height: space[8] + space[1], borderRadius: radius.pill },
+  amenities: { gap: space[2], marginTop: space[2] },
+  label: { paddingHorizontal: space[1] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

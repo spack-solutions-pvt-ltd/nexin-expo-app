@@ -13,21 +13,19 @@ import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-ar
 
 import AppFade from './AppFade';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 export type AppScreenProps = {
   children: ReactNode;
   scroll?: boolean;
-  // Pinned above the scroll.
   header?: ReactNode;
   footer?: ReactNode;
   padded?: boolean;
   edges?: Edge[];
   background?: 'bg' | 'surface';
-  // The tab screens' soft brand wash behind the top of the screen, status bar included.
   wash?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
-  // Pull to refresh; only with `scroll`.
+  // Only with `scroll`.
   refreshing?: boolean;
   onRefresh?: () => void;
 };
@@ -53,13 +51,13 @@ const AppScreen = ({
   const keyboardRoom = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, keyboard.height.value - insets.bottom),
   }));
-  const padding: ViewStyle = { paddingHorizontal: padded ? t.layout.screenPadding : 0 };
+  const padding = padded ? styles.padded : styles.unpadded;
 
   const body = scroll ? (
     <ScrollView
       testID="screen-scroll"
       style={styles.flex}
-      contentContainerStyle={[padding, { paddingBottom: t.space[8] }, contentStyle]}
+      contentContainerStyle={[padding, styles.scrollContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -83,34 +81,23 @@ const AppScreen = ({
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: bg }]}>
       {wash ? (
-        <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+        <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
           <AppFade id="screen-wash" color={t.colors.accent} from={0.22} to={0} top />
         </View>
       ) : null}
       <Animated.View style={[styles.flex, keyboardRoom]}>
-        {header ? (
-          <View
-            style={{
-              paddingHorizontal: t.layout.screenPadding,
-              paddingTop: t.space[2],
-              paddingBottom: t.space[2],
-            }}
-          >
-            {header}
-          </View>
-        ) : null}
+        {header ? <View style={styles.header}>{header}</View> : null}
         {body}
         {footer ? (
           <View
-            style={{
-              paddingHorizontal: t.layout.screenPadding,
-              paddingTop: t.space[3],
-              paddingBottom: Math.max(insets.bottom, t.space[4]),
-              backgroundColor: bg,
-              borderTopWidth: t.layout.hairline,
-              borderTopColor: t.colors.border,
-              gap: t.space[3],
-            }}
+            style={[
+              styles.footer,
+              {
+                paddingBottom: Math.max(insets.bottom, space[4]),
+                backgroundColor: bg,
+                borderTopColor: t.colors.border,
+              },
+            ]}
           >
             {footer}
           </View>
@@ -125,4 +112,18 @@ export default AppScreen;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   wash: { position: 'absolute', top: 0, left: 0, right: 0 },
+  padded: { paddingHorizontal: layout.screenPadding },
+  unpadded: { paddingHorizontal: 0 },
+  scrollContent: { paddingBottom: space[8] },
+  header: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[2],
+    paddingBottom: space[2],
+  },
+  footer: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[3],
+    borderTopWidth: layout.hairline,
+    gap: space[3],
+  },
 });

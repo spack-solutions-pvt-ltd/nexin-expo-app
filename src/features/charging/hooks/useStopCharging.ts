@@ -13,9 +13,7 @@ import type { ActiveSession } from '../types/charging.types';
 
 export type StopPhase = 'idle' | 'confirm' | 'stopping' | 'slow';
 
-// Stop with a confirm step. While stopping it re-checks the session every 3 s; StopTransaction
-// or a finished session ends it, and after 60 s it says it is slow and offers to send it again.
-// The charger can also end the session on its own (limit, wallet, fault, unplugged).
+// Rechecks every 3 s; after 60 s it says it is slow and offers to send it again.
 export const useStopCharging = (session: ActiveSession | null, refetch: () => Promise<void>) => {
   const [phase, setPhaseState] = useState<StopPhase>('idle');
   const [endedByEvent, setEndedByEvent] = useState(false);
@@ -28,8 +26,7 @@ export const useStopCharging = (session: ActiveSession | null, refetch: () => Pr
 
   const ended = endedByEvent || (!!session && session.state !== 'active');
 
-  // StopTransaction's payload is unconfirmed (#34): any one ends the session, as in the old app,
-  // and the reload shows the final numbers.
+  // The payload is unconfirmed (#34): any one ends the session, as in the old app.
   useSocketEvent('StopTransaction', payload => {
     log.info(`${CHARGING_LOG} stop confirmed`, { sessionId: session?.sessionId, payload });
     if (phaseRef.current === 'idle' || phaseRef.current === 'confirm') {
@@ -75,7 +72,7 @@ export const useStopCharging = (session: ActiveSession | null, refetch: () => Pr
   return {
     phase,
     ended,
-    // The driver's stop went through; the charger ending on its own leaves this false.
+    // False when the charger ended the session on its own.
     stoppedByUser,
     canStop: !!session?.transactionId && !ended,
     ask: () => {

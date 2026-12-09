@@ -41,7 +41,6 @@ type ThemeContextType = {
 
 const APPEARANCES: AppearancePreference[] = ['system', 'light', 'dark'];
 
-// The driver's saved choice, else the brand's default.
 const readAppearance = (): AppearancePreference => {
   const saved = kv.getString(KV_KEYS.appearance);
   return APPEARANCES.includes(saved as AppearancePreference)
@@ -88,7 +87,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const [appearance, setAppearanceState] = useState<AppearancePreference>(readAppearance);
   const scheme = resolveScheme(appearance, device, schemeOverride);
 
-  // Native parts (switches, keyboard, alerts) follow the same choice; "system" hands it back.
+  // Native parts (switches, keyboard, alerts) follow the same choice.
   useEffect(() => {
     Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
   }, [appearance]);

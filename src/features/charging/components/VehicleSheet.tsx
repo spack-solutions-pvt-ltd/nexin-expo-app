@@ -6,7 +6,7 @@ import { AppBadge, AppPressable, AppSheet, AppText } from '@/shared/components';
 
 import { vehicleTitle, type Vehicle } from '@/features/vehicles';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
 
@@ -26,6 +26,8 @@ type VehicleOptionProps = {
 };
 
 const RADIO = 22;
+const RADIO_RING = 1.5;
+const CHECK = 14;
 
 const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
   const t = useTheme();
@@ -47,11 +49,8 @@ const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
       accessibilityState={{ checked: selected }}
       style={[
         styles.row,
+        styles.option,
         {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.selectedBorder,
           borderColor: selected ? t.colors.accent : t.colors.border,
           backgroundColor: selected ? t.colors.accentSoft : t.colors.surfaceRaised,
         },
@@ -60,19 +59,17 @@ const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
       <View
         style={[
           styles.center,
+          styles.carIcon,
           {
-            width: t.space[12],
-            height: t.space[12],
-            borderRadius: t.radius.control,
             backgroundColor: selected ? t.colors.surfaceRaised : t.colors.accentSoft,
           },
         ]}
       >
-        <Car color={t.colors.accentText} size={t.icon.control} strokeWidth={t.icon.stroke} />
+        <Car color={t.colors.accentText} size={icon.control} strokeWidth={icon.stroke} />
       </View>
 
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-        <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.grow, styles.tight]}>
+        <View style={[styles.row, styles.gap]}>
           <AppText
             variant="subhead"
             numberOfLines={1}
@@ -90,17 +87,15 @@ const VehicleOption = ({ vehicle, selected, onPress }: VehicleOptionProps) => {
       <View
         style={[
           styles.center,
+          styles.radio,
           {
-            width: RADIO,
-            height: RADIO,
-            borderRadius: t.radius.pill,
-            borderWidth: selected ? 0 : 1.5,
+            borderWidth: selected ? 0 : RADIO_RING,
             borderColor: t.colors.borderStrong,
             backgroundColor: selected ? t.colors.accent : 'transparent',
           },
         ]}
       >
-        {selected ? <Check color={t.colors.onAccent} size={14} strokeWidth={3} /> : null}
+        {selected ? <Check color={t.colors.onAccent} size={CHECK} strokeWidth={3} /> : null}
       </View>
     </AppPressable>
   );
@@ -123,7 +118,7 @@ const VehicleSheet = ({
       title={CHARGING_COPY.selectVehicle}
       description={vehicles.length ? CHARGING_COPY.selectVehicleBody : CHARGING_COPY.noVehiclesBody}
     >
-      <View style={{ gap: t.space[2] }}>
+      <View style={styles.gap}>
         {vehicles.map(vehicle => (
           <VehicleOption
             key={vehicle.id}
@@ -138,20 +133,9 @@ const VehicleSheet = ({
           feedback="opacity"
           accessibilityRole="button"
           accessibilityLabel={CHARGING_COPY.addVehicle}
-          style={[
-            styles.row,
-            styles.centerRow,
-            {
-              gap: t.space[2],
-              minHeight: t.layout.minTouch + t.space[2],
-              borderRadius: t.radius.card,
-              borderWidth: 1.5,
-              borderStyle: 'dashed',
-              borderColor: t.colors.borderStrong,
-            },
-          ]}
+          style={[styles.row, styles.centerRow, styles.add, { borderColor: t.colors.borderStrong }]}
         >
-          <Plus color={t.colors.accentText} size={t.icon.meta} strokeWidth={2} />
+          <Plus color={t.colors.accentText} size={icon.meta} strokeWidth={2} />
           <AppText
             variant="subhead"
             style={{ color: t.colors.accentText, fontFamily: t.type.headline.fontFamily }}
@@ -183,5 +167,22 @@ const styles = StyleSheet.create({
   },
   shrink: {
     flexShrink: 1,
+  },
+  option: {
+    gap: space[3],
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.selectedBorder,
+  },
+  carIcon: { width: space[12], height: space[12], borderRadius: radius.control },
+  tight: { gap: space.half },
+  gap: { gap: space[2] },
+  radio: { width: RADIO, height: RADIO, borderRadius: radius.pill },
+  add: {
+    gap: space[2],
+    minHeight: layout.minTouch + space[2],
+    borderRadius: radius.card,
+    borderWidth: RADIO_RING,
+    borderStyle: 'dashed',
   },
 });

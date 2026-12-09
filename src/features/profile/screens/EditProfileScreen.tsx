@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BadgeCheck, FileText, Mail, Phone, Save, User } from 'lucide-react-native';
+import { FileText, Mail, Phone, Save, User } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import {
@@ -9,106 +8,24 @@ import {
   AppButton,
   AppDialog,
   AppFormInput,
-  AppPressable,
   AppScreen,
   AppText,
 } from '@/shared/components';
 
+import ContactAction from '../components/ContactAction';
+import EditSection from '../components/EditSection';
 import OtpSheet from '../components/OtpSheet';
+import SaveStatus from '../components/SaveStatus';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
 import { EDIT_COPY, PROFILE_HREF } from '../constants/profile.constants';
 import { useEditProfile } from '../hooks/useEditProfile';
 
-type SectionProps = {
-  title: string;
-  children: ReactNode;
-  step: number;
-};
-
-type ContactActionProps = {
-  status: 'verify' | 'verified' | null;
-  label: string;
-  onVerify: () => void;
-};
-
-const Section = ({ title, children, step }: SectionProps) => {
-  const t = useTheme();
-
-  return (
-    <Animated.View entering={riseIn(step)} style={{ gap: t.space[2] }}>
-      <AppText
-        variant="caption"
-        tone="secondary"
-        accessibilityRole="header"
-        style={[styles.overline, { paddingHorizontal: t.space[1] }]}
-      >
-        {title}
-      </AppText>
-      <View
-        style={{
-          gap: t.space[4],
-          padding: t.space[4],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        }}
-      >
-        {children}
-      </View>
-    </Animated.View>
-  );
-};
-
-// "Verify" while a changed contact still needs its code, a green "Verified" once it has one.
-const ContactAction = ({ status, label, onVerify }: ContactActionProps) => {
-  const t = useTheme();
-  if (!status) return null;
-
-  if (status === 'verified') {
-    return (
-      <View
-        accessible
-        accessibilityLabel={`${label} ${EDIT_COPY.verified}`}
-        style={[styles.row, { gap: t.space[1] }]}
-      >
-        <BadgeCheck color={t.colors.successText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-        <AppText variant="caption" style={{ color: t.colors.successText }}>
-          {EDIT_COPY.verified}
-        </AppText>
-      </View>
-    );
-  }
-
-  return (
-    <AppPressable
-      onPress={onVerify}
-      haptic="light"
-      hitSlop={t.space[3]}
-      accessibilityRole="button"
-      accessibilityLabel={`${EDIT_COPY.verify} ${label}`}
-      style={{
-        paddingHorizontal: t.space[3],
-        paddingVertical: t.space[1] + t.space[1] / 2,
-        borderRadius: t.radius.pill,
-        backgroundColor: t.colors.accentSoft,
-      }}
-    >
-      <AppText variant="caption" tone="accent" style={{ fontFamily: t.type.headline.fontFamily }}>
-        {EDIT_COPY.verify}
-      </AppText>
-    </AppPressable>
-  );
-};
-
-// Edit Profile (BLUEPRINT E2): name, contact and GSTIN in three cards. A changed phone needs
-// its OTP before Save turns on; leaving with edits asks first.
+// Edit Profile (BLUEPRINT E2).
 const EditProfileScreen = () => {
-  const t = useTheme();
   const edit = useEditProfile();
 
   return (
@@ -116,38 +33,10 @@ const EditProfileScreen = () => {
       <AppScreen
         scroll
         wash
-        contentStyle={{ gap: t.space[5], paddingTop: t.space[2] }}
+        contentStyle={styles.content}
         footer={
-          <View style={{ gap: t.space[2] }}>
-            {edit.saveError ? (
-              <View
-                testID="save-error"
-                style={[
-                  styles.row,
-                  {
-                    gap: t.space[3],
-                    padding: t.space[2],
-                    paddingLeft: t.space[3],
-                    borderRadius: t.radius.control,
-                    backgroundColor: t.colors.dangerSoft,
-                  },
-                ]}
-              >
-                <AppText variant="caption" style={[styles.grow, { color: t.colors.dangerText }]}>
-                  {edit.saveError}
-                </AppText>
-                <AppButton
-                  label={EDIT_COPY.retry}
-                  variant="secondary"
-                  size="medium"
-                  onPress={edit.submit}
-                />
-              </View>
-            ) : edit.blocker ? (
-              <AppText variant="caption" tone="secondary" align="center">
-                {edit.blocker}
-              </AppText>
-            ) : null}
+          <View style={styles.footer}>
+            <SaveStatus saveError={edit.saveError} blocker={edit.blocker} onRetry={edit.submit} />
             <AppButton
               label={EDIT_COPY.save}
               icon={Save}
@@ -158,11 +47,11 @@ const EditProfileScreen = () => {
           </View>
         }
       >
-        <Animated.View entering={riseIn(0)} style={{ gap: t.space[4] }}>
+        <Animated.View entering={riseIn(0)} style={styles.header}>
           <View style={styles.row}>
             <AppBackButton fallbackHref={PROFILE_HREF.tab} />
           </View>
-          <View style={{ gap: t.space[1] / 2 }}>
+          <View style={styles.titles}>
             <AppText variant="title2" accessibilityRole="header">
               {EDIT_COPY.title}
             </AppText>
@@ -172,7 +61,7 @@ const EditProfileScreen = () => {
           </View>
         </Animated.View>
 
-        <Section title={EDIT_COPY.personal} step={1}>
+        <EditSection title={EDIT_COPY.personal} step={1}>
           <AppFormInput
             control={edit.control}
             name="firstName"
@@ -193,9 +82,9 @@ const EditProfileScreen = () => {
             textContentType="familyName"
             returnKeyType="next"
           />
-        </Section>
+        </EditSection>
 
-        <Section title={EDIT_COPY.contact} step={2}>
+        <EditSection title={EDIT_COPY.contact} step={2}>
           <AppFormInput
             control={edit.control}
             name="email"
@@ -233,9 +122,9 @@ const EditProfileScreen = () => {
               />
             }
           />
-        </Section>
+        </EditSection>
 
-        <Section title={EDIT_COPY.business} step={3}>
+        <EditSection title={EDIT_COPY.business} step={3}>
           <AppFormInput
             control={edit.control}
             name="gst"
@@ -246,7 +135,7 @@ const EditProfileScreen = () => {
             autoCorrect={false}
             maxLength={15}
           />
-        </Section>
+        </EditSection>
       </AppScreen>
 
       <OtpSheet
@@ -281,15 +170,9 @@ const EditProfileScreen = () => {
 export default EditProfileScreen;
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  grow: {
-    flex: 1,
-  },
-  overline: {
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
+  content: { gap: space[5], paddingTop: space[2] },
+  footer: { gap: space[2] },
+  header: { gap: space[4] },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  titles: { gap: space.half },
 });

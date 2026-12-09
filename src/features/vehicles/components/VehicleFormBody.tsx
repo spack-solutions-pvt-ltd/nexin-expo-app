@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Car, Cpu, Hash, RefreshCw } from 'lucide-react-native';
 
@@ -14,7 +14,7 @@ import {
 import OptionGrid, { type Option } from './OptionGrid';
 import OptionGridSkeleton from './OptionGridSkeleton';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { getErrorMessage } from '@/core/api';
 import { brand as appBrand } from '@/core/config';
@@ -35,7 +35,6 @@ type VehicleFormBodyProps = {
 };
 
 const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
-  const t = useTheme();
   switch (w.step) {
     case 'brand':
       return (
@@ -83,7 +82,7 @@ const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
       );
     case 'capacity':
       return (
-        <View style={{ gap: t.space[4] }}>
+        <View style={styles.section}>
           <Choices
             request={w.capacities}
             empty={EMPTY_COPY.capacity}
@@ -125,7 +124,7 @@ const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
       );
     case 'details':
       return (
-        <View style={{ gap: t.space[4] }}>
+        <View style={styles.section}>
           <AppFormInput
             control={w.control}
             name="regNo"
@@ -136,7 +135,7 @@ const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
             autoCorrect={false}
             maxLength={REG_NO_MAX_LENGTH}
           />
-          <AppText variant="caption" tone="tertiary" style={{ letterSpacing: 0.6 }}>
+          <AppText variant="caption" tone="tertiary" style={styles.hint}>
             FOR AUTO CHARGE
           </AppText>
           <AppFormInput
@@ -163,7 +162,6 @@ const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
 
 const CUSTOM_KEY = '__custom__';
 
-// Lists longer than this get a search field.
 const SEARCH_AFTER = 6;
 
 type ChoicesProps<T> = {
@@ -183,7 +181,6 @@ const Choices = <T,>({
   toOptions,
   onSelect,
 }: ChoicesProps<T>) => {
-  const t = useTheme();
   if (request.loading) return <OptionGridSkeleton />;
   if (request.error) {
     return (
@@ -209,7 +206,7 @@ const Choices = <T,>({
   const options = toOptions(items);
 
   return (
-    <View style={{ gap: t.space[3] }}>
+    <View style={styles.body}>
       {search && items.length > SEARCH_AFTER ? (
         <AppSearchBar
           placeholder={search.placeholder}
@@ -229,3 +226,9 @@ const Choices = <T,>({
 };
 
 export default VehicleFormBody;
+
+const styles = StyleSheet.create({
+  section: { gap: space[4] },
+  hint: { letterSpacing: 0.6 },
+  body: { gap: space[3] },
+});

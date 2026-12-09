@@ -43,7 +43,6 @@ export const useProfileSetup = () => {
       toast.success('Profile updated successfully');
       if (user) saveSetupStep(user.id, 'vehicle');
       router.replace(SETUP_HREF.vehicle);
-      // Picks up the saved name.
       void loadUser().catch(() => undefined);
     } catch (error) {
       toast.error(getErrorMessage(error));

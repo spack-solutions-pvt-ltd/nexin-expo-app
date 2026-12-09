@@ -15,8 +15,7 @@ import { canLinkAutoCharge } from '../utils/autoCharge';
 
 const loadVehicles = async () => sortVehicles(await vehiclesApi.getVehicles());
 
-// Active Charging's "Add Vehicle Auto Charge": links the MAC the charger read to one of the
-// driver's vehicles. The list loads each time the sheet opens, so it is never stale.
+// The list loads each time the sheet opens, so it is never stale.
 export const useAutoCharge = (session: ActiveSession | null, onLinked: () => void) => {
   const [open, setOpen] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);

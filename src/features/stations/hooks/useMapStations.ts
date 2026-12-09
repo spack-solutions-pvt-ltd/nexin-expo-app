@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
-import { useRefocus } from './useRefocus';
 import { stationsApi } from '../api/stations.api';
 import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/stations.constants';
 import type { Coordinates, StationFilters } from '../types/stations.types';
 import { withNearbyStatus } from '../utils/status';
 
-// `enabled` holds the nearby list back until the map knows where the user is, so it loads once.
+// `enabled` waits for the user's location, so the nearby list loads once.
 export const useMapStations = (center: Coordinates, filters: StationFilters, enabled = true) => {
   const { latitude, longitude } = center;
 

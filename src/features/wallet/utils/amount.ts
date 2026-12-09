@@ -8,7 +8,6 @@ import type { Coupon } from '../types/wallet.types';
 
 export const MIN_TOP_UP_PAISE = rupeesToPaise(brand.minTopUpRupees);
 
-// Digits and at most two decimals, the way people type money.
 const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 
 export const amountSchema = z.object({
@@ -22,7 +21,6 @@ export const amountSchema = z.object({
     }),
 });
 
-// Keeps what the field accepts to digits and one dot with two decimals.
 export function cleanAmountInput(text: string): string {
   const digits = text.replace(/[^\d.]/g, '');
   const [whole = '', ...rest] = digits.split('.');
@@ -36,7 +34,6 @@ export const amountToPaise = (text: string) =>
 export const isCouponEligible = (coupon: Coupon, amountPaise: number) =>
   amountPaise >= coupon.minAmountPaise;
 
-// Cashback on top of the top-up, rounded to the paisa.
 export const couponBonusPaise = (coupon: Coupon | null, amountPaise: number) =>
   coupon && isCouponEligible(coupon, amountPaise)
     ? Math.round((amountPaise * coupon.cashbackPercent) / 100)

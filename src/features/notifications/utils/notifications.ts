@@ -15,8 +15,7 @@ const KIND_BY_KEY: Record<string, NotificationKind> = {
   info: 'information',
 };
 
-// "New Station", "new_station", "NEW-STATION" -> 'new_station'; anything unknown is Information,
-// as in the old app.
+// Anything unknown is Information, as in the old app.
 export function toKind(type: string | null | undefined): NotificationKind {
   const key = (type ?? '').toLowerCase().replace(/[\s_-]/g, '');
   return KIND_BY_KEY[key] ?? 'information';
@@ -48,7 +47,6 @@ export function dayKey(iso: string | null, now: Date): DayKey {
 
 export type DayGroup = { key: string; day: DayKey; date: string | null; items: AppNotification[] };
 
-// Today, Yesterday, then one group per earlier date, in list order (newest first).
 export function groupByDay(items: AppNotification[], now: Date): DayGroup[] {
   const groups: DayGroup[] = [];
   for (const item of items) {
@@ -68,7 +66,6 @@ type RelativeCopy = {
   hoursAgo: (n: number) => string;
 };
 
-// "Just now", "5 min ago", "3 h ago" for today; the time for older ones.
 export function formatWhen(
   iso: string | null,
   now: Date,

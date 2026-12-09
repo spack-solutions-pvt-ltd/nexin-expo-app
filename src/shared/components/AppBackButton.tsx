@@ -6,15 +6,14 @@ import { ChevronLeft } from 'lucide-react-native';
 
 import AppPressable from './AppPressable';
 
-import { useTheme } from '@/shared/theme';
+import { radius, useTheme } from '@/shared/theme';
 
 export type AppBackButtonProps = {
   onPress?: () => void;
-  // Where to go when there is nothing to go back to (opened from a deep link, a notification or
-  // after a reload). The root route sends the user to the right home.
+  // For a screen opened with nothing behind it (deep link, notification, reload).
   fallbackHref?: Href;
   variant?: 'filled' | 'plain';
-  // Android's back button runs onPress too while the screen is focused (in-screen steps, wizards).
+  // Android back runs onPress too while the screen is focused.
   hardwareBack?: boolean;
 };
 
@@ -50,14 +49,7 @@ const AppBackButton = ({
       accessibilityLabel="Back"
       haptic={filled ? 'selection' : false}
       feedback={filled ? 'scale' : 'opacity'}
-      style={
-        filled
-          ? [
-              styles.filled,
-              { backgroundColor: t.colors.surfaceSunken, borderRadius: t.radius.pill },
-            ]
-          : styles.plain
-      }
+      style={filled ? [styles.filled, { backgroundColor: t.colors.surfaceSunken }] : styles.plain}
     >
       <ChevronLeft color={t.colors.textPrimary} size={filled ? 20 : 24} strokeWidth={1.75} />
     </AppPressable>
@@ -67,6 +59,12 @@ const AppBackButton = ({
 export default AppBackButton;
 
 const styles = StyleSheet.create({
-  filled: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  filled: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   plain: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

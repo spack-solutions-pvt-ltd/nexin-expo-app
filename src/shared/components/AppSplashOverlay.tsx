@@ -28,8 +28,7 @@ function splashSize() {
   return { width, height: s?.width && s.height ? (width * s.height) / s.width : width };
 }
 
-// Pixel-matches the native splash, then docks the logo into the auth top bar's logo slot
-// while the backdrop fades, so the first screen appears to grow out of the splash.
+// Matches the native splash, then docks the logo into the auth top bar.
 type AppSplashOverlayProps = {
   ready: boolean;
 };

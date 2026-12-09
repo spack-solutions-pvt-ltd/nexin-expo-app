@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import AppButton from './AppButton';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { haptics } from '@/shared/utils/haptics';
 
@@ -17,7 +17,7 @@ export type AppDialogProps = {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel?: () => void;
-  // Fires once the dialog is fully gone; iOS can't present anything (a browser) before that.
+  // iOS can't present anything (a browser) before the dialog is fully gone.
   onClosed?: () => void;
   destructive?: boolean;
   loading?: boolean;
@@ -51,42 +51,26 @@ const AppDialog = ({
         if (destructive) haptics.warning();
       }}
     >
-      <View
-        style={[
-          styles.backdrop,
-          { backgroundColor: t.colors.overlay, padding: t.layout.screenPadding },
-        ]}
-      >
+      <View style={[styles.backdrop, { backgroundColor: t.colors.overlay }]}>
         <View
           accessibilityViewIsModal
           accessibilityRole="alert"
           style={[
             styles.card,
-            {
-              backgroundColor: t.colors.surfaceRaised,
-              borderRadius: t.radius.card,
-              borderWidth: t.layout.hairline,
-              borderColor: t.colors.border,
-              padding: t.space[6],
-              gap: t.space[2],
-            },
+            { backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.border },
           ]}
         >
           {Icon ? (
             <View
               style={[
                 styles.icon,
-                {
-                  borderRadius: t.radius.pill,
-                  backgroundColor: destructive ? t.colors.dangerSoft : t.colors.accentSoft,
-                  marginBottom: t.space[2],
-                },
+                { backgroundColor: destructive ? t.colors.dangerSoft : t.colors.accentSoft },
               ]}
             >
               <Icon
                 color={destructive ? t.colors.dangerText : t.colors.accentText}
-                size={24}
-                strokeWidth={1.75}
+                size={icon.nav}
+                strokeWidth={icon.stroke}
               />
             </View>
           ) : null}
@@ -96,7 +80,7 @@ const AppDialog = ({
               {message}
             </AppText>
           ) : null}
-          <View style={{ gap: t.space[2], marginTop: t.space[4] }}>
+          <View style={styles.actions}>
             <AppButton
               label={confirmLabel}
               onPress={onConfirm}
@@ -122,7 +106,28 @@ const AppDialog = ({
 export default AppDialog;
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  card: { width: '100%', maxWidth: 400 },
-  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  backdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: layout.screenPadding,
+  },
+  card: {
+    width: '100%',
+    // Stays a dialog on tablets instead of stretching edge to edge.
+    maxWidth: 400,
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+    padding: space[6],
+    gap: space[2],
+  },
+  icon: {
+    width: space[12],
+    height: space[12],
+    borderRadius: radius.pill,
+    marginBottom: space[2],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actions: { gap: space[2], marginTop: space[4] },
 });

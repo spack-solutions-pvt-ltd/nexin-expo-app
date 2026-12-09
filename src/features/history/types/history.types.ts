@@ -86,7 +86,7 @@ export type Invoice = {
   address: string;
   helpNumber: string | null;
   vehicleRegNo: string | null;
-  // Billing, all in paise: energy charge, tax split equally into SGST and CGST, and the total.
+  // All in paise.
   energyPaise: number | null;
   ratePaise: number | null;
   taxPaise: number | null;

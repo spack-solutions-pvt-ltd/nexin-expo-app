@@ -20,7 +20,6 @@ export type Brand = { id: string; name: string };
 export type Model = { id: string; name: string };
 export type Capacity = { id: string; kwh: number; rangeKm: number | null };
 
-// A capacity picked from the list, or typed in with "Custom".
 export type CapacityChoice =
   { kind: 'preset'; capacity: Capacity } | { kind: 'custom'; kwh: number };
 
@@ -68,5 +67,4 @@ export type Vehicle = {
   brandName: string;
 };
 
-// What Edit shows and saves: the picked model and battery plus the typed details.
 export type VehiclePick = { brand: Brand | null; model: Model; capacity: CapacityChoice };

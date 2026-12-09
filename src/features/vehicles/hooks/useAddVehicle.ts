@@ -8,7 +8,7 @@ const leave = () => {
   else router.replace(VEHICLES_HREF.list);
 };
 
-// The setup wizard without Skip; back steps through the wizard before leaving the screen.
+// Back steps through the wizard before leaving the screen.
 export const useAddVehicle = () => {
   const wizard = useVehicleWizard({ onAdded: leave });
 

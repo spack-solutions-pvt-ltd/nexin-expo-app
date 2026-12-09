@@ -106,8 +106,7 @@ export const vehiclesApi = {
     return (unwrap(res) ?? []).map(toVehicle);
   },
 
-  // TODO(backend): an emptied MAC ID or max amount is left out, as on add; confirm how to clear
-  // one on edit (OPEN_QUESTIONS #23).
+  // TODO(backend): how to clear an emptied MAC ID or max amount on edit (OPEN_QUESTIONS #23).
   updateVehicle: async (vehicleId: string, vehicle: NewVehicle): Promise<void> => {
     await api.put(ENDPOINTS.VEHICLES.ITEM(vehicleId), toAddVehicleBody(vehicle));
   },

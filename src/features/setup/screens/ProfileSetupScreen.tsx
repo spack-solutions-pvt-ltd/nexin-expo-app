@@ -7,10 +7,12 @@ import { AppButton, AppFormInput, AppText } from '@/shared/components';
 import SetupLayout from '../components/SetupLayout';
 import TermsCheckbox from '../components/TermsCheckbox';
 
-import { useTheme } from '@/shared/theme';
+import { icon, space, useTheme } from '@/shared/theme';
 
 import { PROFILE_COPY } from '../constants/setup.constants';
 import { useProfileSetup } from '../hooks/useProfileSetup';
+
+const GLYPH = 34;
 
 const ProfileSetupScreen = () => {
   const t = useTheme();
@@ -22,7 +24,6 @@ const ProfileSetupScreen = () => {
       title={PROFILE_COPY.title}
       subtitle={PROFILE_COPY.subtitle}
       aboveTitle={
-        // Live preview: the initials fill in as the name is typed.
         <View
           style={[styles.avatar, { backgroundColor: t.colors.accentSoft }]}
           accessibilityElementsHidden
@@ -32,7 +33,7 @@ const ProfileSetupScreen = () => {
               {profile.initials}
             </AppText>
           ) : (
-            <UserRound color={t.colors.accentText} size={34} strokeWidth={1.75} />
+            <UserRound color={t.colors.accentText} size={GLYPH} strokeWidth={icon.stroke} />
           )}
         </View>
       }
@@ -45,7 +46,7 @@ const ProfileSetupScreen = () => {
         />
       }
     >
-      <View style={{ gap: t.space[5] }}>
+      <View style={styles.form}>
         <AppFormInput
           control={profile.control}
           name="name"
@@ -78,4 +79,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  form: { gap: space[5] },
 });

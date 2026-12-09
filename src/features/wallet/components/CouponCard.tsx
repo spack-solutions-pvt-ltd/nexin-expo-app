@@ -4,7 +4,7 @@ import { Check, TicketPercent, X } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { ADD_MONEY_COPY } from '../constants/wallet.constants';
 import type { Coupon } from '../types/wallet.types';
@@ -16,11 +16,11 @@ type CouponCardProps = {
   onPress: (coupon: Coupon) => void;
 };
 
-// A ticket: the cashback on the left, a dashed tear line with notches, the code and terms on
-// the right. Applied coupons take the accent border.
+const NOTCH = space[3];
+const APPLIED_BORDER = 1.5;
+
 const CouponCard = ({ coupon, eligible, applied, onPress }: CouponCardProps) => {
   const t = useTheme();
-  const notch = t.space[3];
   const description = coupon.description ?? ADD_MONEY_COPY.couponFallback(coupon.cashbackPercent);
   const StatusIcon = eligible ? Check : X;
 
@@ -33,9 +33,9 @@ const CouponCard = ({ coupon, eligible, applied, onPress }: CouponCardProps) => 
       accessibilityLabel={`${coupon.code}, ${description}, ${eligible ? ADD_MONEY_COPY.eligible : ADD_MONEY_COPY.notEligible}`}
       style={[
         styles.row,
+        styles.card,
+        applied ? styles.appliedBorder : styles.border,
         {
-          borderRadius: t.radius.card,
-          borderWidth: applied ? 1.5 : t.layout.hairline,
           borderColor: applied ? t.colors.accent : t.colors.border,
           backgroundColor: t.colors.surfaceRaised,
           opacity: eligible || applied ? 1 : 0.7,
@@ -45,21 +45,11 @@ const CouponCard = ({ coupon, eligible, applied, onPress }: CouponCardProps) => 
       <View
         style={[
           styles.center,
-          {
-            width: t.space[12] + t.space[6],
-            alignSelf: 'stretch',
-            gap: t.space[1],
-            backgroundColor: applied ? t.colors.accentSoft : t.colors.surfaceSunken,
-            borderTopLeftRadius: t.radius.card,
-            borderBottomLeftRadius: t.radius.card,
-          },
+          styles.stub,
+          { backgroundColor: applied ? t.colors.accentSoft : t.colors.surfaceSunken },
         ]}
       >
-        <TicketPercent
-          color={t.colors.accentText}
-          size={t.icon.control}
-          strokeWidth={t.icon.stroke}
-        />
+        <TicketPercent color={t.colors.accentText} size={icon.control} strokeWidth={icon.stroke} />
         <AppText
           variant="subhead"
           tabular
@@ -70,36 +60,12 @@ const CouponCard = ({ coupon, eligible, applied, onPress }: CouponCardProps) => 
       </View>
 
       <View style={[styles.tear, { borderColor: t.colors.borderStrong }]}>
-        <View
-          style={[
-            styles.notch,
-            {
-              top: -notch / 2,
-              width: notch,
-              height: notch,
-              borderRadius: notch,
-              backgroundColor: t.colors.bg,
-              left: -notch / 2,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.notch,
-            {
-              bottom: -notch / 2,
-              width: notch,
-              height: notch,
-              borderRadius: notch,
-              backgroundColor: t.colors.bg,
-              left: -notch / 2,
-            },
-          ]}
-        />
+        <View style={[styles.notch, styles.notchTop, { backgroundColor: t.colors.bg }]} />
+        <View style={[styles.notch, styles.notchBottom, { backgroundColor: t.colors.bg }]} />
       </View>
 
-      <View style={[styles.grow, { gap: t.space[1], padding: t.space[3] }]}>
-        <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.grow, styles.body]}>
+        <View style={[styles.row, styles.gap]}>
           <AppText
             variant="subhead"
             style={[styles.grow, { fontFamily: t.type.headline.fontFamily }]}
@@ -110,19 +76,16 @@ const CouponCard = ({ coupon, eligible, applied, onPress }: CouponCardProps) => 
           <View
             style={[
               styles.row,
+              styles.status,
               {
-                gap: t.space[1],
-                paddingHorizontal: t.space[2],
-                paddingVertical: t.space[1] / 2,
-                borderRadius: t.radius.pill,
                 backgroundColor: eligible ? t.colors.successSoft : t.colors.dangerSoft,
               },
             ]}
           >
             <StatusIcon
               color={eligible ? t.colors.successText : t.colors.dangerText}
-              size={t.space[3]}
-              strokeWidth={t.icon.stroke + 0.5}
+              size={space[3]}
+              strokeWidth={icon.stroke + 0.5}
             />
             <AppText
               variant="caption"
@@ -171,5 +134,29 @@ const styles = StyleSheet.create({
   },
   notch: {
     position: 'absolute',
+    left: -NOTCH / 2,
+    width: NOTCH,
+    height: NOTCH,
+    borderRadius: NOTCH,
+  },
+  notchTop: { top: -NOTCH / 2 },
+  notchBottom: { bottom: -NOTCH / 2 },
+  card: { borderRadius: radius.card },
+  border: { borderWidth: layout.hairline },
+  appliedBorder: { borderWidth: APPLIED_BORDER },
+  stub: {
+    width: space[12] + space[6],
+    alignSelf: 'stretch',
+    gap: space[1],
+    borderTopLeftRadius: radius.card,
+    borderBottomLeftRadius: radius.card,
+  },
+  body: { gap: space[1], padding: space[3] },
+  gap: { gap: space[2] },
+  status: {
+    gap: space[1],
+    paddingHorizontal: space[2],
+    paddingVertical: space.half,
+    borderRadius: radius.pill,
   },
 });

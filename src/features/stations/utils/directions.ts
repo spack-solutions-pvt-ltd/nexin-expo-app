@@ -2,7 +2,7 @@ import type { Coordinates } from '../types/stations.types';
 
 export type DirectionsPlatform = 'ios' | 'android';
 
-// Turn-by-turn in the phone's own maps app, with a web fallback that works everywhere.
+// The web fallback works everywhere.
 export function directionsUrls(
   { latitude, longitude }: Coordinates,
   platform: DirectionsPlatform,
@@ -15,7 +15,6 @@ export function directionsUrls(
   };
 }
 
-// Every maps app the details screen can hand off to; the web link works without any app.
 export function mapsAppUrls({ latitude, longitude }: Coordinates) {
   const point = `${latitude},${longitude}`;
 

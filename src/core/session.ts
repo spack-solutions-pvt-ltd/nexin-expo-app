@@ -105,7 +105,7 @@ export const sessionStore = createSessionStore();
 export const useSession = <T>(selector: (state: SessionState) => T): T =>
   useStore(sessionStore, selector);
 
-// Clear the phone first so the app reacts at once; tell the server in the background.
+// Clear the phone first so the app reacts at once; tell the server after.
 export const signOutThen = async (
   serverLogout: ServerLogout,
   store: StoreApi<SessionState> = sessionStore,

@@ -2,25 +2,18 @@ import { useContext, useRef, type ComponentRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { LocateFixed, MapPinOff, PlugZap, SearchX, X } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppFade,
-  AppSearchBar,
-  AppSkeleton,
-  AppText,
-} from '@/shared/components';
+import { AppFade, AppSearchBar, AppText } from '@/shared/components';
 
 import StationListCard from '../components/StationListCard';
+import StationsEmpty from '../components/StationsEmpty';
 import StationsHeaderArt from '../components/StationsHeaderArt';
+import StationSkeletons from '../components/StationSkeletons';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
-import { getErrorMessage } from '@/core/api';
 import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
 
 import { LIST_COPY, LOAD_MORE_THRESHOLD } from '../constants/stations.constants';
@@ -30,86 +23,19 @@ type StationsScreenProps = {
   focusSearch?: boolean;
 };
 
-const SKELETON_COUNT = 3;
-
 const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const list = useStationList({ focusSearch, inputRef });
-  const cardSkeletonHeight = t.space[12] * 2 + t.space[8];
-
-  const skeletons = (count: number) => (
-    <View style={{ gap: t.space[3] }}>
-      {Array.from({ length: count }, (_, index) => (
-        <AppSkeleton key={index} height={cardSkeletonHeight} radius={t.radius.card} />
-      ))}
-    </View>
-  );
-
-  const renderEmpty = () => {
-    if (list.state === 'loading') return skeletons(SKELETON_COUNT);
-
-    if (list.state === 'location-off') {
-      return (
-        <AppEmptyState
-          icon={MapPinOff}
-          title={LIST_COPY.locationOffTitle}
-          description={LIST_COPY.locationOffBody}
-          actionLabel={LIST_COPY.enableLocation}
-          actionIcon={LocateFixed}
-          onAction={() => void list.enableLocation()}
-        />
-      );
-    }
-
-    if (list.state === 'error') {
-      return (
-        <AppErrorState
-          title={LIST_COPY.loadError}
-          message={getErrorMessage(list.error)}
-          onRetry={list.retry}
-          retryLabel={LIST_COPY.retry}
-        />
-      );
-    }
-
-    if (list.search) {
-      return (
-        <AppEmptyState
-          icon={SearchX}
-          title={LIST_COPY.noResults}
-          description={LIST_COPY.noResultsBody}
-          actionLabel={LIST_COPY.clearSearchAction}
-          actionIcon={X}
-          onAction={list.clearSearch}
-        />
-      );
-    }
-
-    return (
-      <AppEmptyState
-        icon={PlugZap}
-        title={LIST_COPY.emptyTitle}
-        description={LIST_COPY.emptyBody}
-      />
-    );
-  };
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View
-        style={{
-          gap: t.space[3],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: t.space[3],
-        }}
-      >
+      <View style={[styles.top, { paddingTop: insets.top + space[2] }]}>
         <AppFade id="stations-wash" color={t.colors.accent} from={0.22} to={0} top />
-        <View style={[styles.header, { gap: t.space[3] }]}>
-          <Animated.View entering={riseIn(0)} style={[styles.grow, { gap: t.space[1] / 2 }]}>
+        <View style={styles.header}>
+          <Animated.View entering={riseIn(0)} style={[styles.grow, styles.titles]}>
             <AppText variant="title2" accessibilityRole="header">
               {LIST_COPY.title}
             </AppText>
@@ -118,7 +44,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
             </AppText>
           </Animated.View>
           <Animated.View entering={riseIn(1)}>
-            <StationsHeaderArt size={t.space[12] + t.space[4]} />
+            <StationsHeaderArt size={space[12] + space[4]} />
           </Animated.View>
         </View>
         <Animated.View entering={dropIn(2)}>
@@ -147,20 +73,23 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
             />
           </Animated.View>
         )}
-        ListEmptyComponent={renderEmpty()}
-        ListFooterComponent={list.loadingMore ? skeletons(1) : undefined}
+        ListEmptyComponent={
+          <StationsEmpty
+            state={list.state}
+            error={list.error}
+            searching={!!list.search}
+            onEnableLocation={() => void list.enableLocation()}
+            onRetry={list.retry}
+            onClearSearch={list.clearSearch}
+          />
+        }
+        ListFooterComponent={list.loadingMore ? <StationSkeletons count={1} /> : undefined}
         onEndReached={() => void list.loadMore()}
         onEndReachedThreshold={LOAD_MORE_THRESHOLD}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[3],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[1],
-          paddingBottom: tabBarHeight + t.space[4],
-        }}
+        contentContainerStyle={[styles.list, { paddingBottom: tabBarHeight + space[4] }]}
         refreshControl={
           <RefreshControl
             refreshing={list.refreshing}
@@ -179,9 +108,22 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  top: {
+    gap: space[3],
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: space[3],
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[3],
+  },
+  titles: { gap: space.half },
+  list: {
+    flexGrow: 1,
+    gap: space[3],
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[1],
   },
   grow: {
     flex: 1,

@@ -1,9 +1,11 @@
+import { StyleSheet } from 'react-native';
+
 import { AppCard, AppQuickPicks, AppSegmentedControl, AppText } from '@/shared/components';
 
 import BatteryField from './BatteryField';
 import StepperField from './StepperField';
 
-import { useTheme } from '@/shared/theme';
+import { space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -130,7 +132,7 @@ const ChargeInputCard = ({
   };
 
   return (
-    <AppCard elevation="elevated" style={{ gap: t.space[3], padding: t.space[4] }}>
+    <AppCard elevation="elevated" style={styles.card}>
       <AppText
         variant="subhead"
         accessibilityRole="header"
@@ -152,3 +154,7 @@ const ChargeInputCard = ({
 };
 
 export default ChargeInputCard;
+
+const styles = StyleSheet.create({
+  card: { gap: space[3], padding: space[4] },
+});

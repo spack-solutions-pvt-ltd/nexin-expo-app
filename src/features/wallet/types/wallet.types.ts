@@ -47,7 +47,6 @@ export type PaymentOrderDto = {
   companyName?: string | null;
 };
 
-// `amountPaise` is what Razorpay charges; the API already sends it in paise.
 export type PaymentOrder = {
   keyId: string;
   orderId: string;

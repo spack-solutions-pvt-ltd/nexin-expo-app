@@ -7,6 +7,8 @@ import {
   limitView,
   ringCenter,
   sessionDuration,
+  sessionTiles,
+  summaryStats,
   shownBattery,
   spentPaise,
   toSessionState,
@@ -291,5 +293,90 @@ describe('batteryRange', () => {
   it('hides it when a reading is missing or 0 (#39)', () => {
     expect(batteryRange({ startSoc: 0, stopSoc: 80, batteryPercent: null })).toBeNull();
     expect(batteryRange({ startSoc: 35, stopSoc: null, batteryPercent: null })).toBeNull();
+  });
+});
+
+describe('sessionTiles (the live screen cards)', () => {
+  const base = toActiveSession(DTO, 'S-77');
+  const now = Date.parse('2026-11-30T08:02:05.000Z');
+  const keys = (rows: ReturnType<typeof sessionTiles>) => rows.map(row => row.map(t => t.key));
+
+  it('six cards at most, two to a row; the start time is the one left out', () => {
+    const rows = sessionTiles(base, null, now, 'en-IN');
+    expect(keys(rows)).toEqual([
+      ['amount', 'energy'],
+      ['power', 'elapsed'],
+      ['initialCharge', 'evDemand'],
+    ]);
+    expect(rows[0][1]).toMatchObject({ value: '4.250', unit: 'kWh', note: 'of 8.930 kWh' });
+    expect(rows[0][0].note).toBe('incl. 18% GST');
+    expect(rows[1][1]).toMatchObject({ value: '00:02:05', fade: false });
+  });
+
+  it('drops values the charger did not send, leaving a half row', () => {
+    const rows = sessionTiles({ ...base, powerKw: null, evDemandKw: null }, null, now, 'en-IN');
+    expect(keys(rows)).toEqual([
+      ['amount', 'energy'],
+      ['elapsed', 'initialCharge'],
+      ['startedTime'],
+    ]);
+  });
+
+  it('a start battery of 0 counts as not sent', () => {
+    const rows = sessionTiles(
+      { ...base, startSoc: 0, powerKw: null, evDemandKw: null },
+      null,
+      now,
+      'en-IN',
+    );
+    expect(keys(rows)).toEqual([
+      ['amount', 'energy'],
+      ['elapsed', 'startedTime'],
+    ]);
+  });
+
+  it('an amount limit moves to the Amount card', () => {
+    const rows = sessionTiles(
+      base,
+      { mode: 'amount', limit: 20000, connectorId: '1' },
+      now,
+      'en-IN',
+    );
+    expect(rows[0][0].note).toBe('of ₹200 · incl. 18% GST');
+    expect(rows[0][1].note).toBeUndefined();
+  });
+});
+
+describe('summaryStats (the summary cards)', () => {
+  const base = toActiveSession(DTO, 'S-77');
+  const keys = (rows: ReturnType<typeof summaryStats>) => rows.map(row => row.map(t => t.key));
+
+  it('DC: energy, duration, battery and connector, two to a row, none fading', () => {
+    const rows = summaryStats(base);
+    expect(keys(rows)).toEqual([
+      ['energy', 'duration'],
+      ['battery', 'connector'],
+    ]);
+    expect(rows[0][0]).toMatchObject({ label: 'Energy Used', value: '4.250', unit: 'kWh' });
+    expect(rows[0][1].value).toBe('42m 10s');
+    expect(rows[1][0].value).toBe('35% → 52%');
+    expect(rows.flat().every(tile => tile.fade === false)).toBe(true);
+  });
+
+  it('AC hides the battery, leaving the connector on its own row', () => {
+    expect(keys(summaryStats({ ...base, isDc: false }))).toEqual([
+      ['energy', 'duration'],
+      ['connector'],
+    ]);
+  });
+
+  it('no battery reading and no connector type leaves two', () => {
+    expect(keys(summaryStats({ ...base, startSoc: 0, portType: null }))).toEqual([
+      ['energy', 'duration'],
+    ]);
+  });
+
+  it('an unknown duration shows a dash', () => {
+    expect(summaryStats({ ...base, endedAt: null })[0][1].value).toBe('—');
   });
 });

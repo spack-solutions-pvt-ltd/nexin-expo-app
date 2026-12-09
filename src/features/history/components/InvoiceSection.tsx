@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
@@ -21,32 +21,27 @@ type InvoiceSectionProps = {
   step: number;
 };
 
-// A small uppercase label over one white card of label / value lines. Lines without a value
-// are left out; a card with nothing to show disappears.
+// Lines without a value are left out; an empty card disappears.
 const InvoiceSection = ({ title, lines, step }: InvoiceSectionProps) => {
   const t = useTheme();
   const shown = lines.filter(line => line.value !== null && line.value !== '');
   if (!shown.length) return null;
 
   return (
-    <Animated.View entering={riseIn(step)} style={{ gap: t.space[2] }}>
+    <Animated.View entering={riseIn(step)} style={styles.section}>
       <AppText
         variant="caption"
         tone="secondary"
         accessibilityRole="header"
-        style={[styles.overline, { paddingHorizontal: t.space[1] }]}
+        style={styles.overline}
       >
         {title}
       </AppText>
       <View
-        style={{
-          paddingHorizontal: t.space[3],
-          paddingVertical: t.space[1],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        }}
+        style={[
+          styles.card,
+          { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+        ]}
       >
         {shown.map((line, index) => (
           <View
@@ -55,10 +50,8 @@ const InvoiceSection = ({ title, lines, step }: InvoiceSectionProps) => {
             accessibilityLabel={`${line.label}, ${line.value}`}
             style={[
               styles.row,
+              index && line.divider ? styles.divided : null,
               {
-                gap: t.space[3],
-                paddingVertical: t.space[2] + t.space[1] / 2,
-                borderTopWidth: index && line.divider ? t.layout.hairline : 0,
                 borderTopColor: t.colors.border,
               },
             ]}
@@ -93,10 +86,14 @@ const styles = StyleSheet.create({
   overline: {
     textTransform: 'uppercase',
     letterSpacing: 1,
+    paddingHorizontal: space[1],
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
+    paddingVertical: space[2] + space.half,
+    borderTopWidth: 0,
   },
   label: {
     flexShrink: 0,
@@ -105,4 +102,12 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
   },
+  section: { gap: space[2] },
+  card: {
+    paddingHorizontal: space[3],
+    paddingVertical: space[1],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  divided: { borderTopWidth: layout.hairline },
 });

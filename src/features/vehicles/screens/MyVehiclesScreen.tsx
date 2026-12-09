@@ -1,81 +1,24 @@
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Car, Plus } from 'lucide-react-native';
-import Animated from 'react-native-reanimated';
+import { Plus } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppButton,
-  AppDialog,
-  AppEmptyState,
-  AppErrorState,
-  AppFade,
-  AppSkeleton,
-  AppPageHeader,
-} from '@/shared/components';
+import { AppButton, AppDialog, AppFade, AppPageHeader } from '@/shared/components';
 
 import VehicleActionsSheet from '../components/VehicleActionsSheet';
-import VehicleCard from '../components/VehicleCard';
+import VehicleList from '../components/VehicleList';
 
-import { useTheme } from '@/shared/theme';
-
-import { riseIn } from '@/shared/utils/motion';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { VEHICLES_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useMyVehicles } from '../hooks/useMyVehicles';
 
-const SKELETONS = 3;
-
-// My Vehicles (BLUEPRINT E3): the primary vehicle first, each card with ⋯ for Edit / Make
-// primary / Delete and the auto-charge switch; Add Vehicle pinned at the bottom.
+// My Vehicles (BLUEPRINT E3).
 const MyVehiclesScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const list = useMyVehicles();
   const deleting = list.deleteFor;
-
-  const body = () => {
-    if (list.loading) {
-      return (
-        <View testID="vehicles-loading" style={{ gap: t.space[3] }}>
-          {Array.from({ length: SKELETONS }, (_, index) => (
-            <AppSkeleton key={index} height={t.space[12] * 3} radius={t.radius.card} />
-          ))}
-        </View>
-      );
-    }
-    if (list.failed) {
-      return (
-        <AppErrorState
-          title={VEHICLES_COPY.loadError}
-          message={list.errorMessage}
-          onRetry={list.retry}
-          retryLabel={VEHICLES_COPY.retry}
-        />
-      );
-    }
-    if (list.empty) {
-      return (
-        <AppEmptyState
-          icon={Car}
-          title={VEHICLES_COPY.emptyTitle}
-          description={VEHICLES_COPY.emptyBody}
-        />
-      );
-    }
-    return list.vehicles.map((vehicle, index) => (
-      <Animated.View key={vehicle.id} entering={riseIn(index + 1)}>
-        <VehicleCard
-          vehicle={vehicle}
-          title={list.title(vehicle)}
-          busy={list.isBusy(vehicle)}
-          onPress={() => list.openEdit(vehicle)}
-          onMore={() => list.openSheet(vehicle)}
-          onToggleAutoCharge={() => list.toggleAutoCharge(vehicle)}
-        />
-      </Animated.View>
-    ));
-  };
 
   const deleteMessage = deleting
     ? [
@@ -89,19 +32,13 @@ const MyVehiclesScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="vehicles-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[3],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: t.space[6],
-        }}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space[2] }]}
         refreshControl={
           <RefreshControl
             refreshing={list.refreshing}
@@ -111,7 +48,7 @@ const MyVehiclesScreen = () => {
           />
         }
       >
-        <View style={{ marginBottom: t.space[2] }}>
+        <View style={styles.header}>
           <AppPageHeader
             title={VEHICLES_COPY.title}
             subtitle={
@@ -120,18 +57,30 @@ const MyVehiclesScreen = () => {
             fallbackHref={VEHICLES_HREF.profile}
           />
         </View>
-        {body()}
+        <VehicleList
+          loading={list.loading}
+          failed={list.failed}
+          errorMessage={list.errorMessage}
+          empty={list.empty}
+          vehicles={list.vehicles}
+          title={list.title}
+          isBusy={list.isBusy}
+          onRetry={list.retry}
+          onOpen={list.openEdit}
+          onMore={list.openSheet}
+          onToggleAutoCharge={list.toggleAutoCharge}
+        />
       </ScrollView>
 
       <View
-        style={{
-          paddingHorizontal: t.layout.screenPadding,
-          paddingTop: t.space[3],
-          paddingBottom: Math.max(insets.bottom, t.space[4]),
-          borderTopWidth: t.layout.hairline,
-          borderTopColor: t.colors.border,
-          backgroundColor: t.colors.bg,
-        }}
+        style={[
+          styles.footer,
+          {
+            paddingBottom: Math.max(insets.bottom, space[4]),
+            borderTopColor: t.colors.border,
+            backgroundColor: t.colors.bg,
+          },
+        ]}
       >
         <AppButton label={VEHICLES_COPY.add} icon={Plus} onPress={list.openAdd} />
       </View>
@@ -172,5 +121,17 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
+  },
+  content: {
+    flexGrow: 1,
+    gap: space[3],
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: space[6],
+  },
+  header: { marginBottom: space[2] },
+  footer: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space[3],
+    borderTopWidth: layout.hairline,
   },
 });

@@ -6,8 +6,7 @@ type NumberLike = number | string | null | undefined;
 
 type Flag = boolean | number | string | null | undefined;
 
-// TODO(backend): no endpoint sends these yet (OPEN_QUESTIONS #47). The app reads any of these
-// names, so whichever the backend picks works without an app change.
+// TODO(backend): no endpoint sends these yet (OPEN_QUESTIONS #47); any name works.
 export type StationMetaDto = {
   lastUsedAt?: NumberLike;
   lastUsed?: NumberLike;
@@ -77,7 +76,7 @@ export type NearbyStation = Coordinates & {
   maxPowerKw: number | null;
   pricePerKwhPaise: number | null;
   status: StationStatus;
-  // Epoch ms of the last session; null hides "Last used".
+  // Epoch ms; null hides "Last used".
   lastUsedAt: number | null;
   // Only `true` shows "Open 24/7"; null means the API didn't say.
   open24x7: boolean | null;
@@ -149,18 +148,16 @@ export type FavouriteDto = {
   } | null;
 };
 
-// A saved station as GET /station/favourites/all sends it: no live availability, only the
-// station's name and place.
+// No live availability, only the name and place.
 export type FavouriteStation = {
   id: string;
   name: string;
   address: string;
   status: StationStatus;
-  // Exactly as the API sends it ("Not Available"), for the label; `status` drives the colour.
+  // As the API sends it, for the label; `status` drives the colour.
   rawStatus: string;
   stationType: string | null;
   coordinates: Coordinates | null;
-  // From the user's location when it is known.
   distanceKm: number | null;
 };
 
@@ -188,7 +185,7 @@ export type StationDetails = Coordinates & {
   name: string;
   address: string;
   status: StationStatus;
-  // Exactly as the API sends it, for the hero badge; `status` is the mapped value for colour.
+  // As the API sends it, for the badge; `status` drives the colour.
   rawStatus: string;
   phone: string | null;
   accessType: string | null;

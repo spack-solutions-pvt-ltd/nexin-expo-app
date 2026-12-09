@@ -4,9 +4,9 @@ import { Check } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, space, useTheme } from '@/shared/theme';
 
-// The whole row toggles (the old app's 18 pt box alone was too small to hit).
+// The whole row toggles; the old 18 pt box was too small to hit.
 type TermsCheckboxProps = {
   checked: boolean;
   onToggle: () => void;
@@ -26,19 +26,18 @@ const TermsCheckbox = ({ checked, onToggle, onOpenTerms, onOpenPrivacy }: TermsC
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel="I accept the Terms & Conditions and Privacy Policy"
-      style={[styles.row, { gap: t.space[3], minHeight: 44 }]}
+      style={styles.row}
     >
       <View
         style={[
           styles.box,
           {
-            borderRadius: 6,
             borderColor: checked ? c.accent : c.borderStrong,
             backgroundColor: checked ? c.accent : c.surface,
           },
         ]}
       >
-        {checked ? <Check color={c.onAccent} size={16} strokeWidth={3} /> : null}
+        {checked ? <Check color={c.onAccent} size={icon.meta} strokeWidth={3} /> : null}
       </View>
       <AppText variant="callout" tone="secondary" style={styles.text}>
         I accept the <Link label="Terms & Conditions" onPress={onOpenTerms} /> and{' '}
@@ -67,8 +66,15 @@ const Link = ({ label, onPress }: LinkProps) => {
 export default TermsCheckbox;
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
-  box: { width: 24, height: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: layout.minTouch },
+  box: {
+    width: space[6],
+    height: space[6],
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
   text: { flex: 1 },
   link: { textDecorationLine: 'underline', fontWeight: '600' },
 });

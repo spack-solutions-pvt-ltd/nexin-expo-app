@@ -5,13 +5,12 @@ import NetInfo, { useNetInfo, type NetInfoState } from '@react-native-community/
 
 import { API_URL } from './config';
 
-// A short drop (a tunnel, switching Wi-Fi to mobile data) doesn't flash the offline screen.
+// A short drop (a tunnel, Wi-Fi to mobile data) doesn't flash the offline screen.
 export const OFFLINE_GRACE_MS = 3_000;
-// While offline, check again this often (only while the app is in front).
+// Only while the app is in front.
 export const OFFLINE_POLL_MS = 5_000;
 
-// "Is the internet there" is asked of our own API: any HTTP answer, even a 404, means it is.
-// No third-party URL is built into a white-label app.
+// Asks our own API: any HTTP answer means online; no third-party URL in a white label.
 export function configureReachability() {
   NetInfo.configure({
     reachabilityUrl: API_URL,
@@ -21,7 +20,7 @@ export function configureReachability() {
   });
 }
 
-// Wi-Fi with no internet behind it counts as offline; "not checked yet" (null) does not.
+// Wi-Fi with no internet counts as offline; "not checked yet" (null) does not.
 export const isOffline = (state: Pick<NetInfoState, 'isConnected' | 'isInternetReachable'>) =>
   state.isConnected === false || state.isInternetReachable === false;
 
@@ -31,9 +30,7 @@ export const useOnline = (): boolean | null => {
   return state.isConnected;
 };
 
-// True once the app has been offline for the grace period. While it stays offline it checks
-// again every few seconds, paused in the background, so it clears on its own when the
-// connection comes back.
+// Rechecks every few seconds (not in the background), so it clears on its own.
 export const useOffline = (): boolean => {
   const online = useOnline();
   const down = online === false;

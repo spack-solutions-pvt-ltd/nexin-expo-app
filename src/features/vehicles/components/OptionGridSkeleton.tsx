@@ -2,16 +2,17 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppSkeleton } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space } from '@/shared/theme';
+
+// About a loaded cell's height, so the grid doesn't jump.
+const CELL_HEIGHT = 104;
 
 const OptionGridSkeleton = () => {
-  const t = useTheme();
-
   return (
-    <View style={[styles.grid, { gap: t.space[3] }]} accessibilityLabel="Loading">
+    <View style={styles.grid} accessibilityLabel="Loading">
       {Array.from({ length: 6 }, (_, i) => (
         <View key={i} style={styles.cell}>
-          <AppSkeleton height={104} radius={t.radius.card} />
+          <AppSkeleton height={CELL_HEIGHT} radius={radius.card} />
         </View>
       ))}
     </View>
@@ -21,6 +22,6 @@ const OptionGridSkeleton = () => {
 export default OptionGridSkeleton;
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   cell: { width: '47%', flexGrow: 1, justifyContent: 'flex-start' },
 });

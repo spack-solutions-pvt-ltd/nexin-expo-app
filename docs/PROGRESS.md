@@ -1083,3 +1083,42 @@ docs/BLUEPRINT.md and the decisions in the prompt.
 
 **Verified**: tsc, expo lint (0 problems), jest (91 suites, 826 tests). Not yet: a dev-client
 build on a device, a release build with Sentry and source map upload.
+
+## Code cleanup (branch `refactor/simplify-code`, 2026-12-09)
+
+Made the code simpler and closer to hand-written, with no change to what the user sees. Each
+step was one commit per screen or feature, with tsc, expo lint and jest run before each commit.
+
+1. **Shared request hooks** (d0e2538): `useRefocus` and `usePagedRequest` in
+   `src/core/request.ts`. They replace the copy in `stations/hooks/useRefocus.ts` and the
+   hand-rolled paging in `useWalletHistory`, `useNotifications` and `useFavouriteSpots`. Tests:
+   `tests/core/paged-request.test.ts`.
+2. **AppNotice** (f986811): one tinted notice box in the kit (`src/shared/components/AppNotice.tsx`),
+   used by Active Charging, Invoice, Profile and Edit Profile. Test: `tests/ui/notice.test.tsx`.
+3. **Long screens split** into feature components: ActiveCharging (ccababc), Profile
+   (44a988e), AddMoney (5586652), StationDetails (f859b4e).
+4. **More splits**: ChargerGroup (b41f45b), SessionSummary (1240137), Invoice (ce4b544),
+   EditProfile (9bbc1a6), EditVehicle (d3b8b70).
+5. **Early returns instead of `body()` render functions**: ChargingHistory (5a11443),
+   ChargingSummary (b966a72), Notifications (766102d), MyVehicles (934ac4f), Stations (8d78ce0).
+6. **Inline-style sweep**: static spacing, sizes and radius moved into `StyleSheet.create`;
+   `space.half = 2` added to the tokens; odd sizes became named constants. Commits: shared
+   (0335d6b), stations (e62c650), charging (aacdac4), wallet (d348b27), history (9d2ab83),
+   profile (0a92271), vehicles (6a438a7), home (98c5a06), auth (616b7bd, db9b2cd), setup
+   (2363b08), notifications (2c1697a), app-update (ed9e8aa).
+
+**Deviations**: `src/features/dev` was not swept (non-production tools). Icon `size` and
+`strokeWidth` props in stations and the shared kit still read `t.icon` (same values; not styles).
+Four of them must keep `t.icon` because a component prop is also called `icon`.
+
+**Open questions**: touch target 44 vs 48 (docs/AUDIT.md section 10, #12).
+
+**Audit**: R9, R12 and R14 cleared; what is left is listed under docs/AUDIT.md section 11.
+
+**Verified**: tsc, expo lint (0 problems), jest (93 suites, 850 tests) at every commit.
+To test on a device (iOS and Android, release build): tab bar highlight and scan button;
+Start Charging cards, estimate breakdown, vehicle sheet; preparing sheet, QR scanner, live
+session top bar and footer, resume bar (one and several sessions); wallet balance card, coupon
+cards, wallet history grouped rows; history session cards and invoice rows; profile rows;
+vehicle cards and the add-vehicle option grid; login/OTP art, onboarding progress; setup
+stepper, permission cards, terms checkbox; notification cards and filter chips.

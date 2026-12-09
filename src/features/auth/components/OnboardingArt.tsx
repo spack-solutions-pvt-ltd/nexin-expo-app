@@ -3,10 +3,13 @@ import { StyleSheet, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { useTheme } from '@/shared/theme';
+import { icon, useTheme } from '@/shared/theme';
 
 const OUTER = 216;
 const INNER = 152;
+const CORE = 76;
+const CORE_RADIUS = 24;
+const GLYPH = 32;
 
 type OnboardingArtProps = {
   icon: LucideIcon;
@@ -39,13 +42,8 @@ const OnboardingArt = ({ icon: Icon, spin }: OnboardingArtProps) => {
       />
       <Orbit size={OUTER} dot={8} color={c.accent} spin={spin} turns={1} />
       <Orbit size={INNER} dot={6} color={c.textPrimary} spin={spin} turns={-2} />
-      <View
-        style={[
-          styles.center,
-          { width: 76, height: 76, borderRadius: 24, backgroundColor: c.accent },
-        ]}
-      >
-        <Icon color={c.onAccent} size={32} strokeWidth={1.75} />
+      <View style={[styles.center, styles.core, { backgroundColor: c.accent }]}>
+        <Icon color={c.onAccent} size={GLYPH} strokeWidth={icon.stroke} />
       </View>
     </View>
   );
@@ -86,4 +84,5 @@ export default OnboardingArt;
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   abs: { position: 'absolute' },
+  core: { width: CORE, height: CORE, borderRadius: CORE_RADIUS },
 });

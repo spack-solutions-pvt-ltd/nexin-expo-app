@@ -23,7 +23,7 @@ type EstimateInput = {
 const withTax = (basePaise: number, gstPercent: number) =>
   Math.round((basePaise * (100 + gstPercent)) / 100);
 
-// The old app's maths in paise. Amount includes GST, so the cost is worked back from it.
+// The old app's maths in paise. Amount includes GST, so cost is worked back.
 export function estimate({
   mode,
   inputs,
@@ -104,7 +104,6 @@ export function stepValue(text: string, step: number, direction: 1 | -1): string
   return next ? String(next) : '';
 }
 
-// + from below the minimum jumps to it; − stops at it.
 export function stepAmount(text: string, step: number, min: number, direction: 1 | -1): string {
   const current = Number(text);
   const base = Number.isFinite(current) && current > 0 ? current : 0;

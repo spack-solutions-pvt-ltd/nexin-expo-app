@@ -6,12 +6,10 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-// Parks the pinned copy far above the screen while it is not needed, so it can't catch taps.
+// Parked far above the screen while not needed, so it can't catch taps.
 const PARKED = -10000;
 
-// The tabs scroll with the page as normal content. Once they reach the header, an identical
-// copy outside the scroll view takes over, pinned under it. Nothing inside the scroll view is
-// moved per frame, so scrolling back up stays smooth.
+// A pinned copy takes over at the header; nothing in the scroll view moves per frame.
 export const useStickyTabs = <T extends string>(
   initial: T,
   scrollY: SharedValue<number>,
@@ -25,7 +23,7 @@ export const useStickyTabs = <T extends string>(
     return { opacity: pinned ? 1 : 0, transform: [{ translateY: pinned ? 0 : PARKED }] };
   });
 
-  // A new tab starts at its top, with the tabs still pinned, instead of mid-way down.
+  // A new tab starts at its top, with the tabs still pinned.
   const selectTab = (next: T) => {
     if (next === tab) return;
 

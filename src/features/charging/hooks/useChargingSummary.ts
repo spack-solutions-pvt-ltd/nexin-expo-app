@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { router, useFocusEffect } from 'expo-router';
 
@@ -9,7 +9,7 @@ import { WALLET_HREF } from '@/features/wallet';
 
 import { getErrorMessage } from '@/core/api';
 import { brand } from '@/core/config';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { formatPaise, rupeesToPaise } from '@/shared/utils/money';
 import { toast } from '@/shared/utils/toast';
 
@@ -47,13 +47,12 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
   });
   const [shortfallOpen, setShortfallOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const firstFocus = useRef(true);
   const { refetch } = charger;
   const { join } = useSocket();
   const displayId = charger.data?.chargerId ?? null;
   const starter = useStartCharging(displayId);
 
-  // The charger's room carries its `status` events (connector state), as in the old app.
+  // The charger's room carries its `status` events, as in the old app.
   useEffect(() => {
     if (displayId) join(displayId);
   }, [displayId, join]);
@@ -62,7 +61,7 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     void refetch();
   });
 
-  // Confirmed by the charger and the session id known (either can arrive first): go live.
+  // Either can arrive first; go live once both are in.
   const { phase: startPhase, sessionId: startedId, close: closeStarter } = starter;
   useEffect(() => {
     if (startPhase !== 'started' || !startedId) return;
@@ -70,17 +69,13 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     router.replace({ pathname: CHARGING_HREF.session, params: { sessionId: startedId } });
   }, [startPhase, startedId, closeStarter]);
 
-  // Fresh balance on every visit, e.g. back from Add Money.
+  // Fresh balance on every visit, the first one too (e.g. back from Add Money).
   useFocusEffect(
     useCallback(() => {
       void loadUser().catch(() => undefined);
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void refetch();
-    }, [loadUser, refetch]),
+    }, [loadUser]),
   );
+  useRefocus(refetch);
 
   const balancePaise = user?.walletBalancePaise ?? 0;
   const totalPaise = input.estimate.totalPaise;
@@ -127,7 +122,6 @@ export const useChargingSummary = ({ chargerId, connectorId }: ChargingSummaryPa
     if (started) void refetch();
   };
 
-  // Pull to refresh: connector status, balance and vehicles together.
   const refresh = async () => {
     if (refreshing || !complete) return;
 

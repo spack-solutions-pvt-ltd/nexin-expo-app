@@ -27,7 +27,7 @@ export function formatDistance(km: number, locale?: string): string {
   return `${value} km`;
 }
 
-// Rough drive time at city speed, same rule as the old app. Compact, so it fits a meta row.
+// At city speed, same rule as the old app.
 export function formatEta(km: number): string {
   const minutes = Math.max(1, Math.round((km / AVERAGE_SPEED_KMH) * 60));
   if (minutes < 60) return `${minutes} min`;
@@ -55,7 +55,6 @@ export function regionToZoom(region: MapRegion): number {
   return Math.max(0, Math.min(20, Math.round(zoom)));
 }
 
-// The map's own zoom level when `longitudeDelta` fills a map this many points wide.
 export function zoomForWidth(longitudeDelta: number, width: number): number {
   return Math.log2((width * 360) / (256 * longitudeDelta));
 }

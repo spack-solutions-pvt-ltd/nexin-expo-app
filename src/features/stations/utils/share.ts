@@ -5,7 +5,7 @@ type ShareLinks = {
   webDomain: string | null;
 };
 
-// The old app shared another brand's links; every URL here comes from this client's config.
+// The old app shared another brand's links; these come from this client's config.
 export function shareMessage(station: StationDetails, { appUrl, webDomain }: ShareLinks): string {
   const navigate = `https://www.google.com/maps/search/?api=1&query=${station.latitude},${station.longitude}`;
 

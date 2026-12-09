@@ -11,7 +11,6 @@ export const nameSchema = z
 export const profileFormSchema = z.object({ name: nameSchema });
 export type ProfileForm = z.infer<typeof profileFormSchema>;
 
-// "Asha Rao" -> "AR"; one word -> one letter; empty -> "".
 export const initialsOf = (name: string): string =>
   name
     .trim()

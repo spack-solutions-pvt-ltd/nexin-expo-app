@@ -1,6 +1,4 @@
-// Where the "Charging in progress" bar shows. On the tabs it rides on the tab bar; elsewhere it
-// floats at the bottom, except where it would cover the live screen itself, the camera, or a
-// screen's own bottom action (Pay & start, Add Money, the forms).
+// Hidden where it would cover the live screen, the camera or a bottom action.
 const TAB_PATHS = ['/home', '/stations', '/wallet', '/profile', '/scanner'];
 
 const HIDDEN = [

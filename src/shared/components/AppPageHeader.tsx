@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import AppBackButton from './AppBackButton';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
@@ -15,21 +15,17 @@ export type AppPageHeaderProps = {
   subtitle?: string | null;
   eyebrow?: string | null;
   fallbackHref: Href;
-  // Replaces plain back, e.g. stepping back through the wizard; Android back runs it too.
+  // Replaces plain back, e.g. stepping back through the wizard.
   onBack?: () => void;
 };
 
-// A pushed screen's header on the brand wash: back button, an optional eyebrow, the title and
-// a caption. Used by vehicles and charging history.
 const AppPageHeader = ({ title, subtitle, eyebrow, fallbackHref, onBack }: AppPageHeaderProps) => {
-  const t = useTheme();
-
   return (
-    <Animated.View entering={riseIn(0)} style={{ gap: t.space[3] }}>
+    <Animated.View entering={riseIn(0)} style={styles.header}>
       <View style={styles.row}>
         <AppBackButton fallbackHref={fallbackHref} onPress={onBack} hardwareBack={!!onBack} />
       </View>
-      <View style={{ gap: t.space[1] / 2 }}>
+      <View style={styles.titles}>
         {eyebrow ? (
           <AppText variant="caption" tone="accent" tabular>
             {eyebrow}
@@ -51,6 +47,8 @@ const AppPageHeader = ({ title, subtitle, eyebrow, fallbackHref, onBack }: AppPa
 export default AppPageHeader;
 
 const styles = StyleSheet.create({
+  header: { gap: space[3] },
+  titles: { gap: space.half },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -64,19 +64,18 @@ const MapsExtraSchema = z
 
 const mapsExtra = MapsExtraSchema.parse(readExtra().maps);
 
-// Google Maps on iOS needs its own key; without it iOS uses Apple Maps (no custom style).
-// Expo Go on iOS ships without the Google Maps SDK, so it falls back to Apple Maps too.
+// Without its own key (or in Expo Go) iOS falls back to Apple Maps.
 export const googleMapsOnIos = mapsExtra.googleOnIos && !isExpoGo;
 export const googleMapsOnAndroid = mapsExtra.googleOnAndroid;
 
-// Push needs Firebase files for this build's app id (app.config.ts); without them it is off.
+// Push needs Firebase files for this build's app id (app.config.ts).
 const pushExtra = z
   .object({ enabled: z.boolean(), ios: z.boolean() })
   .catch({ enabled: false, ios: false })
   .parse(readExtra().push);
 export const pushEnabled = Platform.OS === 'ios' ? pushExtra.ios : pushExtra.enabled;
 
-// From SENTRY_DSN at build time (app.config.ts); null keeps Sentry off.
+// Null keeps Sentry off.
 export const sentryDsn = z
   .object({ dsn: z.url().nullable() })
   .catch({ dsn: null })

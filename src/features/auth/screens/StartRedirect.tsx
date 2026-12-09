@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Redirect } from 'expo-router';
 
@@ -11,7 +11,11 @@ const StartRedirect = () => {
   const href = useStartRoute();
   if (href) return <Redirect href={href} />;
 
-  return <View style={{ flex: 1, backgroundColor: t.colors.bg }} />;
+  return <View style={[styles.fill, { backgroundColor: t.colors.bg }]} />;
 };
 
 export default StartRedirect;
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+});

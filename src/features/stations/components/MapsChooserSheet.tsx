@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppButton, AppSheet } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { DETAILS_COPY } from '../constants/stations.constants';
 
@@ -14,11 +14,9 @@ type MapsChooserSheetProps = {
 };
 
 const MapsChooserSheet = ({ open, onClose, onApple, onGoogle }: MapsChooserSheetProps) => {
-  const t = useTheme();
-
   return (
     <AppSheet open={open} onClose={onClose} title={DETAILS_COPY.mapsTitle}>
-      <View style={{ gap: t.space[3] }}>
+      <View style={styles.buttons}>
         <AppButton label={DETAILS_COPY.appleMaps} variant="secondary" onPress={onApple} />
         <AppButton label={DETAILS_COPY.googleMaps} variant="secondary" onPress={onGoogle} />
       </View>
@@ -27,3 +25,7 @@ const MapsChooserSheet = ({ open, onClose, onApple, onGoogle }: MapsChooserSheet
 };
 
 export default MapsChooserSheet;
+
+const styles = StyleSheet.create({
+  buttons: { gap: space[3] },
+});

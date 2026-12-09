@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import AppPressable from './AppPressable';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, useTheme } from '@/shared/theme';
 
 export type AppCardProps = {
   children: ReactNode;
@@ -23,15 +23,15 @@ const AppCard = ({
   accessibilityLabel,
 }: AppCardProps) => {
   const t = useTheme();
-  // Flat everywhere: an elevated card is the raised surface with a stronger hairline, no shadow.
   const elevated = elevation === 'elevated';
-  const base: ViewStyle = {
-    backgroundColor: elevated ? t.colors.surfaceRaised : t.colors.surface,
-    borderRadius: t.radius.card,
-    borderWidth: t.layout.hairline,
-    borderColor: elevated ? t.colors.borderStrong : t.colors.border,
-    padding: padded ? t.layout.cardPadding : 0,
-  };
+  const base = [
+    styles.card,
+    padded ? styles.padded : styles.unpadded,
+    {
+      backgroundColor: elevated ? t.colors.surfaceRaised : t.colors.surface,
+      borderColor: elevated ? t.colors.borderStrong : t.colors.border,
+    },
+  ];
   if (onPress) {
     return (
       <AppPressable onPress={onPress} style={[base, style]} accessibilityLabel={accessibilityLabel}>
@@ -43,3 +43,9 @@ const AppCard = ({
 };
 
 export default AppCard;
+
+const styles = StyleSheet.create({
+  card: { borderRadius: radius.card, borderWidth: layout.hairline },
+  padded: { padding: layout.cardPadding },
+  unpadded: { padding: 0 },
+});

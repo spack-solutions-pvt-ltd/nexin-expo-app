@@ -4,8 +4,7 @@ import { googleMapsOnAndroid } from '@/core/config';
 
 export type MapsSupport = 'ready' | 'needs-rebuild' | 'needs-key';
 
-// react-native-maps throws on import when the installed build has no native module (an old dev
-// build or Expo Go), and Google Maps crashes on Android without an API key. Check both first.
+// No native module (old dev build, Expo Go) or no Android key would crash maps.
 function detectMapsSupport(): MapsSupport {
   if (!TurboModuleRegistry.get('RNMapsAirModule')) return 'needs-rebuild';
   if (Platform.OS === 'android' && !googleMapsOnAndroid) return 'needs-key';

@@ -19,9 +19,7 @@ export type PickerKind = 'brand' | 'model';
 
 const noModels = async () => [];
 
-// Auto Charge Vehicle (BLUEPRINT C6), as in the old app: brand, model, MAC, plate and max
-// amount, saved onto the driver's vehicle of that model. Unlike the old app it never sends a
-// request without a vehicle: a model the driver doesn't own is stopped with a message.
+// Unlike the old app, a model the driver doesn't own is stopped with a message.
 export const useAutoChargeVehicle = (macId: string) => {
   const brands = useRequest(vehiclesApi.getBrands);
   const vehicles = useRequest(vehiclesApi.getVehicles);
@@ -70,7 +68,7 @@ export const useAutoChargeVehicle = (macId: string) => {
     form.setValue('modelId', '');
   };
 
-  // A model the driver already owns fills in that vehicle's plate and max amount (old app rule).
+  // An owned model fills in that vehicle's plate and max amount (old app rule).
   const pickModel = (id: string) => {
     setPicker(null);
     form.setValue('modelId', id, { shouldValidate: form.formState.isSubmitted });

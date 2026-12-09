@@ -1,22 +1,23 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { LucideIcon } from 'lucide-react-native';
 
 import AppPressable from './AppPressable';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
+
+const BADGE = 64;
+const GLYPH = 28;
 
 export type AppEmptyStateProps = {
   icon: LucideIcon;
   title: string;
   description?: string;
   actionLabel?: string;
-  // Shown before the label in the dark action pill.
   actionIcon?: LucideIcon;
   onAction?: () => void;
-  // A custom action (e.g. a compact pill) in place of the default button.
   action?: ReactNode;
 };
 
@@ -32,26 +33,9 @@ const AppEmptyState = ({
   const t = useTheme();
 
   return (
-    <View
-      style={{
-        alignItems: 'center',
-        paddingVertical: t.space[8],
-        paddingHorizontal: t.space[4],
-        gap: t.space[3],
-      }}
-    >
-      <View
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: t.radius.pill,
-          backgroundColor: t.colors.accentSoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: t.space[1],
-        }}
-      >
-        <Icon color={t.colors.accentText} size={28} strokeWidth={1.75} />
+    <View style={styles.wrap}>
+      <View style={[styles.badge, { backgroundColor: t.colors.accentSoft }]}>
+        <Icon color={t.colors.accentText} size={GLYPH} strokeWidth={icon.stroke} />
       </View>
       <AppText variant="headline" align="center" numberOfLines={1}>
         {title}
@@ -61,26 +45,17 @@ const AppEmptyState = ({
           {description}
         </AppText>
       ) : null}
-      {action ? <View style={{ marginTop: t.space[1] }}>{action}</View> : null}
+      {action ? <View style={styles.action}>{action}</View> : null}
       {!action && actionLabel && onAction ? (
         <AppPressable
           onPress={onAction}
           feedback="opacity"
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: t.space[1] + t.space[1] / 2,
-            height: t.space[8] + t.space[1],
-            paddingHorizontal: t.space[4],
-            marginTop: t.space[1],
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors.textPrimary,
-          }}
+          style={[styles.pill, { backgroundColor: t.colors.textPrimary }]}
         >
           {ActionIcon ? (
-            <ActionIcon color={t.colors.surface} size={16} strokeWidth={t.icon.stroke} />
+            <ActionIcon color={t.colors.surface} size={icon.meta} strokeWidth={icon.stroke} />
           ) : null}
           <AppText
             variant="subhead"
@@ -95,3 +70,30 @@ const AppEmptyState = ({
 };
 
 export default AppEmptyState;
+
+const styles = StyleSheet.create({
+  wrap: {
+    alignItems: 'center',
+    paddingVertical: space[8],
+    paddingHorizontal: space[4],
+    gap: space[3],
+  },
+  badge: {
+    width: BADGE,
+    height: BADGE,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: space[1],
+  },
+  action: { marginTop: space[1] },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[1] + space.half,
+    height: space[8] + space[1],
+    paddingHorizontal: space[4],
+    marginTop: space[1],
+    borderRadius: radius.pill,
+  },
+});

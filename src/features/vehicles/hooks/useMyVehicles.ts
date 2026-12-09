@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { vehiclesApi } from '../api/vehicles.api';
@@ -11,8 +11,7 @@ import { VEHICLES_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import type { Vehicle } from '../types/vehicles.types';
 import { canAutoCharge, sortVehicles, vehicleTitle, withPrimary } from '../utils/vehicles';
 
-// The list with optimistic auto-charge, primary and delete: the screen changes at once and
-// rolls back if the server says no. Coming back refreshes it quietly.
+// Optimistic: the screen changes at once and rolls back if the server says no.
 export const useMyVehicles = () => {
   const request = useRequest(vehiclesApi.getVehicles);
   const [autoCharge, setAutoCharge] = useState<Record<string, boolean>>({});
@@ -23,10 +22,8 @@ export const useMyVehicles = () => {
   const [deleteFor, setDeleteFor] = useState<Vehicle | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const firstFocus = useRef(true);
   const { refetch } = request;
 
-  // Fresh server data replaces the optimistic edits.
   const reload = useCallback(async () => {
     await refetch();
     setAutoCharge({});
@@ -34,15 +31,7 @@ export const useMyVehicles = () => {
     setRemoved([]);
   }, [refetch]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useRefocus(reload);
 
   const base = (request.data ?? [])
     .filter(vehicle => !removed.includes(vehicle.id))

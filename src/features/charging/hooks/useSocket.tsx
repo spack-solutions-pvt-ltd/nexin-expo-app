@@ -36,8 +36,7 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined);
 
 const getToken = () => sessionStore.getState().tokens?.accessToken ?? null;
 
-// Connected while a consumer is signed in, gone on logout. Rooms are joined again after every
-// reconnect (the old app lost them when the connection dropped).
+// Rooms are joined again after every reconnect; the old app lost them.
 export const SocketProvider = ({ children }: { children: ReactNode }) => {
   const { mode, user } = useAuth();
   const userId = mode === 'consumer' ? (user?.id ?? null) : null;
@@ -55,7 +54,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     const client = socket();
     const joined = rooms.current;
-    // Screens' effects run before this one, so rooms they joined are already here; keep them.
+    // Screens' effects run first, so rooms they joined are already here; keep them.
     joined.delete(userId);
 
     const onConnect = () => {

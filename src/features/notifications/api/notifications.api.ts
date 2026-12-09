@@ -7,7 +7,6 @@ import { toKind } from '../utils/notifications';
 
 const text = (v: string | null | undefined) => v?.trim() ?? '';
 
-// Title falls back to the type's label, then a plain "Notification", never blank.
 export const toNotification = (dto: NotificationDto): AppNotification => {
   const kind = toKind(dto.type);
   return {
@@ -20,8 +19,7 @@ export const toNotification = (dto: NotificationDto): AppNotification => {
   };
 };
 
-// TODO(backend): marking as read (/notifications/:id/read was defined but never used by the old
-// app) is unconfirmed, so reads stay on this device for now (OPEN_QUESTIONS #29).
+// TODO(backend): mark-as-read is unconfirmed, so reads stay on this device (OPEN_QUESTIONS #29).
 export const notificationsApi = {
   getPage: async (page: number): Promise<Page<AppNotification>> => {
     const res = await api.get<Envelope<NotificationDto[] | null>>(ENDPOINTS.NOTIFICATIONS.LIST, {

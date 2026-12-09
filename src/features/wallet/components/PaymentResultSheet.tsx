@@ -6,7 +6,7 @@ import { AppButton, AppSheet, AppText } from '@/shared/components';
 
 import ResultArt from './ResultArt';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 
@@ -28,7 +28,7 @@ const DetailRow = ({ label, value }: DetailRowProps) => {
   const t = useTheme();
 
   return (
-    <View style={[styles.row, { gap: t.space[3] }]}>
+    <View style={styles.row}>
       <AppText variant="caption" tone="secondary">
         {label}
       </AppText>
@@ -44,8 +44,7 @@ const DetailRow = ({ label, value }: DetailRowProps) => {
   );
 };
 
-// Success, failure or "not confirmed", each with its own drawn mark. A payment that went through
-// but didn't verify has no retry: paying again could charge twice.
+// A payment that went through but didn't verify has no retry: it could charge twice.
 const PaymentResultSheet = ({ outcome, onClose, onRetry }: PaymentResultSheetProps) => {
   const t = useTheme();
   const kind = outcome?.kind ?? 'success';
@@ -79,9 +78,9 @@ const PaymentResultSheet = ({ outcome, onClose, onRetry }: PaymentResultSheetPro
   return (
     <AppSheet open={outcome !== null} onClose={onClose}>
       {content ? (
-        <View style={[styles.center, { gap: t.space[4] }]}>
-          <ResultArt key={kind} kind={kind} size={t.space[12] * 3} />
-          <View style={[styles.center, { gap: t.space[2] }]}>
+        <View style={[styles.center, styles.body]}>
+          <ResultArt key={kind} kind={kind} size={space[12] * 3} />
+          <View style={[styles.center, styles.titles]}>
             <AppText variant="headline" align="center" accessibilityRole="header">
               {content.title}
             </AppText>
@@ -94,10 +93,8 @@ const PaymentResultSheet = ({ outcome, onClose, onRetry }: PaymentResultSheetPro
             <View
               style={[
                 styles.details,
+                styles.detailBox,
                 {
-                  gap: t.space[2],
-                  padding: t.space[4],
-                  borderRadius: t.radius.card,
                   backgroundColor: t.colors.surfaceSunken,
                 },
               ]}
@@ -108,7 +105,7 @@ const PaymentResultSheet = ({ outcome, onClose, onRetry }: PaymentResultSheetPro
             </View>
           ) : null}
 
-          <View style={[styles.details, { gap: t.space[3] }]}>
+          <View style={[styles.details, styles.actions]}>
             {kind === 'failed' ? (
               <>
                 <AppButton label={ADD_MONEY_COPY.tryAgain} icon={RefreshCcw} onPress={onRetry} />
@@ -141,9 +138,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space[3],
   },
   value: {
     flexShrink: 1,
     textAlign: 'right',
   },
+  body: { gap: space[4] },
+  titles: { gap: space[2] },
+  detailBox: { gap: space[2], padding: space[4], borderRadius: radius.card },
+  actions: { gap: space[3] },
 });

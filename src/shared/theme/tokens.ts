@@ -2,6 +2,8 @@ import { StyleSheet, type TextStyle } from 'react-native';
 
 export const space = {
   0: 0,
+  // The tight gap between a title and its caption.
+  half: 2,
   1: 4,
   2: 8,
   3: 12,
@@ -23,14 +25,14 @@ export const layout = {
   minTouch: 44,
   hairline: StyleSheet.hairlineWidth,
   maxFontScale: 1.3,
-  // Auth top bar; the splash logo docks into its logo slot.
+  // The splash logo docks into this bar's logo slot.
   topBarHeight: 56,
   logoHeight: 28,
-  // Accent border on a selected card or choice (DESIGN.md "1.5 pt accent border").
+  // DESIGN.md "1.5 pt accent border".
   selectedBorder: 1.5,
 } as const;
 
-// DESIGN.md: lucide only, stroke 1.75, 20 inline and 24 in navigation; 16 for meta beside caption text.
+// DESIGN.md: lucide only, stroke 1.75.
 export const icon = {
   meta: 16,
   control: 20,
@@ -71,7 +73,7 @@ export type TypeVariant =
 type TypeSpec = { size: number; line: number; weight: FontWeightName; tracking?: number };
 
 export const TYPE_SCALE: Record<TypeVariant, TypeSpec> = {
-  // One big live figure per screen (Active Charging); tabular by the caller.
+  // One big live figure per screen (Active Charging).
   numeral: { size: 52, line: 58, weight: 'SemiBold', tracking: -1.2 },
   hero: { size: 30, line: 36, weight: 'SemiBold', tracking: -0.8 },
   display: { size: 34, line: 40, weight: 'SemiBold', tracking: -0.5 },
@@ -106,9 +108,9 @@ export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 export const motion = {
   spring: { damping: 20, stiffness: 220, mass: 1 },
   springSnappy: { damping: 16, stiffness: 320, mass: 0.8 },
-  // The tab bar highlight: quick, no overshoot past the next tab.
+  // No overshoot past the next tab.
   tabSpring: { damping: 26, stiffness: 340, mass: 0.7, overshootClamping: true },
-  // Bottom sheets: critically damped, settles cleanly with no overshoot.
+  // Critically damped: settles with no overshoot.
   sheetSpring: { damping: 80, stiffness: 500, overshootClamping: true },
   durationFast: 200,
   duration: 260,
@@ -116,7 +118,7 @@ export const motion = {
   stagger: 40,
   // Entrances past this step start together, so a long screen settles quickly.
   maxStaggerSteps: 5,
-  // Only the first screenful of a list rises in; rows mounted later by scrolling just appear.
+  // Rows mounted later by scrolling just appear.
   listAnimatedRows: 6,
   pressedScale: 0.97,
   pressedOpacity: 0.7,

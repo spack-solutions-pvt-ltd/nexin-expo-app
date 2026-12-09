@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Bell, MapPin } from 'lucide-react-native';
 
@@ -7,13 +7,12 @@ import { AppButton, AppText } from '@/shared/components';
 import PermissionCard from '../components/PermissionCard';
 import SetupLayout from '../components/SetupLayout';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { PERMISSIONS_COPY } from '../constants/setup.constants';
 import { usePermissionsSetup } from '../hooks/usePermissionsSetup';
 
 const PermissionsScreen = () => {
-  const t = useTheme();
   const perms = usePermissionsSetup();
 
   return (
@@ -23,7 +22,7 @@ const PermissionsScreen = () => {
       subtitle={PERMISSIONS_COPY.subtitle}
       footer={<AppButton label="Continue" onPress={perms.finish} />}
     >
-      <View style={{ gap: t.space[3] }}>
+      <View style={styles.list}>
         <PermissionCard
           icon={MapPin}
           title={PERMISSIONS_COPY.location.title}
@@ -40,7 +39,7 @@ const PermissionsScreen = () => {
           pending={perms.pending === 'notifications'}
           onAllow={() => perms.allow('notifications')}
         />
-        <View style={{ gap: t.space[1], paddingHorizontal: t.space[1], marginTop: t.space[2] }}>
+        <View style={styles.notes}>
           <AppText variant="caption" tone="secondary">
             {PERMISSIONS_COPY.locationNote}
           </AppText>
@@ -54,3 +53,8 @@ const PermissionsScreen = () => {
 };
 
 export default PermissionsScreen;
+
+const styles = StyleSheet.create({
+  list: { gap: space[3] },
+  notes: { gap: space[1], paddingHorizontal: space[1], marginTop: space[2] },
+});

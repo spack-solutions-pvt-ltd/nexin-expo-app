@@ -19,8 +19,7 @@ type ContactOtpOptions = {
   onVerified: (kind: ContactKind, contact: string) => void;
 };
 
-// The verify sheet: sends the code when it opens, verifies on the last digit, and allows a
-// resend after a 30 s cooldown. A 4xx on verify means a wrong or expired code.
+// A 4xx on verify means a wrong or expired code.
 export const useContactOtp = ({ onVerified }: ContactOtpOptions) => {
   const [target, setTarget] = useState<Target | null>(null);
   const [code, setCode] = useState('');

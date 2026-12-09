@@ -4,7 +4,7 @@ import { Pencil, Star, Trash2, type LucideIcon } from 'lucide-react-native';
 
 import { AppPressable, AppSheet, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { VEHICLES_COPY } from '../constants/vehicles.constants';
 
@@ -36,20 +36,18 @@ const Action = ({ icon: Icon, label, danger, onPress }: ActionProps) => {
       haptic="selection"
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.row, { gap: t.space[3], minHeight: t.layout.minTouch + t.space[1] }]}
+      style={[styles.row, styles.action]}
     >
       <View
         style={[
           styles.center,
+          styles.tile,
           {
-            width: t.space[8] + t.space[1],
-            height: t.space[8] + t.space[1],
-            borderRadius: t.radius.control,
             backgroundColor: danger ? t.colors.dangerSoft : t.colors.surfaceSunken,
           },
         ]}
       >
-        <Icon color={ink} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+        <Icon color={ink} size={icon.meta} strokeWidth={icon.stroke} />
       </View>
       <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily, color: ink }}>
         {label}
@@ -58,7 +56,6 @@ const Action = ({ icon: Icon, label, danger, onPress }: ActionProps) => {
   );
 };
 
-// Edit, Make primary (unless it already is) and Delete for one vehicle.
 const VehicleActionsSheet = ({
   open,
   title,
@@ -68,11 +65,9 @@ const VehicleActionsSheet = ({
   onMakePrimary,
   onDelete,
 }: VehicleActionsSheetProps) => {
-  const t = useTheme();
-
   return (
     <AppSheet open={open} onClose={onClose} title={title}>
-      <View style={{ gap: t.space[1] }}>
+      <View style={styles.list}>
         <Action icon={Pencil} label={VEHICLES_COPY.edit} onPress={onEdit} />
         {isPrimary ? null : (
           <Action icon={Star} label={VEHICLES_COPY.makePrimary} onPress={onMakePrimary} />
@@ -94,4 +89,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  action: { gap: space[3], minHeight: layout.minTouch + space[1] },
+  tile: { width: space[8] + space[1], height: space[8] + space[1], borderRadius: radius.control },
+  list: { gap: space[1] },
 });

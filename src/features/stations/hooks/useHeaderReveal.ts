@@ -12,8 +12,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 const TITLE_RISE = 8;
 
-// Over the hero the header is just floating buttons; past it, a solid bar with the title fades
-// in so nothing shows through behind it.
 export const useHeaderReveal = (revealAt: number, fadeDistance: number) => {
   const scrollY = useSharedValue(0);
   const [revealed, setRevealed] = useState(false);

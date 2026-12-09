@@ -10,7 +10,7 @@ type OtpFormOptions = {
   onWrongCode?: () => void;
 };
 
-// The screen owns the input ref: a ref in the result makes the React Compiler reject every read.
+// A ref in the result makes the React Compiler reject every read.
 export const useOtpForm = (
   type: ContactType,
   value: string,

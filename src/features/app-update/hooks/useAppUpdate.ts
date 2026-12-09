@@ -10,11 +10,8 @@ import { toast } from '@/shared/utils/toast';
 import { appUpdateApi } from '../api/appUpdate.api';
 import { BUSY_ROUTES, UPDATE_COPY } from '../constants/appUpdate.constants';
 
-// Ask the store again when the app comes back after this long.
 const RECHECK_MS = 60 * 60 * 1000;
 
-// Checks the store on launch and when the app returns (at most hourly). An optional update is
-// offered once per run; a forced one stays. It waits while a session or payment is on screen.
 export const useAppUpdate = () => {
   const pathname = usePathname();
   const request = useRequest(appUpdateApi.check);
@@ -34,7 +31,7 @@ export const useAppUpdate = () => {
     return () => sub.remove();
   }, [refetch]);
 
-  // Builds not installed from Google Play can't ask it; that's expected, not a failure.
+  // Builds not installed from Google Play can't ask it; that's expected.
   useEffect(() => {
     if (error) log.info('update check skipped', { error: String(error) });
   }, [error]);

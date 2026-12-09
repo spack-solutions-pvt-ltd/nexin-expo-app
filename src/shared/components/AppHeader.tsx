@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import AppBackButton from './AppBackButton';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 export const HEADER_BAR_HEIGHT = 44;
 
@@ -15,10 +15,8 @@ export type AppHeaderProps = {
 };
 
 const AppHeader = ({ title, back, right }: AppHeaderProps) => {
-  const t = useTheme();
-
   return (
-    <View style={[styles.bar, { height: HEADER_BAR_HEIGHT, paddingHorizontal: t.space[2] }]}>
+    <View style={styles.bar}>
       <View style={styles.side}>
         {back ? (
           <AppBackButton variant="plain" onPress={typeof back === 'function' ? back : undefined} />
@@ -35,7 +33,12 @@ const AppHeader = ({ title, back, right }: AppHeaderProps) => {
 export default AppHeader;
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center' },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: HEADER_BAR_HEIGHT,
+    paddingHorizontal: space[2],
+  },
   side: { width: 88, flexDirection: 'row', alignItems: 'center' },
   right: { justifyContent: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },

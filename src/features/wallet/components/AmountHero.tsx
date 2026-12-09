@@ -4,7 +4,7 @@ import { Wallet } from 'lucide-react-native';
 
 import { AppFade, AppQuickPicks, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -17,16 +17,12 @@ type AmountHeroProps = {
   balancePaise: number;
   error: string | null;
   minPaise: number;
-  // What the wallet will hold once this top-up lands; null until the amount is valid.
   afterPaise: number | null;
   quickAmountsPaise: number[];
   onChange: (text: string) => void;
   onPick: (amountPaise: number) => void;
 };
 
-// A white card with the balance card's soft brand wash: the label with the current balance,
-// the amount large and left-aligned with its symbol, a thin line (accent once typed, red with
-// the reason when not valid), the hint or the balance after top-up, then the quick amounts.
 const AmountHero = ({
   amountText,
   amountPaise,
@@ -46,35 +42,32 @@ const AmountHero = ({
     <View
       style={[
         styles.clip,
+        styles.card,
         {
-          gap: t.space[4],
-          padding: t.space[4],
-          borderRadius: t.radius.sheet,
-          borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
           backgroundColor: t.colors.surfaceRaised,
         },
       ]}
     >
       <AppFade id="amount-wash" color={t.colors.accent} from={0.12} to={0} top />
-      <View style={[styles.row, styles.between, { gap: t.space[3] }]}>
+      <View style={[styles.row, styles.between, styles.header]}>
         <AppText variant="caption" tone="secondary" style={styles.overline}>
           {ADD_MONEY_COPY.enterAmount}
         </AppText>
         <View
           accessible
           accessibilityLabel={`${ADD_MONEY_COPY.currentBalance} ${formatPaise(balancePaise)}`}
-          style={[styles.row, { gap: t.space[1] + t.space[1] / 2 }]}
+          style={[styles.row, styles.balance]}
         >
-          <Wallet color={t.colors.textTertiary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          <Wallet color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
           <AppText variant="caption" tone="secondary" tabular>
             {formatPaise(balancePaise)}
           </AppText>
         </View>
       </View>
 
-      <View style={{ gap: t.space[2] }}>
-        <View style={[styles.row, { gap: t.space[1] }]}>
+      <View style={styles.field}>
+        <View style={[styles.row, styles.amount]}>
           <AppText variant="display" tone={typed ? 'primary' : 'tertiary'}>
             {brand.currency.symbol}
           </AppText>
@@ -87,7 +80,7 @@ const AmountHero = ({
             returnKeyType="done"
             selectionColor={t.colors.accent}
             accessibilityLabel={ADD_MONEY_COPY.placeholder}
-            maxFontSizeMultiplier={t.layout.maxFontScale}
+            maxFontSizeMultiplier={layout.maxFontScale}
             style={[
               t.type.display,
               t.tabularNums,
@@ -96,7 +89,7 @@ const AmountHero = ({
             ]}
           />
         </View>
-        <View style={{ height: 1.5, borderRadius: 1, backgroundColor: line }} />
+        <View style={[styles.underline, { backgroundColor: line }]} />
         {error ? (
           <AppText variant="caption" style={{ color: t.colors.dangerText }}>
             {error}
@@ -151,4 +144,15 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
+  card: {
+    gap: space[4],
+    padding: space[4],
+    borderRadius: radius.sheet,
+    borderWidth: layout.hairline,
+  },
+  header: { gap: space[3] },
+  balance: { gap: space[1] + space.half },
+  field: { gap: space[2] },
+  amount: { gap: space[1] },
+  underline: { height: 1.5, borderRadius: 1 },
 });

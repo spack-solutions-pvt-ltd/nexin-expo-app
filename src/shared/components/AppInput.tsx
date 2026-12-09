@@ -14,7 +14,11 @@ import Animated, {
 
 import AppText from './AppText';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
+
+// The padding gives the ring width back so text doesn't shift on focus.
+const RING = 1.5;
+const LARGE_HEIGHT = 56;
 
 export type AppInputProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   label?: string;
@@ -51,7 +55,7 @@ const AppInput = ({
   const strong = error ? c.danger : c.accent;
   const strongOff = withAlpha(strong, 0);
   const active = focused || !!error;
-  // No lineHeight on a one-line TextInput: iOS then draws the text low and clips descenders.
+  // No lineHeight on a one-line TextInput: iOS draws the text low and clips it.
   const textStyle = [
     { ...(large ? t.type.headline : t.type.body), lineHeight: undefined },
     large && t.tabularNums,
@@ -79,7 +83,7 @@ const AppInput = ({
   }));
 
   return (
-    <View style={{ gap: t.space[2] }}>
+    <View style={styles.wrap}>
       {label ? (
         <AppText variant="subhead" tone="secondary">
           {label}
@@ -88,27 +92,24 @@ const AppInput = ({
       <Animated.View
         style={[
           styles.field,
-          {
-            height: large ? 56 : t.layout.inputHeight,
-            borderRadius: t.radius.control,
-            borderWidth: 1.5,
-            backgroundColor: c.surfaceSunken,
-            opacity: editable ? 1 : 0.6,
-            paddingHorizontal: t.space[4] - 1.5,
-            gap: t.space[3],
-          },
+          large ? styles.large : styles.regular,
+          { backgroundColor: c.surfaceSunken, opacity: editable ? 1 : 0.6 },
           field,
         ]}
       >
         {Icon ? (
-          <Icon color={focused ? c.accentText : c.textTertiary} size={20} strokeWidth={1.75} />
+          <Icon
+            color={focused ? c.accentText : c.textTertiary}
+            size={icon.control}
+            strokeWidth={icon.stroke}
+          />
         ) : null}
         {prefix ? (
-          <View style={[styles.prefix, { gap: t.space[3] }]}>
+          <View style={styles.prefix}>
             <AppText variant={large ? 'headline' : 'body'} tone="secondary" tabular>
               {prefix}
             </AppText>
-            <View style={[styles.divider, { backgroundColor: c.borderStrong, height: 20 }]} />
+            <View style={[styles.divider, { backgroundColor: c.borderStrong }]} />
           </View>
         ) : null}
         <TextInput
@@ -150,8 +151,18 @@ const AppInput = ({
 export default AppInput;
 
 const styles = StyleSheet.create({
-  field: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { gap: space[2] },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.control,
+    borderWidth: RING,
+    paddingHorizontal: space[4] - RING,
+    gap: space[3],
+  },
+  regular: { height: layout.inputHeight },
+  large: { height: LARGE_HEIGHT },
   input: { flex: 1, paddingVertical: 0 },
-  prefix: { flexDirection: 'row', alignItems: 'center' },
-  divider: { width: 1 },
+  prefix: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  divider: { width: 1, height: space[5] },
 });

@@ -38,8 +38,7 @@ export const profileApi = {
     await api.post(ENDPOINTS.PROFILE.VERIFY_OTP, { contact, otp });
   },
 
-  // TODO(backend): unconfirmed endpoint and OTP re-check (OPEN_QUESTIONS #19); not called while
-  // DELETE_ACCOUNT_API_ENABLED is off.
+  // TODO(backend): unconfirmed endpoint and OTP re-check (OPEN_QUESTIONS #19).
   deleteAccount: async (): Promise<void> => {
     await api.delete(ENDPOINTS.PROFILE.DELETE);
   },

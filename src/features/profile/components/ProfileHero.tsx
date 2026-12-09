@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { PROFILE_COPY } from '../constants/profile.constants';
 
@@ -16,11 +16,8 @@ type ProfileHeroProps = {
   onEdit: () => void;
 };
 
-// The account card: initials, name, email (or a quiet "No email provided") and phone, with the
-// edit button. Plain white, sitting on the screen's brand wash.
 const ProfileHero = ({ name, initials, email, phone, onEdit }: ProfileHeroProps) => {
   const t = useTheme();
-  const avatar = t.space[12];
 
   return (
     <View
@@ -28,32 +25,18 @@ const ProfileHero = ({ name, initials, email, phone, onEdit }: ProfileHeroProps)
         styles.card,
         styles.row,
         {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
           borderColor: t.colors.border,
           backgroundColor: t.colors.surfaceRaised,
         },
       ]}
     >
-      <View
-        style={[
-          styles.center,
-          {
-            width: avatar,
-            height: avatar,
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors.accentSoft,
-          },
-        ]}
-      >
+      <View style={[styles.center, styles.avatar, { backgroundColor: t.colors.accentSoft }]}>
         <AppText variant="headline" tone="accent">
           {initials || '·'}
         </AppText>
       </View>
 
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
+      <View style={[styles.grow, styles.tight]}>
         <AppText
           variant="subhead"
           numberOfLines={1}
@@ -74,22 +57,19 @@ const ProfileHero = ({ name, initials, email, phone, onEdit }: ProfileHeroProps)
       <AppPressable
         onPress={onEdit}
         haptic="light"
-        hitSlop={t.space[2]}
+        hitSlop={space[2]}
         accessibilityRole="button"
         accessibilityLabel={PROFILE_COPY.editProfile}
         style={[
           styles.center,
+          styles.edit,
           {
-            width: t.space[8] + t.space[1],
-            height: t.space[8] + t.space[1],
-            borderRadius: t.radius.pill,
-            borderWidth: t.layout.hairline,
             borderColor: t.colors.border,
             backgroundColor: t.colors.surface,
           },
         ]}
       >
-        <Pencil color={t.colors.textPrimary} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+        <Pencil color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
       </AppPressable>
     </View>
   );
@@ -100,6 +80,10 @@ export default ProfileHero;
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
+    gap: space[3],
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
   },
   row: {
     flexDirection: 'row',
@@ -111,5 +95,13 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
+  },
+  avatar: { width: space[12], height: space[12], borderRadius: radius.pill },
+  tight: { gap: space.half },
+  edit: {
+    width: space[8] + space[1],
+    height: space[8] + space[1],
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
   },
 });

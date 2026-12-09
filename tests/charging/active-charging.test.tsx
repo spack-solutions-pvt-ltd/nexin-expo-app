@@ -38,6 +38,21 @@ jest.mock('@/features/charging/api/charging.api', () => ({
 const getSession = jest.mocked(chargingApi.getSession);
 const replace = () =>
   jest.requireMock<{ router: { replace: jest.Mock } }>('expo-router').router.replace;
+const TILE =
+  /^(Amount|Energy consumed|Power offered|Elapsed|Initial charge|EV demand|Started time), /;
+// Cards that share a parent sit on one row.
+const rowsOf = (cards: ReturnType<typeof screen.getAllByLabelText>) => {
+  const rows: unknown[] = [];
+  const sizes: number[] = [];
+  cards.forEach(card => {
+    const index = rows.indexOf(card.parent);
+    if (index === -1) {
+      rows.push(card.parent);
+      sizes.push(1);
+    } else sizes[index] += 1;
+  });
+  return sizes;
+};
 const SUMMARY = { pathname: '/(app)/charging/[sessionId]/summary', params: { sessionId: 'S-77' } };
 const stopCharging = jest.mocked(chargingApi.stopCharging);
 const { useKeepAwake } = jest.requireMock<{ useKeepAwake: jest.Mock }>('expo-keep-awake');
@@ -48,6 +63,9 @@ const session = (
     status?: number;
     batteryPercentage?: number | null;
     targetKwh?: number | null;
+    startSoc?: number | null;
+    powerOffered?: number | null;
+    currentImportEv?: number | null;
   } = {},
 ) =>
   toActiveSession(
@@ -61,7 +79,7 @@ const session = (
         totalWh: over.totalWh ?? 4250,
         calcPrice: 18.99,
         calcTaxPercent: 18,
-        startSoc: 35,
+        startSoc: over.startSoc === undefined ? 35 : over.startSoc,
         targetKwh: over.targetKwh === undefined ? 8.93 : over.targetKwh,
         charger: {
           powerType: 'DC',
@@ -72,8 +90,8 @@ const session = (
       connectorDetails: [{ portType: 'CCS2' }],
       latestTransactionDetail: {
         batteryPercentage: over.batteryPercentage === undefined ? 52 : over.batteryPercentage,
-        powerOffered: 24.6,
-        currentImportEv: 61,
+        powerOffered: over.powerOffered === undefined ? 24.6 : over.powerOffered,
+        currentImportEv: over.currentImportEv === undefined ? 61 : over.currentImportEv,
       },
     },
     'S-77',
@@ -137,6 +155,55 @@ describe('Active Charging', () => {
     expect(screen.queryByLabelText(/^Started time, /)).toBeNull();
     expect(screen.getByText('Updates live from the charger')).toBeTruthy();
     expect(useKeepAwake).toHaveBeenCalled();
+  });
+
+  it('cards: empty values dropped, six at most, two to a row', async () => {
+    await open();
+    await screen.findByLabelText('52%, Battery level');
+
+    const cards = screen.getAllByLabelText(TILE);
+    expect(cards.map(card => card.props.accessibilityLabel.split(',')[0])).toEqual([
+      'Amount',
+      'Energy consumed',
+      'Power offered',
+      'Elapsed',
+      'Initial charge',
+      'EV demand',
+    ]);
+    expect(rowsOf(cards)).toEqual([2, 2, 2]);
+  });
+
+  it('cards: with power, demand and start battery missing, four cards in two rows', async () => {
+    getSession.mockResolvedValue(
+      session({ startSoc: null, powerOffered: null, currentImportEv: null }),
+    );
+    await open();
+    await screen.findByLabelText('52%, Battery level');
+
+    const cards = screen.getAllByLabelText(TILE);
+    expect(cards.map(card => card.props.accessibilityLabel.split(',')[0])).toEqual([
+      'Amount',
+      'Energy consumed',
+      'Elapsed',
+      'Started time',
+    ]);
+    expect(rowsOf(cards)).toEqual([2, 2]);
+  });
+
+  it('cards: an odd count leaves the last card on its own row', async () => {
+    getSession.mockResolvedValue(session({ powerOffered: null, currentImportEv: null }));
+    await open();
+    await screen.findByLabelText('52%, Battery level');
+
+    const cards = screen.getAllByLabelText(TILE);
+    expect(cards.map(card => card.props.accessibilityLabel.split(',')[0])).toEqual([
+      'Amount',
+      'Energy consumed',
+      'Elapsed',
+      'Initial charge',
+      'Started time',
+    ]);
+    expect(rowsOf(cards)).toEqual([2, 2, 1]);
   });
 
   it('an amount limit: the limit on the Amount card and the connector in the subtitle', async () => {

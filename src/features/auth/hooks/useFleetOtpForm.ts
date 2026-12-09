@@ -11,8 +11,7 @@ type FleetOtpFormOptions = {
   onWrongCode?: () => void;
 };
 
-// Verify only stores the fleet tokens: the guard sends the driver to "/", which loads the
-// driver and opens fleet home.
+// Verify only stores the tokens; "/" then loads the driver and opens fleet home.
 export const useFleetOtpForm = (
   contact: string,
   driverId: string,

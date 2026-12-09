@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
+import { radius, space, useTheme } from '@/shared/theme';
 
 import { SCAN_FRAME_RATIO } from '../constants/charging.constants';
 
@@ -34,20 +34,13 @@ const ScanFrame = ({ below }: ScanFrameProps) => {
           {CORNERS.map((corner, i) => (
             <View
               key={i}
-              style={[
-                styles.corner,
-                corner,
-                { borderColor: t.colors.accent, borderRadius: t.radius.control / 2 },
-              ]}
+              style={[styles.corner, corner, styles.cornerRound, { borderColor: t.colors.accent }]}
             />
           ))}
         </View>
         <View style={[styles.grow, shade]} />
       </View>
-      <View
-        style={[styles.grow, shade, { paddingTop: t.space[5], paddingHorizontal: t.space[6] }]}
-        pointerEvents="box-none"
-      >
+      <View style={[styles.grow, shade, styles.below]} pointerEvents="box-none">
         {below}
       </View>
     </View>
@@ -60,4 +53,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   row: { flexDirection: 'row' },
   corner: { position: 'absolute', width: CORNER, height: CORNER },
+  cornerRound: { borderRadius: radius.control / 2 },
+  below: { paddingTop: space[5], paddingHorizontal: space[6] },
 });

@@ -18,7 +18,7 @@ const POINTS = 48;
 
 type Point = [number, number];
 
-// Wobbly closed ring as a smooth Catmull-Rom curve. Neighbouring rings use close phases so they never cross.
+// Neighbouring rings use close phases so they never cross.
 function ring(cx: number, cy: number, r: number, phase: number): string {
   const pts: Point[] = Array.from({ length: POINTS }, (_, i) => {
     const a = (i / POINTS) * Math.PI * 2;
@@ -36,7 +36,6 @@ function ring(cx: number, cy: number, r: number, phase: number): string {
   return `${d}Z`;
 }
 
-// Flat topographic lines from the top-right corner; they slowly turn and breathe, and fade out by mid screen.
 const AppContourBackground = () => {
   const t = useTheme();
   const { width, height } = useWindowDimensions();

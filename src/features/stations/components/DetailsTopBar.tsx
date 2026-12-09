@@ -14,9 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppGlass, AppPressable, AppText } from '@/shared/components';
 
-import { mapTopBarHeight } from './MapTopBar';
+import { MAP_TOP_BAR_HEIGHT } from './MapTopBar';
 
-import { useTheme, type Theme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { DETAILS_COPY } from '../constants/stations.constants';
 
@@ -41,11 +41,11 @@ type GlassButtonProps = {
 
 const POP_SCALE = 1.3;
 
-// Status bar plus the capsule row: where scrolled content must stop.
-export const topBarSpace = (t: Theme, topInset: number) =>
-  topInset + t.space[2] + mapTopBarHeight(t) + t.space[2];
+// Where scrolled content must stop.
+export const topBarSpace = (topInset: number) =>
+  topInset + space[2] + MAP_TOP_BAR_HEIGHT + space[2];
 
-// The map's glass style, one circle per action so a photo shows between them.
+// One circle per action so a photo shows between them.
 const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) => {
   const t = useTheme();
   const color = active ? t.colors.danger : t.colors.textPrimary;
@@ -53,7 +53,7 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
   const pop = useSharedValue(1);
   const wasActive = useRef(active);
 
-  // A quick bounce when it turns on (the heart), not on first paint or when it turns off.
+  // Bounce only when it turns on, not on first paint.
   useEffect(() => {
     const turnedOn = active && !wasActive.current;
     wasActive.current = active;
@@ -66,14 +66,14 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
 
   return (
-    <AppGlass radius={t.radius.pill} appearance="light">
+    <AppGlass radius={radius.pill} appearance="light">
       <AppPressable
         onPress={onPress}
         haptic="light"
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={active === undefined ? undefined : { selected: active }}
-        style={[styles.center, { width: t.layout.minTouch, height: t.layout.minTouch }]}
+        style={[styles.center, styles.button]}
       >
         <Animated.View style={iconStyle}>
           <Icon
@@ -88,8 +88,7 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
   );
 };
 
-// Floats over the hero; once scrolled past it a solid bar (status bar included) fades in with
-// the station name and address, so nothing scrolls visibly behind the buttons.
+// Past the hero a solid bar fades in, so nothing scrolls visibly behind the buttons.
 const DetailsTopBar = ({
   title,
   subtitle,
@@ -105,30 +104,19 @@ const DetailsTopBar = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { height: topBarSpace(t, insets.top) }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { height: topBarSpace(insets.top) }]}>
       <Animated.View
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          {
-            backgroundColor: t.colors.surface,
-            borderBottomWidth: t.layout.hairline,
-            borderBottomColor: t.colors.border,
-          },
+          styles.bar,
+          { backgroundColor: t.colors.surface, borderBottomColor: t.colors.border },
           barStyle,
         ]}
       />
       <View
         pointerEvents="box-none"
-        style={[
-          styles.row,
-          {
-            gap: t.space[3],
-            marginTop: insets.top + t.space[2],
-            height: mapTopBarHeight(t),
-            paddingHorizontal: t.space[4],
-          },
-        ]}
+        style={[styles.row, styles.buttons, { marginTop: insets.top + space[2] }]}
       >
         <GlassButton icon={ChevronLeft} label={DETAILS_COPY.back} onPress={onBack} />
         <Animated.View style={[styles.grow, titleStyle]} pointerEvents="none">
@@ -136,17 +124,8 @@ const DetailsTopBar = ({
             {title ?? ''}
           </AppText>
           {subtitle ? (
-            <View style={[styles.row, { gap: t.space[1] + t.space[1] / 2 }]}>
-              {statusColor ? (
-                <View
-                  style={{
-                    width: t.space[2],
-                    height: t.space[2],
-                    borderRadius: t.radius.pill,
-                    backgroundColor: statusColor,
-                  }}
-                />
-              ) : null}
+            <View style={[styles.row, styles.status]}>
+              {statusColor ? <View style={[styles.dot, { backgroundColor: statusColor }]} /> : null}
               <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
                 {subtitle}
               </AppText>
@@ -186,6 +165,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  bar: { borderBottomWidth: layout.hairline },
+  buttons: { gap: space[3], height: MAP_TOP_BAR_HEIGHT, paddingHorizontal: space[4] },
+  button: { width: layout.minTouch, height: layout.minTouch },
+  status: { gap: space[1] + space.half },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
   grow: {
     flex: 1,
   },

@@ -6,13 +6,10 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
-// Share of the scroll distance the hero lags behind, so it drifts away slower than the page.
 const PARALLAX = 0.4;
-// Share of the hero scrolled away before it starts fading out under the header.
 const FADE_FROM = 0.35;
 
-// The hero drifts up slower than the content and fades as it leaves, and stretches when the page is
-// pulled down past the top (iOS bounce), keeping its top edge pinned.
+// Stretches on the iOS bounce, keeping its top edge pinned.
 export const useHeroParallax = (scrollY: SharedValue<number>, height: number) => {
   const reduceMotion = useReducedMotion();
 

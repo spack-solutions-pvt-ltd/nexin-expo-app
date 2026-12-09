@@ -14,7 +14,7 @@ import { AppFade, AppGlass, AppText } from '@/shared/components';
 import StationScene from './StationScene';
 import StatusDot from './StatusDot';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { DETAILS_COPY, pageLabel } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
@@ -26,7 +26,7 @@ type StationHeroProps = {
   page: number;
   width: number;
   height: number;
-  // How far the page's rounded sheet rises over the bottom of the hero.
+  // How far the page's rounded sheet rises over the hero.
   overlap: number;
   onPageChange: (page: number) => void;
   onImageError: (url: string) => void;
@@ -37,8 +37,7 @@ const BASE_SCRIM = 0.3;
 const DOT = 6;
 const ACTIVE_DOT = 18;
 
-// Edge-to-edge photos (or the brand illustration on a layered accent wash). The page rises over
-// its base as a rounded sheet, so the glass status chip and photo dots float just above it.
+// Photos, or the brand illustration when there are none.
 const StationHero = ({
   station,
   images,
@@ -54,7 +53,7 @@ const StationHero = ({
   const hasPhoto = images.length > 0;
   const many = images.length > 1;
   const statusColor = t.colors.connector[pinColorKey(station.status)];
-  const floatBottom = overlap + t.space[3];
+  const floatBottom = overlap + space[3];
 
   const onPageEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     onPageChange(Math.round(event.nativeEvent.contentOffset.x / width));
@@ -105,20 +104,17 @@ const StationHero = ({
                 height: width * 0.9,
                 left: width * 0.05,
                 top: height * 0.1,
-                borderRadius: t.radius.pill,
                 backgroundColor: withAlpha(t.colors.surface, 0.55),
               },
             ]}
           />
-          <View
-            style={[styles.fill, { top: insets.top + t.space[12], bottom: overlap + t.space[2] }]}
-          >
+          <View style={[styles.fill, { top: insets.top + space[12], bottom: overlap + space[2] }]}>
             <StationScene />
           </View>
         </View>
       )}
 
-      <View style={[styles.top, { height: insets.top + t.space[12] * 2 }]} pointerEvents="none">
+      <View style={[styles.top, { height: insets.top + space[12] * 2 }]} pointerEvents="none">
         <AppFade
           id={`hero-top-${station.id}`}
           color={hasPhoto ? t.colors.textPrimary : t.colors.bg}
@@ -138,20 +134,9 @@ const StationHero = ({
         </View>
       ) : null}
 
-      <View
-        pointerEvents="none"
-        style={[
-          styles.float,
-          { left: t.space[4], right: t.space[4], bottom: floatBottom, gap: t.space[2] },
-        ]}
-      >
-        <AppGlass radius={t.radius.pill} appearance="light">
-          <View
-            style={[
-              styles.row,
-              { gap: t.space[2], height: t.space[8], paddingHorizontal: t.space[3] },
-            ]}
-          >
+      <View pointerEvents="none" style={[styles.float, { bottom: floatBottom }]}>
+        <AppGlass radius={radius.pill} appearance="light">
+          <View style={[styles.row, styles.pill, styles.statusPill]}>
             <StatusDot color={statusColor} glow live={station.status === 'available'} />
             <AppText variant="caption" style={{ fontFamily: t.type.headline.fontFamily }}>
               {station.rawStatus || STATUS_LABEL[station.status]}
@@ -160,25 +145,25 @@ const StationHero = ({
         </AppGlass>
 
         {many ? (
-          <AppGlass radius={t.radius.pill} appearance="light">
+          <AppGlass radius={radius.pill} appearance="light">
             <View
               accessible
               accessibilityLabel={pageLabel(page + 1, images.length)}
-              style={[
-                styles.row,
-                { gap: t.space[1], height: t.space[8], paddingHorizontal: t.space[3] },
-              ]}
+              style={[styles.row, styles.pill, styles.pagePill]}
             >
               {images.map((url, index) => (
                 <View
                   key={url}
-                  style={{
-                    width: index === page ? ACTIVE_DOT : DOT,
-                    height: DOT,
-                    borderRadius: t.radius.pill,
-                    backgroundColor:
-                      index === page ? t.colors.textPrimary : withAlpha(t.colors.textPrimary, 0.25),
-                  }}
+                  style={[
+                    styles.dot,
+                    {
+                      width: index === page ? ACTIVE_DOT : DOT,
+                      backgroundColor:
+                        index === page
+                          ? t.colors.textPrimary
+                          : withAlpha(t.colors.textPrimary, 0.25),
+                    },
+                  ]}
                 />
               ))}
             </View>
@@ -199,7 +184,12 @@ const styles = StyleSheet.create({
   },
   glow: {
     position: 'absolute',
+    borderRadius: radius.pill,
   },
+  pill: { height: space[8], paddingHorizontal: space[3] },
+  statusPill: { gap: space[2] },
+  pagePill: { gap: space[1] },
+  dot: { height: DOT, borderRadius: radius.pill },
   top: {
     position: 'absolute',
     top: 0,
@@ -214,6 +204,9 @@ const styles = StyleSheet.create({
   },
   float: {
     position: 'absolute',
+    left: space[4],
+    right: space[4],
+    gap: space[2],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

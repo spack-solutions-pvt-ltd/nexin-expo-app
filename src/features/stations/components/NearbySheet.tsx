@@ -23,7 +23,7 @@ import { AppChip, AppEmptyState, AppPressable, AppText } from '@/shared/componen
 
 import StationListCard from './StationListCard';
 
-import { useTheme, type Theme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
 import { useNearbyFilter } from '../hooks/useNearbyFilter';
@@ -43,7 +43,7 @@ type NearbySheetProps = {
   onDirections: (station: NearbyStation) => void;
   onViewAll: () => void;
   onClearFilters: () => void;
-  // 0 at the peek, 1 when opened: the map fades its floating controls with it.
+  // 0 at the peek, 1 when opened; the map fades its controls with it.
   animatedIndex?: SharedValue<number>;
 };
 
@@ -51,7 +51,7 @@ const LINE = 2;
 const LINE_MS = 1100;
 const BUTTON = 40;
 
-export const nearbySheetPeek = (t: Theme) => t.space[12] * 2 + t.space[8];
+export const NEARBY_SHEET_PEEK = space[12] * 2 + space[8];
 
 const CHIPS: { key: keyof NearbyFilter; label: string }[] = [
   { key: 'available', label: MAP_COPY.chipAvailable },
@@ -59,25 +59,21 @@ const CHIPS: { key: keyof NearbyFilter; label: string }[] = [
   { key: 'dc', label: MAP_COPY.chipDc },
 ];
 
-// Solid on both platforms: a blur over the live map redraws on every frame while panning.
+// Solid: a blur over the live map redraws on every frame while panning.
 const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
   const t = useTheme();
   return (
     <View
       style={[
         style,
-        {
-          borderRadius: t.radius.sheet,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.sheet,
-        },
+        styles.background,
+        { borderColor: t.colors.border, backgroundColor: t.colors.sheet },
       ]}
     />
   );
 };
 
-// A thin line that sweeps under the header while the list refreshes, so nothing moves.
+// Sweeps under the header while refreshing, so nothing moves.
 const RefreshLine = ({ active }: { active: boolean }) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -96,7 +92,6 @@ const RefreshLine = ({ active }: { active: boolean }) => {
     return () => cancelAnimation(sweep);
   }, [active, reduceMotion, sweep]);
 
-  // A third of the track, sweeping from off the left edge to off the right one.
   const bar = useAnimatedStyle(() => ({
     transform: [{ translateX: -width * 0.3 + sweep.get() * width * 1.3 }],
   }));
@@ -106,22 +101,10 @@ const RefreshLine = ({ active }: { active: boolean }) => {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       onLayout={event => setWidth(event.nativeEvent.layout.width)}
-      style={[
-        styles.line,
-        { height: LINE, marginHorizontal: t.layout.screenPadding, opacity: active ? 1 : 0 },
-      ]}
+      style={[styles.line, { opacity: active ? 1 : 0 }]}
     >
       <Animated.View
-        style={[
-          styles.sweep,
-          bar,
-          {
-            width: width * 0.3,
-            height: LINE,
-            borderRadius: t.radius.pill,
-            backgroundColor: t.colors.accent,
-          },
-        ]}
+        style={[styles.sweep, bar, { width: width * 0.3, backgroundColor: t.colors.accent }]}
       />
     </View>
   );
@@ -152,7 +135,7 @@ const NearbySheet = ({
   }, [collapsed]);
 
   const empty = () => {
-    // Minimal: the heading and the sweeping line say it's loading; no placeholder cards.
+    // The heading and the sweeping line say it's loading; no placeholder cards.
     if (loading) return undefined;
     if (chips.active) {
       return (
@@ -181,8 +164,8 @@ const NearbySheet = ({
     <BottomSheet
       ref={ref}
       index={0}
-      // Peek, half (map and list together) and full (up to the search bar, via topInset).
-      snapPoints={[nearbySheetPeek(t), '50%', '100%']}
+      // Full goes up to the search bar, via topInset.
+      snapPoints={[NEARBY_SHEET_PEEK, '50%', '100%']}
       enableDynamicSizing={false}
       animationConfigs={animationConfigs}
       animatedIndex={animatedIndex}
@@ -191,14 +174,10 @@ const NearbySheet = ({
       bottomInset={bottomInset}
       onChange={index => index > 0 && onExpand()}
       backgroundComponent={SheetBackground}
-      handleIndicatorStyle={{
-        width: t.space[8] + t.space[1],
-        height: t.space[1] + 1,
-        backgroundColor: t.colors.borderStrong,
-      }}
+      handleIndicatorStyle={[styles.handle, { backgroundColor: t.colors.borderStrong }]}
     >
-      <View style={{ gap: t.space[3], paddingBottom: t.space[3] }}>
-        <View style={[styles.row, { gap: t.space[3], paddingHorizontal: t.layout.screenPadding }]}>
+      <View style={styles.header}>
+        <View style={[styles.row, styles.headingRow]}>
           <AppText
             variant="headline"
             accessibilityRole="header"
@@ -215,8 +194,6 @@ const NearbySheet = ({
             style={[
               styles.button,
               {
-                borderRadius: t.radius.pill,
-                borderWidth: t.layout.hairline,
                 borderColor: t.colors.borderStrong,
                 backgroundColor: t.colors.surfaceRaised,
               },
@@ -224,15 +201,15 @@ const NearbySheet = ({
           >
             <ArrowUpRight
               color={t.colors.textPrimary}
-              size={t.icon.control}
-              strokeWidth={t.icon.stroke}
+              size={icon.control}
+              strokeWidth={icon.stroke}
             />
           </AppPressable>
         </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: t.space[2], paddingHorizontal: t.layout.screenPadding }}
+          contentContainerStyle={styles.chips}
         >
           {CHIPS.map(chip => (
             <AppChip
@@ -259,16 +236,10 @@ const NearbySheet = ({
         )}
         ListEmptyComponent={empty()}
         showsVerticalScrollIndicator={false}
-        // A short list: render it all at once, nothing mounts or fades in mid-scroll.
+        // A short list: render it all at once, nothing mounts mid-scroll.
         initialNumToRender={10}
         windowSize={5}
-        contentContainerStyle={{
-          gap: t.space[2] + t.space[1] / 2,
-          paddingTop: t.space[1],
-          paddingHorizontal: t.layout.screenPadding,
-          // The sheet already ends above the tab bar (bottomInset), so only breathing room here.
-          paddingBottom: t.space[4],
-        }}
+        contentContainerStyle={styles.list}
       />
     </BottomSheet>
   );
@@ -284,11 +255,25 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
-  line: { overflow: 'hidden' },
-  sweep: { position: 'absolute', top: 0, left: 0 },
+  background: { borderRadius: radius.sheet, borderWidth: layout.hairline },
+  line: { overflow: 'hidden', height: LINE, marginHorizontal: layout.screenPadding },
+  sweep: { position: 'absolute', top: 0, left: 0, height: LINE, borderRadius: radius.pill },
+  handle: { width: space[8] + space[1], height: space[1] + 1 },
+  header: { gap: space[3], paddingBottom: space[3] },
+  headingRow: { gap: space[3], paddingHorizontal: layout.screenPadding },
+  chips: { gap: space[2], paddingHorizontal: layout.screenPadding },
+  list: {
+    gap: space[2] + space.half,
+    paddingTop: space[1],
+    paddingHorizontal: layout.screenPadding,
+    // The sheet already ends above the tab bar (bottomInset).
+    paddingBottom: space[4],
+  },
   button: {
     width: BUTTON,
     height: BUTTON,
+    borderRadius: radius.pill,
+    borderWidth: layout.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },

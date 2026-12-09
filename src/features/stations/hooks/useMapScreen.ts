@@ -43,7 +43,7 @@ export const useMapScreen = () => {
   const { location, locating, locate, permission, readFailed } = useUserLocation();
   const center: Coordinates = location ?? DEFAULT_REGION;
   const [gaveUp, setGaveUp] = useState(false);
-  // Location first: the map opens once it knows where the user is (or that it can't).
+  // The map opens once it knows where the user is (or that it can't).
   const located = location !== null || permission === 'off' || readFailed || gaveUp;
 
   useEffect(() => {
@@ -68,8 +68,7 @@ export const useMapScreen = () => {
     mapRef.current?.animateToRegion(region, PAN_DURATION_MS);
   }, []);
 
-  // The map opens on the user when the fix came first; when it came late (after the wait), move
-  // there once. Waits for the map: an animation sent before it is ready is dropped.
+  // A late fix moves the map once; animations sent before the map is ready are dropped.
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;
@@ -119,7 +118,7 @@ export const useMapScreen = () => {
 
   return {
     mapRef,
-    // Read once by the map when it mounts (after `located`), so a later fix doesn't move it.
+    // Read once on mount, so a later fix doesn't move the map.
     initialRegion,
     located,
     mapItems: clusters.items,

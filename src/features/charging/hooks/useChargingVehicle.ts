@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { useFocusEffect } from 'expo-router';
+import { useEffect, useState } from 'react';
 
 import { sortVehicles, vehiclesApi, type Vehicle } from '@/features/vehicles';
 
-import { useRequest } from '@/core/request';
+import { useRefocus, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { CHARGING_COPY } from '../constants/charging.constants';
@@ -15,18 +13,9 @@ export const useChargingVehicle = () => {
   const request = useRequest(loadVehicles);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const firstFocus = useRef(true);
   const { refetch, error } = request;
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void refetch();
-    }, [refetch]),
-  );
+  useRefocus(refetch);
 
   useEffect(() => {
     if (error) toast.error(CHARGING_COPY.vehiclesError);

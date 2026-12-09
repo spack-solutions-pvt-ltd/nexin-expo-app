@@ -9,10 +9,9 @@ export const FLEET_ID_PATTERN = /^[A-Za-z0-9-]+$/;
 export const OTP_RESEND_SECONDS = 30;
 export const SESSION_CHECK_TIMEOUT_MS = 25_000;
 export const LOGOUT_TIMEOUT_MS = 8_000;
-// Matches the dialog's fade-out, so Login replaces the screen only after the dialog is gone.
+// Matches the dialog's fade-out, so Login replaces it only once it is gone.
 export const LOGOUT_DIALOG_EXIT_MS = 220;
 
-// screen-audit 6.2, with the audit's fix: "Log out" as the verb, not "Logout".
 export const LOGOUT_COPY = {
   title: 'Log out?',
   message: 'Are you sure you want to log out of your account?',
@@ -20,7 +19,7 @@ export const LOGOUT_COPY = {
   cancel: 'Cancel',
 } as const;
 
-// Same key and value the old app wrote, so existing installs skip onboarding.
+// Same value the old app wrote, so existing installs skip onboarding.
 export const ONBOARDING_DONE_VALUE = 'completed';
 
 export const SETUP_STEPS = [
@@ -36,8 +35,7 @@ export const START_HREF = {
   profile: '/(setup)/profile',
   vehicle: '/(setup)/vehicle',
   permissions: '/(setup)/permissions',
-  // Not (tabs)/index: groups add nothing to the URL, so that would also be "/" and clash with
-  // the root StartRedirect; a guard redirect to "/" from inside (app) then looped forever.
+  // Not (tabs)/index: that would also be "/" and loop the guard redirect.
   home: '/(app)/(tabs)/home',
   fleet: '/(fleet)/fleet',
 } as const satisfies Record<StartRoute, Href>;
@@ -70,8 +68,6 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   },
 ];
 
-// screen-audit 7.1 and 7.2. The OTP timer says "Resend in", as on the consumer OTP: the old
-// "Code expires in" was the resend cooldown, not an expiry.
 export const FLEET_LOGIN_COPY = {
   badge: 'Fleet Operator',
   title: 'Fleet Operator Login',

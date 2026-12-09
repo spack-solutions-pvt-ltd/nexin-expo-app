@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { usePagedRequest, useRefocus } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
@@ -22,89 +22,50 @@ import { distanceKm } from '../utils/geo';
 import { hasMorePages } from '../utils/list';
 import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
-type Extra = { key: string; items: FavouriteStation[]; page: number; hasMore: boolean };
+const showLoadMoreError = () => toast.error(FAVOURITES_COPY.loadMoreError);
 
-// Saved stations a page at a time with a debounced search. Coming back to the screen reloads
-// the first page, so a station hearted on Station Details is already here. The heart removes a
-// station at once and puts it back if the server says no.
+// Coming back reloads page 1, so a station hearted elsewhere is already here.
 export const useFavouriteSpots = () => {
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
-  const [extra, setExtra] = useState<Extra | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
-  const firstFocus = useRef(true);
+  const [refreshing, setRefreshing] = useState(false);
   const { location } = useUserLocation();
 
-  const loadFirst = useCallback(() => stationsApi.getFavourites(1, search), [search]);
-  const first = useRequest(loadFirst);
-  const { refetch } = first;
+  // A full page 1 also counts as "more": some servers send no page count.
+  const loadPage = useCallback(
+    async (page: number) => {
+      const result = await stationsApi.getFavourites(page, search);
+      const hasMore =
+        result.page < result.totalPages ||
+        (page === 1 && hasMorePages(result.items.length, FAVOURITES_PAGE_SIZE));
+      return { items: result.items, hasMore };
+    },
+    [search],
+  );
+  const list = usePagedRequest(loadPage, { onLoadMoreError: showLoadMoreError });
+  const { reload: reloadPages } = list;
 
   const reload = useCallback(async () => {
-    setExtra(null);
     setRemoved([]);
-    await refetch();
-  }, [refetch]);
+    await reloadPages();
+  }, [reloadPages]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useRefocus(reload);
 
-  const firstItems = first.data?.items ?? [];
-  const items = extra && extra.key === search ? [...firstItems, ...extra.items] : firstItems;
-  const stations = items
-    .filter(
-      (station, index) =>
-        !removed.includes(station.id) && items.findIndex(s => s.id === station.id) === index,
-    )
+  const stations = list.items
+    .filter(station => !removed.includes(station.id))
     .map(station => ({
       ...station,
       distanceKm:
         location && station.coordinates ? distanceKm(location, station.coordinates) : null,
     }));
-  // The favourites list has no power, price or connectors (#43): each station's details load
-  // in the background (a viewed station comes from memory) and fill the cards in.
+  // Favourites lack power, price and connectors (#43), so details load per station.
   const detailsOf = useStationsDetails(stations.map(station => station.id).join(','));
   const cards = stations.map(station => ({
     station,
     card: toFavouriteCard(station, detailsOf(station.id)),
   }));
-
-  const hasMore =
-    extra && extra.key === search
-      ? extra.hasMore
-      : first.data
-        ? first.data.page < first.data.totalPages ||
-          hasMorePages(first.data.items.length, FAVOURITES_PAGE_SIZE)
-        : false;
-
-  const loadMore = async () => {
-    if (!first.data || loadingMore || !hasMore) return;
-
-    const key = search;
-    const page = (extra && extra.key === key ? extra.page : 1) + 1;
-    setLoadingMore(true);
-    try {
-      const next = await stationsApi.getFavourites(page, key);
-      setExtra(prev => ({
-        key,
-        items: prev && prev.key === key ? [...prev.items, ...next.items] : next.items,
-        page,
-        hasMore: next.page < next.totalPages,
-      }));
-    } catch {
-      toast.error(FAVOURITES_COPY.loadMoreError);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
 
   const remove = async (station: FavouriteStation) => {
     if (removed.includes(station.id)) return;
@@ -123,8 +84,11 @@ export const useFavouriteSpots = () => {
     if (refreshing) return;
 
     setRefreshing(true);
-    await reload();
-    setRefreshing(false);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   return {
@@ -134,15 +98,15 @@ export const useFavouriteSpots = () => {
     searching: search.length > 0,
     stations,
     cards,
-    loading: !first.data && first.loading,
-    failed: !first.data && !first.loading && !!first.error,
-    errorMessage: getErrorMessage(first.error),
-    empty: !!first.data && stations.length === 0,
-    loadingMore,
-    loadMore: () => void loadMore(),
+    loading: !list.loaded && list.loading,
+    failed: !list.loaded && !list.loading && !!list.error,
+    errorMessage: getErrorMessage(list.error),
+    empty: list.loaded && stations.length === 0,
+    loadingMore: list.loadingMore,
+    loadMore: () => void list.loadMore(),
     refreshing,
     refresh: () => void refresh(),
-    retry: () => void refetch(),
+    retry: list.retry,
     remove: (station: FavouriteStation) => void remove(station),
     open: (station: FavouriteStation) => {
       prefetchStation(station.id, toStationSeed(station));

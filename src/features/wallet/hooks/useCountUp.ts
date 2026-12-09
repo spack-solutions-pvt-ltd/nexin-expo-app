@@ -4,8 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 const DURATION_MS = 700;
 
-// Counts a number up to `target` (eased), starting from the last value shown, so a new balance
-// rolls to its value instead of jumping. Jumps straight there with Reduce Motion on.
+// Starts from the last value shown, so a new balance rolls instead of jumping.
 export const useCountUp = (target: number) => {
   const reduceMotion = useReducedMotion();
   const [value, setValue] = useState(reduceMotion ? target : 0);

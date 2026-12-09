@@ -29,16 +29,13 @@ type RunningSessionsContextType = {
 
 const RunningSessionsContext = createContext<RunningSessionsContextType | undefined>(undefined);
 
-// The consumer's running sessions, per account: loaded on sign-in, when the app comes back,
-// on the charger's start and stop events, and (if stale) when the user moves between screens.
 export const RunningSessionsProvider = ({ children }: { children: ReactNode }) => {
   const { mode, user } = useAuth();
   const signedIn = mode === 'consumer' && !!user;
   const running = useSessionData(chargingApi.getLiveSessions);
   const { load } = running;
   const loadedAt = useRef(0);
-  // Sessions this app saw end; hidden even if the server still lists them for a while. Session
-  // ids are unique, so the set needn't reset between accounts.
+  // Hidden even if the server still lists them for a while.
   const [ended, setEnded] = useState<ReadonlySet<string>>(() => new Set());
 
   const reload = useCallback(() => {
@@ -51,7 +48,7 @@ export const RunningSessionsProvider = ({ children }: { children: ReactNode }) =
     if (Date.now() - loadedAt.current >= RUNNING_STALE_MS) reload();
   }, [reload]);
 
-  // Saved limits of sessions that never got a summary (app killed, other device) expire.
+  // Saved limits of sessions that never got a summary expire.
   useEffect(() => pruneSessionLimits(), []);
 
   useEffect(() => {

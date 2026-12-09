@@ -19,7 +19,7 @@ const num = (v: number | string | null | undefined): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
-// The API spells debits several ways; anything that isn't 'Credit' moved money out.
+// The API spells debits several ways; anything not 'Credit' is money out.
 export const toTransaction = (dto: WalletTransactionDto, index: number): WalletTransaction => {
   const credit = (dto.type ?? '').trim().toLowerCase() === 'credit';
   const refNo = text(dto.refNo);

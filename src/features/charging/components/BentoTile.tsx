@@ -6,7 +6,7 @@ import { AppText } from '@/shared/components';
 
 import LiveValue from './LiveValue';
 
-import { useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 type BentoTileProps = {
   icon: LucideIcon;
@@ -14,13 +14,11 @@ type BentoTileProps = {
   value: string;
   unit?: string;
   note?: string;
-  // Off for values that tick every second (a fade per tick would flicker).
+  // Off for values that tick every second; a fade per tick would flicker.
   fade?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-// A compact card: icon and label on one line, then the tabular value (cross-fading) and an
-// optional note. Flat raised surface with a hairline; one accent for every icon.
 const BentoTile = ({
   icon: Icon,
   label,
@@ -38,39 +36,22 @@ const BentoTile = ({
       accessible
       accessibilityLabel={note ? `${label}, ${spoken}, ${note}` : `${label}, ${spoken}`}
       style={[
-        {
-          gap: t.space[2],
-          paddingHorizontal: t.space[3],
-          paddingVertical: t.space[3],
-          borderRadius: t.radius.control,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceRaised,
-        },
+        styles.tile,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
         style,
       ]}
     >
-      <View style={[styles.row, { gap: t.space[2] }]}>
-        <View
-          style={[
-            styles.center,
-            {
-              width: t.space[6],
-              height: t.space[6],
-              borderRadius: t.radius.pill,
-              backgroundColor: t.colors.accentSoft,
-            },
-          ]}
-        >
-          <Icon color={t.colors.accentText} size={t.icon.meta - 2} strokeWidth={t.icon.stroke} />
+      <View style={[styles.row, styles.gap]}>
+        <View style={[styles.center, styles.iconCircle, { backgroundColor: t.colors.accentSoft }]}>
+          <Icon color={t.colors.accentText} size={icon.meta - 2} strokeWidth={icon.stroke} />
         </View>
         <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.shrink}>
           {label}
         </AppText>
       </View>
 
-      <View style={{ gap: t.space[1] / 2 }}>
-        <View style={[styles.baseline, { gap: t.space[1] / 2 }]}>
+      <View style={styles.tight}>
+        <View style={[styles.baseline, styles.tight]}>
           {fade ? (
             <LiveValue
               variant="headline"
@@ -108,4 +89,14 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   baseline: { flexDirection: 'row', alignItems: 'baseline' },
   shrink: { flexShrink: 1 },
+  tile: {
+    gap: space[2],
+    paddingHorizontal: space[3],
+    paddingVertical: space[3],
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
+  gap: { gap: space[2] },
+  iconCircle: { width: space[6], height: space[6], borderRadius: radius.pill },
+  tight: { gap: space.half },
 });

@@ -1,31 +1,20 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Check, Copy, EvCharger } from 'lucide-react-native';
+import { EvCharger } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
+import { AppText } from '@/shared/components';
 
-import StatusLabel from './StatusLabel';
+import ChargerIdChip from './ChargerIdChip';
+import ConnectorRow from './ConnectorRow';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
-import {
-  chargerIdLabel,
-  chargerName,
-  connectorTitle,
-  DETAILS_COPY,
-  freeBadge,
-} from '../constants/stations.constants';
+import { chargerName, freeBadge } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import {
-  canStartCharging,
-  chargerSpecs,
-  chargingProgress,
-  freeConnectors,
-} from '../utils/connector';
+import { chargerSpecs, freeConnectors } from '../utils/connector';
 
 type ChargerGroupProps = {
   charger: Charger;
@@ -34,182 +23,31 @@ type ChargerGroupProps = {
   onCopyId: (charger: Charger) => void;
 };
 
-type ChargerIdChipProps = {
-  id: string;
-  onCopy: () => void;
-};
-
-type ConnectorRowProps = {
-  charger: Charger;
-  connector: Connector;
-  onPress: (charger: Charger, connector: Connector) => void;
-};
-
-const SOFT = 0.12;
-
-// One list row per connector: the plug on a soft status circle, the type over a light line
-// ("Connector 1", or the battery % while charging), and the glowing status on the right.
-const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
-  const t = useTheme();
-  const startable = canStartCharging(connector.state);
-  const charging = connector.state === 'charging';
-  const type = connector.portType ?? DETAILS_COPY.unknownType;
-  const main = t.colors.status.connector[connector.state].main;
-  const progress = chargingProgress(connector);
-  const plug = t.space[10];
-
-  return (
-    <AppPressable
-      onPress={() => onPress(charger, connector)}
-      feedback="opacity"
-      accessibilityRole="button"
-      accessibilityLabel={`${connectorTitle(connector.connectorId)}, ${type}, ${connector.label}`}
-      accessibilityState={{ disabled: !startable }}
-      style={[styles.row, { gap: t.space[3], paddingVertical: t.space[2] + t.space[1] / 2 }]}
-    >
-      <View
-        style={[
-          styles.center,
-          {
-            width: plug,
-            height: plug,
-            borderRadius: t.radius.pill,
-            backgroundColor: withAlpha(main, SOFT),
-          },
-        ]}
-      >
-        <AppConnectorIcon type={type} size={t.space[6]} available={startable || charging} />
-      </View>
-
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-        <AppText
-          variant="subhead"
-          numberOfLines={1}
-          style={[
-            { fontFamily: t.type.headline.fontFamily },
-            startable || charging ? undefined : { color: t.colors.textSecondary },
-          ]}
-        >
-          {type}
-        </AppText>
-        <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-          {charging
-            ? (progress ?? connectorTitle(connector.connectorId))
-            : connectorTitle(connector.connectorId)}
-        </AppText>
-      </View>
-
-      <StatusLabel label={connector.label} state={connector.state} />
-    </AppPressable>
-  );
-};
-
-const COPIED_MS = 1500;
-
-// The id printed on the unit, so a driver can match the card and quote it to support.
-const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
-  const t = useTheme();
-  const [copied, setCopied] = useState(false);
-  const Icon = copied ? Check : Copy;
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  return (
-    <AppPressable
-      onPress={() => {
-        onCopy();
-        setCopied(true);
-      }}
-      feedback="opacity"
-      haptic="selection"
-      accessibilityRole="button"
-      accessibilityLabel={chargerIdLabel(id)}
-      accessibilityHint={DETAILS_COPY.copyChargerIdHint}
-      hitSlop={t.space[2]}
-      style={[
-        styles.row,
-        styles.chip,
-        {
-          gap: t.space[1] + t.space[1] / 2,
-          paddingLeft: t.space[2],
-          paddingRight: t.space[2] - t.space[1] / 2,
-          paddingVertical: t.space[1] / 2,
-          borderRadius: t.radius.pill,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-          backgroundColor: t.colors.surfaceSunken,
-        },
-      ]}
-    >
-      <AppText
-        variant="caption"
-        tabular
-        numberOfLines={1}
-        style={[styles.shrink, { color: t.colors.textSecondary }]}
-      >
-        {id}
-      </AppText>
-      <Icon
-        color={copied ? t.colors.successText : t.colors.textTertiary}
-        size={t.space[3] + t.space[1] / 2}
-        strokeWidth={2}
-      />
-    </AppPressable>
-  );
-};
-
-// One charger as a single card: name and specs with the free count, a hairline, then its
-// connectors as list rows.
 const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGroupProps) => {
   const t = useTheme();
   const free = freeConnectors(charger);
   const total = charger.connectors.length;
-  const tile = t.space[10];
   const specs = chargerSpecs(charger);
 
   return (
     <Animated.View
       entering={riseIn(index + 1)}
-      style={{
-        paddingHorizontal: t.space[4],
-        borderRadius: t.radius.card,
-        borderWidth: t.layout.hairline,
-        borderColor: t.colors.border,
-        backgroundColor: t.colors.surfaceRaised,
-      }}
+      style={[
+        styles.card,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+      ]}
     >
-      <View
-        style={{
-          gap: t.space[3],
-          paddingVertical: t.space[4],
-          borderBottomWidth: t.layout.hairline,
-          borderBottomColor: t.colors.border,
-        }}
-      >
-        <View style={[styles.row, { gap: t.space[3] }]}>
-          <View
-            style={[
-              styles.center,
-              {
-                width: tile,
-                height: tile,
-                borderRadius: t.radius.control,
-                backgroundColor: t.colors.accentSoft,
-              },
-            ]}
-          >
+      <View style={[styles.header, { borderBottomColor: t.colors.border }]}>
+        <View style={styles.row}>
+          <View style={[styles.tile, { backgroundColor: t.colors.accentSoft }]}>
             <EvCharger
               color={t.colors.accentText}
               size={t.icon.control}
               strokeWidth={t.icon.stroke}
             />
           </View>
-          <View style={[styles.grow, { gap: t.space[1] }]}>
-            <View style={[styles.row, { gap: t.space[2] }]}>
+          <View style={styles.titles}>
+            <View style={styles.nameRow}>
               <AppText
                 variant="subhead"
                 numberOfLines={1}
@@ -229,23 +67,15 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
           {total ? (
             <View
               style={[
-                styles.row,
-                {
-                  gap: t.space[1] + t.space[1] / 2,
-                  paddingHorizontal: t.space[2] + t.space[1] / 2,
-                  paddingVertical: t.space[1],
-                  borderRadius: t.radius.pill,
-                  backgroundColor: free ? t.colors.successSoft : t.colors.surfaceSunken,
-                },
+                styles.free,
+                { backgroundColor: free ? t.colors.successSoft : t.colors.surfaceSunken },
               ]}
             >
               <View
-                style={{
-                  width: t.space[1] + t.space[1] / 2,
-                  height: t.space[1] + t.space[1] / 2,
-                  borderRadius: t.radius.pill,
-                  backgroundColor: free ? t.colors.success : t.colors.textTertiary,
-                }}
+                style={[
+                  styles.dot,
+                  { backgroundColor: free ? t.colors.success : t.colors.textTertiary },
+                ]}
               />
               <AppText
                 variant="caption"
@@ -262,17 +92,11 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
         </View>
       </View>
 
-      <View style={{ paddingVertical: t.space[1] }}>
+      <View style={styles.connectors}>
         {charger.connectors.map((connector, position) => (
           <View key={connector.id}>
             {position ? (
-              <View
-                style={{
-                  height: t.layout.hairline,
-                  marginLeft: t.space[10] + t.space[3],
-                  backgroundColor: t.colors.border,
-                }}
-              />
+              <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
             ) : null}
             <ConnectorRow charger={charger} connector={connector} onPress={onConnectorPress} />
           </View>
@@ -285,21 +109,42 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
 export default ChargerGroup;
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  card: {
+    paddingHorizontal: space[4],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
   },
-  center: {
+  header: {
+    gap: space[3],
+    paddingVertical: space[4],
+    borderBottomWidth: layout.hairline,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  tile: {
+    width: space[10],
+    height: space[10],
+    borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  grow: {
-    flex: 1,
+  titles: { flex: 1, gap: space[1] },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  free: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[1] + space.half,
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space[1],
+    borderRadius: radius.pill,
   },
-  shrink: {
-    flexShrink: 1,
+  dot: {
+    width: space[1] + space.half,
+    height: space[1] + space.half,
+    borderRadius: radius.pill,
   },
-  chip: {
-    flexShrink: 1,
+  connectors: { paddingVertical: space[1] },
+  divider: {
+    height: layout.hairline,
+    marginLeft: space[10] + space[3],
   },
 });

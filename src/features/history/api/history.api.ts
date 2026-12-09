@@ -53,8 +53,7 @@ export const toSession = (dto: SessionDto): ChargingSession => {
   };
 };
 
-// Same maths as the old invoice: energy charge = amount, rate = amount / kWh, tax split equally
-// into SGST and CGST, total = price.
+// Old invoice maths: rate = amount / kWh, tax split equally into SGST and CGST.
 export const toInvoice = (dto: InvoiceDto): Invoice => {
   const wh = num(dto.totalWh);
   const kwh = wh === null ? null : wh / 1000;
@@ -95,7 +94,7 @@ const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46]; // "%PDF"
 
 export const isPdf = (bytes: Uint8Array): boolean => PDF_MAGIC.every((b, i) => bytes[i] === b);
 
-// A JSON error body's `message`, read from the bytes the server sent instead of a PDF.
+// The server sent a JSON error instead of a PDF; read its `message`.
 export const messageIn = (bytes: Uint8Array): string | null => {
   const text = String.fromCharCode(...bytes.slice(0, 2000));
   try {
@@ -130,9 +129,7 @@ export const historyApi = {
     return toInvoice(unwrap(res));
   },
 
-  // Through the API client, so an expired token is refreshed like any call. Only real PDF bytes
-  // are saved (an error page never becomes a broken .pdf), into the cache: the share sheet is
-  // where the driver keeps it.
+  // Only real PDF bytes are saved, so an error page never becomes a broken .pdf.
   downloadInvoicePdf: async (transactionId: string, fileName: string): Promise<string> => {
     const res = await api.get<ArrayBuffer>(ENDPOINTS.INVOICE.PDF(transactionId), {
       responseType: 'arraybuffer',

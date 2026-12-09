@@ -7,8 +7,7 @@ type ChargerArtProps = {
   glow: string;
 };
 
-// A flat DC charger with its cable, drawn from theme colours so every brand gets its own.
-// Coordinates are in the 120 x 120 drawing space of the viewBox.
+// 120 x 120 viewBox, theme colours only.
 const ChargerArt = ({ size, glow }: ChargerArtProps) => {
   const t = useTheme();
   const ink = t.colors.textPrimary;

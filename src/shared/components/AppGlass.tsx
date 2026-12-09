@@ -4,13 +4,13 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { layout, useTheme, withAlpha } from '@/shared/theme';
 
 export type AppGlassProps = {
   children?: ReactNode;
   radius: number;
   style?: StyleProp<ViewStyle>;
-  // 'light' keeps the glass light over any background (e.g. buttons floating over a photo).
+  // 'light' keeps the glass light over any background, e.g. a photo.
   appearance?: 'auto' | 'light';
 };
 
@@ -18,15 +18,14 @@ const LIQUID_GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable();
 const BLUR = Platform.OS === 'ios' && !LIQUID_GLASS;
 const LIGHT_TINT = 0.55;
 
-// Floating controls over the map and the tab bar. iOS 26 gets the native glass, older iOS a
-// blur, Android a solid raised surface (blur is slow there).
+// iOS 26 native glass, older iOS a blur, Android a solid surface (blur is slow there).
 const AppGlass = ({ children, radius, style, appearance = 'auto' }: AppGlassProps) => {
   const t = useTheme();
   const dark = appearance === 'light' ? false : t.scheme === 'dark';
 
   const frame: ViewStyle = {
     borderRadius: radius,
-    borderWidth: t.layout.hairline,
+    borderWidth: layout.hairline,
     borderColor: t.colors.borderStrong,
     overflow: 'hidden',
   };

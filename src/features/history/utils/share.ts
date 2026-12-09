@@ -1,5 +1,4 @@
-// Not pure: opens the system share sheet (Save to Files, Drive, mail…) through expo-sharing,
-// loaded on demand so a dev build made before it was added reports instead of crashing.
+// Not pure: opens the share sheet via expo-sharing, loaded on demand for older dev builds.
 import { log } from '@/core/log';
 
 export type ShareResult = 'shared' | 'unavailable';

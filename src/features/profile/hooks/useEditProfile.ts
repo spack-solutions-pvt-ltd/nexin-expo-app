@@ -25,9 +25,7 @@ type LeaveAction = Parameters<
 
 const PHONE_RULES = { pattern: phonePattern, length: brand.phoneLength };
 
-// Prefilled from the signed-in user. Save stays off until something changed, everything is
-// valid and a changed phone (and email, when the API verifies email) has passed OTP. Leaving
-// with unsaved edits asks first.
+// A changed phone must pass OTP before Save turns on.
 export const useEditProfile = () => {
   const { user, loadUser } = useAuth();
   const navigation = useNavigation();
@@ -83,7 +81,7 @@ export const useEditProfile = () => {
 
   usePreventRemove(dirty && !saved && !discarded, ({ data }) => setPendingLeave(data.action));
 
-  // The guard has to be off before the leave is replayed, or it would stop it again.
+  // The guard must be off before the leave is replayed, or it would stop it again.
   useEffect(() => {
     if (discarded) navigation.dispatch(discarded);
   }, [discarded, navigation]);

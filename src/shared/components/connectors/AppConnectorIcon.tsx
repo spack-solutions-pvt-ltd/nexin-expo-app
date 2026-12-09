@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import AppText from '../AppText';
 
@@ -11,7 +11,7 @@ import GbtGlyph from './Gbt';
 import Type1Glyph from './Type1';
 import Type2Glyph from './Type2';
 
-import { useTheme } from '@/shared/theme';
+import { space, useTheme } from '@/shared/theme';
 
 import { toConnectorType, type ConnectorGlyphProps, type ConnectorType } from './types';
 
@@ -47,7 +47,7 @@ const AppConnectorIcon = ({
   return (
     <View
       accessibilityLabel={`${known ?? type} connector${available ? '' : ', unavailable'}`}
-      style={{ alignItems: 'center', gap: t.space[1], opacity: available ? 1 : 0.6 }}
+      style={[styles.wrap, { opacity: available ? 1 : 0.6 }]}
     >
       <Glyph color={color} holeColor={t.colors.surface} size={size} />
       {showLabel ? (
@@ -60,3 +60,7 @@ const AppConnectorIcon = ({
 };
 
 export default AppConnectorIcon;
+
+const styles = StyleSheet.create({
+  wrap: { alignItems: 'center', gap: space[1] },
+});

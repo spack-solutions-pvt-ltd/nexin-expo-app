@@ -15,7 +15,7 @@ import { useTheme } from '@/shared/theme';
 
 const CELL = 24;
 
-// Flat dot grid that fades out down the screen and drifts one cell at a time (seamless loop).
+// Drifts one cell at a time, so the loop is seamless.
 const AppAmbientBackground = () => {
   const t = useTheme();
   const { width, height } = useWindowDimensions();

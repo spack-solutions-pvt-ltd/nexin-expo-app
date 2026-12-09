@@ -16,7 +16,7 @@ import {
 import { TransactionSkeleton } from '../components/TransactionList';
 import TransactionRow from '../components/TransactionRow';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { dropIn } from '@/shared/utils/motion';
 
@@ -32,8 +32,7 @@ const FILTERS: Segment<TransactionFilter>[] = [
 
 const SKELETON_ROWS = 6;
 
-// Wallet History (BLUEPRINT D2): All / Credit / Debit, months as sticky headers, more pages
-// as you scroll. Pull to refresh keeps the list on screen instead of swapping in a skeleton.
+// Wallet History (BLUEPRINT D2). Pull to refresh keeps the list on screen.
 const WalletHistoryScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -64,10 +63,7 @@ const WalletHistoryScreen = () => {
     <View style={[styles.screen, { backgroundColor: t.colors.bg, paddingTop: insets.top }]}>
       <AppHeader title={HISTORY_COPY.title} back />
 
-      <Animated.View
-        entering={dropIn()}
-        style={{ paddingHorizontal: t.layout.screenPadding, paddingBottom: t.space[3] }}
-      >
+      <Animated.View entering={dropIn()} style={styles.filters}>
         <AppSegmentedControl
           segments={FILTERS}
           value={history.filter}
@@ -82,13 +78,7 @@ const WalletHistoryScreen = () => {
         keyExtractor={tx => tx.id}
         stickySectionHeadersEnabled
         renderSectionHeader={({ section }) => (
-          <View
-            style={{
-              paddingTop: t.space[4],
-              paddingBottom: t.space[2],
-              backgroundColor: t.colors.bg,
-            }}
-          >
+          <View style={[styles.sectionHeader, { backgroundColor: t.colors.bg }]}>
             <AppText variant="caption" tone="secondary" accessibilityRole="header">
               {section.title}
             </AppText>
@@ -97,44 +87,23 @@ const WalletHistoryScreen = () => {
         renderItem={({ item, index }) => (
           <View
             style={[
-              {
-                paddingHorizontal: t.space[3],
-                backgroundColor: t.colors.surfaceRaised,
-                borderColor: t.colors.border,
-                borderLeftWidth: t.layout.hairline,
-                borderRightWidth: t.layout.hairline,
-              },
-              index === 0 && {
-                borderTopWidth: t.layout.hairline,
-                borderTopLeftRadius: t.radius.card,
-                borderTopRightRadius: t.radius.card,
-              },
+              styles.item,
+              { backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.border },
+              index === 0 && styles.firstItem,
             ]}
           >
             {index > 0 ? (
-              <View
-                style={{
-                  height: t.layout.hairline,
-                  marginLeft: t.space[8] + t.space[2] + t.space[1] / 2,
-                  backgroundColor: t.colors.border,
-                }}
-              />
+              <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
             ) : null}
             <TransactionRow transaction={item} />
           </View>
         )}
         renderSectionFooter={() => (
           <View
-            style={{
-              height: t.radius.card,
-              marginTop: -t.layout.hairline,
-              backgroundColor: t.colors.surfaceRaised,
-              borderColor: t.colors.border,
-              borderWidth: t.layout.hairline,
-              borderTopWidth: 0,
-              borderBottomLeftRadius: t.radius.card,
-              borderBottomRightRadius: t.radius.card,
-            }}
+            style={[
+              styles.sectionFooter,
+              { backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.border },
+            ]}
           />
         )}
         ListEmptyComponent={empty}
@@ -142,11 +111,10 @@ const WalletHistoryScreen = () => {
         onEndReached={() => void history.loadMore()}
         onEndReachedThreshold={LOAD_MORE_THRESHOLD}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[4],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom, space[4]) + space[4] },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={history.refreshing}
@@ -165,4 +133,27 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  filters: { paddingHorizontal: layout.screenPadding, paddingBottom: space[3] },
+  sectionHeader: { paddingTop: space[4], paddingBottom: space[2] },
+  item: {
+    paddingHorizontal: space[3],
+    borderLeftWidth: layout.hairline,
+    borderRightWidth: layout.hairline,
+  },
+  firstItem: {
+    borderTopWidth: layout.hairline,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+  },
+  // Lines up with the row text, past the 32 pt badge and its gap.
+  divider: { height: layout.hairline, marginLeft: space[8] + space[2] + space.half },
+  sectionFooter: {
+    height: radius.card,
+    marginTop: -layout.hairline,
+    borderWidth: layout.hairline,
+    borderTopWidth: 0,
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+  },
+  content: { flexGrow: 1, paddingHorizontal: layout.screenPadding },
 });

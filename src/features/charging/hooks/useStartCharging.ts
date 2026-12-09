@@ -15,9 +15,7 @@ export type StartPhase = 'idle' | 'starting' | 'waiting' | 'started' | 'failed' 
 
 const TICK_MS = 1_000;
 
-// POST /ocpp/start, then wait for the charger's StartTransaction on the socket. A failed request
-// can be retried (nothing started); after a timeout the request was accepted and may still
-// start, so it only offers to keep waiting, never a second start.
+// After a timeout the start may still happen, so it never offers a second start.
 export const useStartCharging = (chargerId: string | null) => {
   const { join } = useSocket();
   const [phase, setPhaseState] = useState<StartPhase>('idle');
@@ -27,7 +25,7 @@ export const useStartCharging = (chargerId: string | null) => {
   const [now, setNow] = useState(() => Date.now());
   const lastBody = useRef<StartBody | null>(null);
   const lastLimit = useRef<SessionLimit | null>(null);
-  // Read after awaits and in socket handlers, so it changes together with the state.
+  // Read after awaits and in socket handlers, so it changes with the state.
   const phaseRef = useRef<StartPhase>('idle');
   const setPhase = useCallback((next: StartPhase) => {
     phaseRef.current = next;
@@ -51,8 +49,7 @@ export const useStartCharging = (chargerId: string | null) => {
     return () => clearInterval(timer);
   }, [phase, deadline, setPhase]);
 
-  // The payload's shape is unconfirmed (#34), so any StartTransaction while we wait counts,
-  // as in the old app. The payload is logged by the socket provider.
+  // The payload is unconfirmed (#34), so any StartTransaction counts, as in the old app.
   useSocketEvent('StartTransaction', payload => {
     if (!['starting', 'waiting', 'timeout'].includes(phaseRef.current)) return;
     log.info(`${CHARGING_LOG} start confirmed`, { sessionId, payload });

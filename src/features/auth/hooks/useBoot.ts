@@ -9,7 +9,6 @@ import { checkSession, classifySessionError, restoreSession } from '../utils/aut
 
 type Boot = { status: BootStatus; retrying: boolean; retry: () => void };
 
-// The root layout shows the retry screen for both a failed startup check and a first user load that failed.
 export const useBoot = (): Boot => {
   const primeConfig = usePrimeClientConfig();
   const { mode, user, userStatus, userError, loadUser } = useAuth();

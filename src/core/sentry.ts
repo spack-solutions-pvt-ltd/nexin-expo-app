@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/react-native';
 
 import { APP_ENV, sentryDsn } from '@/core/config';
 
-// Release builds only: in development the logger prints to the console instead.
+// In development the logger prints to the console instead.
 export const sentryEnabled = !__DEV__ && sentryDsn !== null;
 
 export function initSentry() {

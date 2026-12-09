@@ -44,9 +44,9 @@ export const ENDPOINTS = {
   },
   CHARGING: {
     HISTORY: '/device-transactions',
-    // `chargerId` is the charger's display id (Kalpa_60KW_01), as the old app sent it.
+    // The charger's display id (Kalpa_60KW_01), as the old app sent it.
     START: (chargerId: string) => `/ocpp/start/${encodeURIComponent(chargerId)}`,
-    // `chargerId` as the running session names it (transaction.chargerId), as the old app sent it.
+    // As the running session names it (transaction.chargerId).
     STOP: (chargerId: string) => `/ocpp/stop/${encodeURIComponent(chargerId)}`,
     RUNNING: '/device-transactions/running-transaction',
     SESSION: (sessionId: string) => `/device-transactions/running/${encodeURIComponent(sessionId)}`,
@@ -58,7 +58,7 @@ export const ENDPOINTS = {
   VEHICLES: {
     LIST: '/vehicle',
     ADD: '/vehicle',
-    // PUT edits the vehicle, PATCH { autoCharge } toggles auto-charge, DELETE removes it.
+    // PUT edits, PATCH { autoCharge } toggles auto-charge, DELETE removes.
     ITEM: (vehicleId: string) => `/vehicle/${vehicleId}`,
     PRIMARY: (vehicleId: string) => `/vehicle/primary/${vehicleId}`,
     BRANDS: '/vehicle/brand',
@@ -66,7 +66,7 @@ export const ENDPOINTS = {
     CAPACITIES: (modelId: string) => `/vehicle/capacity/${modelId}`,
   },
   STORE: {
-    // The update prompt's fallback when Google Play's in-app update can't start.
+    // Fallback when Google Play's in-app update can't start.
     PLAY: (packageName: string) => `market://details?id=${packageName}`,
   },
 } as const;

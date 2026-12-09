@@ -11,7 +11,7 @@ import {
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { useTheme, withAlpha, type Theme } from '@/shared/theme';
+import { icon, layout, radius, space, type Theme, useTheme, withAlpha } from '@/shared/theme';
 
 import { KIND_LABEL, NOTIFICATIONS_COPY } from '../constants/notifications.constants';
 import type { AppNotification, NotificationKind } from '../types/notifications.types';
@@ -47,8 +47,6 @@ const kindColor = (t: Theme, kind: NotificationKind) => {
   }
 };
 
-// One notification: a tile in its category's colour, the category and time, the title (bold
-// with a dot while unread) and the message, two lines until it is opened.
 const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) => {
   const t = useTheme();
   const Icon = KIND_ICON[item.kind];
@@ -73,10 +71,6 @@ const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) 
       style={[
         styles.row,
         {
-          gap: t.space[3],
-          padding: t.space[3],
-          borderRadius: t.radius.card,
-          borderWidth: t.layout.hairline,
           borderColor: item.read ? t.colors.border : withAlpha(t.colors.accent, 0.4),
           backgroundColor: item.read ? t.colors.surfaceRaised : withAlpha(t.colors.accent, 0.05),
         },
@@ -85,19 +79,17 @@ const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) 
       <View
         style={[
           styles.center,
+          styles.badge,
           {
-            width: t.space[10],
-            height: t.space[10],
-            borderRadius: t.radius.control,
             backgroundColor: withAlpha(color.fill, SOFT),
           },
         ]}
       >
-        <Icon color={color.ink} size={t.icon.control} strokeWidth={t.icon.stroke} />
+        <Icon color={color.ink} size={icon.control} strokeWidth={icon.stroke} />
       </View>
 
-      <View style={[styles.grow, { gap: t.space[1] / 2 }]}>
-        <View style={[styles.line, { gap: t.space[2] }]}>
+      <View style={[styles.grow, styles.tight]}>
+        <View style={styles.line}>
           <AppText
             variant="caption"
             numberOfLines={1}
@@ -111,7 +103,7 @@ const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) 
             </AppText>
           ) : null}
         </View>
-        <View style={[styles.line, { gap: t.space[2] }]}>
+        <View style={styles.line}>
           <AppText
             variant="subhead"
             numberOfLines={open ? undefined : 1}
@@ -124,13 +116,13 @@ const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) 
           </AppText>
           {item.read ? null : (
             <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: t.radius.pill,
-                backgroundColor: t.colors.accent,
-                boxShadow: `0 0 6px 1px ${withAlpha(t.colors.accent, 0.55)}`,
-              }}
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: t.colors.accent,
+                  boxShadow: `0 0 6px 1px ${withAlpha(t.colors.accent, 0.55)}`,
+                },
+              ]}
             />
           )}
         </View>
@@ -150,10 +142,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
+    padding: space[3],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
   },
   line: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[2],
   },
   center: {
     alignItems: 'center',
@@ -162,4 +159,7 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  badge: { width: space[10], height: space[10], borderRadius: radius.control },
+  tight: { gap: space.half },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
 });

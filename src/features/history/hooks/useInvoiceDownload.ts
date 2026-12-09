@@ -8,8 +8,7 @@ import { INVOICE_COPY } from '../constants/history.constants';
 import { invoiceFileName } from '../utils/history';
 import { sharePdf } from '../utils/share';
 
-// A session's PDF: downloaded, then handed to the share sheet so the driver can save it to
-// Files / Downloads or send it. The share sheet is the confirmation.
+// The share sheet is the confirmation; the driver saves the PDF from there.
 export const useInvoiceDownload = () => {
   const download = useAction(historyApi.downloadInvoicePdf);
 
@@ -35,7 +34,6 @@ export const useInvoiceDownload = () => {
   };
 };
 
-// Why the download failed, in words a driver can act on.
 function downloadMessage(error: unknown): string {
   if (statusOf(error) === 404) return INVOICE_COPY.notReady;
   if (isInvoiceNotPdf(error)) return error.serverMessage ?? INVOICE_COPY.downloadError;

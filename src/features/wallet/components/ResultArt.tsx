@@ -21,7 +21,7 @@ type ResultArtProps = {
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-// 120 x 120 viewBox. The ring draws itself, then the mark inside does.
+// 120 x 120 viewBox.
 const RING_R = 34;
 const RING_LENGTH = 2 * Math.PI * RING_R;
 const MARK_LENGTH = 70;
@@ -30,7 +30,6 @@ const MARKS = {
   failed: ['M49 49 L71 71', 'M71 49 L49 71'],
   unconfirmed: ['M60 44 V61 L70 68'],
 };
-// Little sparks that burst out once the payment lands.
 const SPARKS = [
   { x: 60, y: 14 },
   { x: 100, y: 32 },
@@ -42,8 +41,7 @@ const SPARKS = [
 
 const DRAW_MS = 520;
 
-// The payment result: a ring and a check (green), a cross (red) or a clock (amber, the payment
-// is still being confirmed). Drawn once on open; shown complete with Reduce Motion on.
+// Drawn once on open; shown complete with Reduce Motion on.
 const ResultArt = ({ kind, size }: ResultArtProps) => {
   const t = useTheme();
   const c = t.colors;
@@ -72,7 +70,6 @@ const ResultArt = ({ kind, size }: ResultArtProps) => {
   const markProps = useAnimatedProps(() => ({ strokeDashoffset: MARK_LENGTH * (1 - mark.value) }));
   const halo = useAnimatedProps(() => ({ r: 40 + ring.value * 8 }));
   const sparkProps = useAnimatedProps(() => ({
-    // Fades in and out once.
     opacity: Math.sin(Math.PI * burst.value),
     r: 2 + burst.value * 2,
   }));

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronRight } from 'lucide-react-native';
@@ -7,11 +7,14 @@ import { ChevronRight } from 'lucide-react-native';
 import AppPressable from './AppPressable';
 import AppText from './AppText';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import type { HapticKind } from '@/shared/utils/haptics';
 
 export const LIST_ICON_BOX = 32;
+const ROW_HEIGHT = 52;
+const ROW_HEIGHT_TALL = 64;
+const GLYPH = 18;
 
 export type AppListRowProps = {
   title: string;
@@ -51,31 +54,13 @@ const AppListRow = ({
   const showChevron = chevron ?? (!!onPress && !trailing);
 
   const content = (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: subtitle ? 64 : 52,
-        paddingHorizontal: t.space[4],
-        paddingVertical: t.space[3],
-        gap: t.space[3],
-      }}
-    >
+    <View style={[styles.row, subtitle ? styles.tall : styles.short]}>
       {Icon ? (
-        <View
-          style={{
-            width: LIST_ICON_BOX,
-            height: LIST_ICON_BOX,
-            borderRadius: t.radius.pill,
-            backgroundColor: iconColors.bg,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon color={iconColors.fg} size={18} strokeWidth={1.75} />
+        <View style={[styles.icon, { backgroundColor: iconColors.bg }]}>
+          <Icon color={iconColors.fg} size={GLYPH} strokeWidth={icon.stroke} />
         </View>
       ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={styles.text}>
         <AppText variant="body" tone={destructive ? 'danger' : 'primary'} numberOfLines={1}>
           {title}
         </AppText>
@@ -91,7 +76,9 @@ const AppListRow = ({
             {value}
           </AppText>
         ) : null)}
-      {showChevron ? <ChevronRight color={c.textTertiary} size={20} strokeWidth={1.75} /> : null}
+      {showChevron ? (
+        <ChevronRight color={c.textTertiary} size={icon.control} strokeWidth={icon.stroke} />
+      ) : null}
     </View>
   );
 
@@ -111,3 +98,23 @@ const AppListRow = ({
 };
 
 export default AppListRow;
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
+    gap: space[3],
+  },
+  short: { minHeight: ROW_HEIGHT },
+  tall: { minHeight: ROW_HEIGHT_TALL },
+  icon: {
+    width: LIST_ICON_BOX,
+    height: LIST_ICON_BOX,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: { flex: 1, gap: space.half },
+});

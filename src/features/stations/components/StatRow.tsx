@@ -2,20 +2,19 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { space, useTheme, withAlpha } from '@/shared/theme';
 
 export type Stat = { value: string; label: string };
 
 type StatRowProps = {
   stats: Stat[];
-  // Light text for use over a photo scrim.
+  // For use over a photo scrim.
   inverse?: boolean;
 };
 
-// Long values or a large system text size shrink a little to fit instead of being cut off.
+// Long values or large text shrink a little instead of being cut off.
 const MIN_STAT_SCALE = 0.85;
 
-// Figures side by side: a semibold value over a quiet label, split by hairlines.
 const StatRow = ({ stats, inverse }: StatRowProps) => {
   const t = useTheme();
   const light = t.colors.surface;
@@ -27,18 +26,7 @@ const StatRow = ({ stats, inverse }: StatRowProps) => {
     <View style={styles.row}>
       {stats.map((stat, index) => (
         <View key={stat.label} style={styles.row}>
-          {index > 0 ? (
-            <View
-              style={[
-                styles.divider,
-                {
-                  height: t.space[6],
-                  marginHorizontal: t.space[3],
-                  backgroundColor: dividerColor,
-                },
-              ]}
-            />
-          ) : null}
+          {index > 0 ? <View style={[styles.divider, { backgroundColor: dividerColor }]} /> : null}
           <View style={styles.stat}>
             <AppText
               variant="subhead"
@@ -72,5 +60,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     width: StyleSheet.hairlineWidth,
+    height: space[6],
+    marginHorizontal: space[3],
   },
 });

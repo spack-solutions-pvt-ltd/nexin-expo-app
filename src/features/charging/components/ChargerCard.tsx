@@ -6,7 +6,7 @@ import { AppConnectorIcon, AppText } from '@/shared/components';
 
 import { isOutOfService, statusInk } from '@/features/stations';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { formatRate } from '@/shared/utils/money';
 
@@ -18,15 +18,19 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
+// The cell icons sit in a 24 pt circle, so they run below the meta size.
+const CELL_ICON = 12;
+const PLUG_ICON = 14;
+
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
   const t = useTheme();
   const strong = t.colors.textPrimary;
   const muted = t.colors.textSecondary;
   const status = t.colors.status.connector[charger.connectorState].main;
-  // Status colours are too light for text on white; same shade as the Station Details rows.
+  // Status colours are too light for text on white.
   const ink = t.colors[statusInk(charger.connectorState)];
   const down = isOutOfService(charger.connectorState);
-  const iconProps = { color: t.colors.accentText, size: 12, strokeWidth: 2 };
+  const iconProps = { color: t.colors.accentText, size: CELL_ICON, strokeWidth: 2 };
   const cells = [
     { label: CHARGING_COPY.type, value: charger.powerType, icon: <Zap {...iconProps} /> },
     {
@@ -37,7 +41,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
     {
       label: CHARGING_COPY.plug,
       value: charger.portType,
-      icon: <AppConnectorIcon type={charger.portType ?? ''} size={14} available />,
+      icon: <AppConnectorIcon type={charger.portType ?? ''} size={PLUG_ICON} available />,
     },
     {
       label: CHARGING_COPY.rate,
@@ -48,17 +52,13 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
 
   return (
     <View
-      style={{
-        gap: t.space[3],
-        padding: t.space[4],
-        borderRadius: t.radius.card,
-        borderWidth: t.layout.hairline,
-        borderColor: t.colors.borderStrong,
-        backgroundColor: t.colors.surfaceRaised,
-      }}
+      style={[
+        styles.card,
+        { borderColor: t.colors.borderStrong, backgroundColor: t.colors.surfaceRaised },
+      ]}
     >
-      <View style={[styles.top, { gap: t.space[3] }]}>
-        <View style={[styles.grow, { gap: t.space[1] }]}>
+      <View style={styles.top}>
+        <View style={[styles.grow, styles.titles]}>
           <AppText variant="headline" numberOfLines={2} style={{ color: strong }}>
             {charger.stationName || charger.chargerId}
           </AppText>
@@ -74,25 +74,13 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         <View
           accessible
           accessibilityLabel={charger.connectorLabel}
-          style={[
-            styles.row,
-            {
-              gap: t.space[1] + t.space[1] / 2,
-              paddingHorizontal: t.space[2] + t.space[1] / 2,
-              paddingVertical: t.space[1],
-              borderRadius: t.radius.pill,
-              backgroundColor: withAlpha(status, 0.12),
-            },
-          ]}
+          style={[styles.row, styles.status, { backgroundColor: withAlpha(status, 0.12) }]}
         >
           <View
-            style={{
-              width: t.space[2],
-              height: t.space[2],
-              borderRadius: t.radius.pill,
-              backgroundColor: status,
-              boxShadow: `0 0 6px 1px ${withAlpha(status, 0.7)}`,
-            }}
+            style={[
+              styles.dot,
+              { backgroundColor: status, boxShadow: `0 0 6px 1px ${withAlpha(status, 0.7)}` },
+            ]}
           />
           <AppText
             variant="caption"
@@ -104,37 +92,20 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         </View>
       </View>
 
-      <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.row, styles.gap]}>
         {cells.map(cell => (
           <View
             key={cell.label}
             accessible
             accessibilityLabel={`${cell.label}, ${cell.value ?? '–'}`}
-            style={[
-              styles.grow,
-              {
-                gap: t.space[2],
-                paddingHorizontal: t.space[2],
-                paddingVertical: t.space[2] + t.space[1] / 2,
-                borderRadius: t.radius.control,
-                backgroundColor: t.colors.surfaceSunken,
-              },
-            ]}
+            style={[styles.grow, styles.cell, { backgroundColor: t.colors.surfaceSunken }]}
           >
             <View
-              style={[
-                styles.center,
-                {
-                  width: t.space[6],
-                  height: t.space[6],
-                  borderRadius: t.radius.pill,
-                  backgroundColor: t.colors.surfaceRaised,
-                },
-              ]}
+              style={[styles.center, styles.cellIcon, { backgroundColor: t.colors.surfaceRaised }]}
             >
               {cell.icon}
             </View>
-            <View style={{ gap: t.space[1] / 2 }}>
+            <View style={styles.tight}>
               <AppText
                 variant="caption"
                 tabular
@@ -152,13 +123,13 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         ))}
       </View>
 
-      <View style={[styles.row, { gap: t.space[2] }]}>
+      <View style={[styles.row, styles.gap]}>
         <PlugZap
           color={
             startable ? t.colors.accentText : down ? t.colors.dangerText : t.colors.warningText
           }
-          size={t.icon.meta}
-          strokeWidth={t.icon.stroke}
+          size={icon.meta}
+          strokeWidth={icon.stroke}
         />
         <AppText variant="caption" numberOfLines={1} style={[styles.grow, { color: muted }]}>
           {startable ? CHARGING_COPY.ready : down ? CHARGING_COPY.outOfService : CHARGING_COPY.busy}
@@ -178,7 +149,31 @@ const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: space[3],
   },
+  card: {
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  titles: { gap: space[1] },
+  status: {
+    gap: space[1] + space.half,
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space[1],
+    borderRadius: radius.pill,
+  },
+  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
+  gap: { gap: space[2] },
+  cell: {
+    gap: space[2],
+    paddingHorizontal: space[2],
+    paddingVertical: space[2] + space.half,
+    borderRadius: radius.control,
+  },
+  cellIcon: { width: space[6], height: space[6], borderRadius: radius.pill },
+  tight: { gap: space.half },
   grow: {
     flex: 1,
   },

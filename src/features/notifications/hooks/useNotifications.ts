@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { useFocusEffect } from 'expo-router';
+import { useEffect, useState } from 'react';
 
 import { getErrorMessage } from '@/core/api';
-import { useRequest } from '@/core/request';
+import { chunkOf, usePagedRequest, useRefocus } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { notificationsApi } from '../api/notifications.api';
@@ -11,87 +9,31 @@ import { NOTIFICATION_FILTERS, NOTIFICATIONS_COPY } from '../constants/notificat
 import type { AppNotification, NotificationFilter } from '../types/notifications.types';
 import { countByFilter, filterNotifications, groupByDay } from '../utils/notifications';
 
-const firstPage = () => notificationsApi.getPage(1);
+const loadPage = async (page: number) => chunkOf(await notificationsApi.getPage(page));
 
-// Pages of notifications with category filters on the device, grouped by day. Opening one marks
-// it read on this device and shows the whole message; coming back refreshes the list.
+const showLoadMoreError = () => toast.error(NOTIFICATIONS_COPY.loadMoreError);
+
+// Read state is kept on this device until the backend confirms an endpoint.
 export const useNotifications = () => {
-  const first = useRequest(firstPage);
-  const [more, setMore] = useState<{
-    items: AppNotification[];
-    page: number;
-    totalPages: number;
-  } | null>(null);
+  const list = usePagedRequest(loadPage, { onLoadMoreError: showLoadMoreError });
+  const { loadMore } = list;
   const [filter, setFilter] = useState<NotificationFilter>('all');
   const [read, setRead] = useState<string[]>([]);
   const [open, setOpen] = useState<string[]>([]);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [failedMore, setFailedMore] = useState(false);
-  const firstFocus = useRef(true);
-  const { refetch } = first;
 
-  const reload = useCallback(async () => {
-    setMore(null);
-    setFailedMore(false);
-    await refetch();
-  }, [refetch]);
+  useRefocus(list.reload);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
-
-  const seen = new Set<string>();
-  const all = [...(first.data?.items ?? []), ...(more?.items ?? [])]
-    .filter(item => (seen.has(item.id) ? false : (seen.add(item.id), true)))
-    .map(item => (read.includes(item.id) ? { ...item, read: true } : item));
-  const page = more?.page ?? first.data?.page ?? 1;
-  const totalPages = more?.totalPages ?? first.data?.totalPages ?? 1;
+  const all = list.items.map(item => (read.includes(item.id) ? { ...item, read: true } : item));
   const shown = filterNotifications(all, filter);
 
-  const loadMore = async () => {
-    if (!first.data || loadingMore || page >= totalPages) return;
-
-    setLoadingMore(true);
-    setFailedMore(false);
-    try {
-      const next = await notificationsApi.getPage(page + 1);
-      setMore(prev => ({
-        items: [...(prev?.items ?? []), ...next.items],
-        page: next.page,
-        totalPages: next.totalPages,
-      }));
-    } catch {
-      setFailedMore(true);
-      toast.error(NOTIFICATIONS_COPY.loadMoreError);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
-
   // A category may have nothing in the loaded pages yet; fetch on until some show up.
-  const hasMore = page < totalPages;
-  const needsMore = !!first.data && !shown.length && hasMore && !loadingMore && !failedMore;
+  const needsMore =
+    list.loaded && !shown.length && list.hasMore && !list.loadingMore && !list.failedMore;
   useEffect(() => {
     if (!needsMore) return;
     const timer = setTimeout(() => void loadMore(), 0);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsMore, page]);
-
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await reload();
-    setRefreshing(false);
-  };
+  }, [needsMore, list.page, loadMore]);
 
   return {
     filter,
@@ -99,15 +41,15 @@ export const useNotifications = () => {
     filters: NOTIFICATION_FILTERS.map(value => ({ value, count: countByFilter(all, value) })),
     unread: all.filter(item => !item.read).length,
     groups: groupByDay(shown, new Date()),
-    loading: !first.data && first.loading,
-    failed: !first.data && !first.loading && !!first.error,
-    errorMessage: getErrorMessage(first.error),
-    empty: !!first.data && shown.length === 0 && (!hasMore || failedMore),
-    loadingMore: loadingMore || needsMore,
+    loading: !list.loaded && list.loading,
+    failed: !list.loaded && !list.loading && !!list.error,
+    errorMessage: getErrorMessage(list.error),
+    empty: list.loaded && shown.length === 0 && (!list.hasMore || list.failedMore),
+    loadingMore: list.loadingMore || needsMore,
     loadMore: () => void loadMore(),
-    refreshing,
-    refresh: () => void refresh(),
-    retry: () => void refetch(),
+    refreshing: list.refreshing,
+    refresh: () => void list.refresh(),
+    retry: list.retry,
     isOpen: (item: AppNotification) => open.includes(item.id),
     press: (item: AppNotification) => {
       setRead(current => (current.includes(item.id) ? current : [...current, item.id]));
