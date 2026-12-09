@@ -30,7 +30,6 @@ type VehicleListProps = {
 
 const SKELETONS = 3;
 
-// The vehicle cards, or the loading, error or empty state in their place.
 const VehicleList = ({
   loading,
   failed,

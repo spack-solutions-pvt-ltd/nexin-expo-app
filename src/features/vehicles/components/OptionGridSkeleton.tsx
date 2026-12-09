@@ -4,7 +4,7 @@ import { AppSkeleton } from '@/shared/components';
 
 import { radius, space } from '@/shared/theme';
 
-// About the height of a loaded option cell, so the grid doesn't jump.
+// About a loaded cell's height, so the grid doesn't jump.
 const CELL_HEIGHT = 104;
 
 const OptionGridSkeleton = () => {

@@ -4,14 +4,12 @@ import { useTheme, withAlpha } from '@/shared/theme';
 
 type VehicleArtProps = {
   width: number;
-  // Faded, for a vehicle that can't be used right now.
   muted?: boolean;
 };
 
 const RATIO = 48 / 96;
 
-// A side-view EV on a 96 x 48 grid: a soft brand-tinted body under a crisp outline, two windows,
-// a door line, a headlight, wheels with hubs and a faint ground shadow. Theme colours only.
+// 96 x 48 grid, theme colours only.
 const VehicleArt = ({ width, muted }: VehicleArtProps) => {
   const t = useTheme();
   const ink = muted ? t.colors.textTertiary : t.colors.accentText;

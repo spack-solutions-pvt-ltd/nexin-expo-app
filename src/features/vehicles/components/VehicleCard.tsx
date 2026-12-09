@@ -32,8 +32,6 @@ type TokenProps = {
 const GLOW = 0.12;
 const DOT = 8;
 
-// The Stations card's spec token: a small sunken pill. The plate gets a hairline edge, Primary
-// the brand tint.
 const Token = ({ label, tone = 'plain', icon }: TokenProps) => {
   const t = useTheme();
   const accent = tone === 'accent';
@@ -76,9 +74,6 @@ const Token = ({ label, tone = 'plain', icon }: TokenProps) => {
   );
 };
 
-// Laid out like the Stations card: the car on a soft tile beside the name and its tokens
-// (plate, Primary, battery, range) with ⋯ in a white circle; a hairline, then auto-charge as a
-// glowing dot and coloured text with its switch. The primary vehicle gets the corner glow.
 const VehicleCard = ({
   vehicle,
   title,

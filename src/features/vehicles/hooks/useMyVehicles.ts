@@ -11,8 +11,7 @@ import { VEHICLES_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import type { Vehicle } from '../types/vehicles.types';
 import { canAutoCharge, sortVehicles, vehicleTitle, withPrimary } from '../utils/vehicles';
 
-// The list with optimistic auto-charge, primary and delete: the screen changes at once and
-// rolls back if the server says no. Coming back refreshes it quietly.
+// Optimistic: the screen changes at once and rolls back if the server says no.
 export const useMyVehicles = () => {
   const request = useRequest(vehiclesApi.getVehicles);
   const [autoCharge, setAutoCharge] = useState<Record<string, boolean>>({});
@@ -25,7 +24,6 @@ export const useMyVehicles = () => {
   const [refreshing, setRefreshing] = useState(false);
   const { refetch } = request;
 
-  // Fresh server data replaces the optimistic edits.
   const reload = useCallback(async () => {
     await refetch();
     setAutoCharge({});

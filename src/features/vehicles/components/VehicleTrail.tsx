@@ -12,8 +12,6 @@ type VehicleTrailProps = {
   wizard: VehicleWizard;
 };
 
-// Picks from earlier steps; tapping one goes back to that step.
-// Smaller than the meta size so it sits quietly between the chips.
 const CHEVRON = 14;
 
 const VehicleTrail = ({ wizard }: VehicleTrailProps) => {

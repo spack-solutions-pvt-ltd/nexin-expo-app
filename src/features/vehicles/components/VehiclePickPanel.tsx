@@ -16,8 +16,7 @@ type VehiclePickPanelProps = {
   onCancel: () => void;
 };
 
-// Edit Vehicle's "Change": brand, model and battery through the wizard's pickers, then back to
-// the form with the new picks. Mounted only while changing, so lists load only when needed.
+// Mounted only while changing, so the lists load only when needed.
 const VehiclePickPanel = ({ onPicked, onCancel }: VehiclePickPanelProps) => {
   const wizard = useVehicleWizard({ onPicked });
 

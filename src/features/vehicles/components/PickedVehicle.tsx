@@ -14,7 +14,6 @@ type PickedVehicleProps = {
   onChange: () => void;
 };
 
-// The chosen brand and model with its battery, and Change to pick again.
 const PickedVehicle = ({ title, battery, onChange }: PickedVehicleProps) => {
   const t = useTheme();
 

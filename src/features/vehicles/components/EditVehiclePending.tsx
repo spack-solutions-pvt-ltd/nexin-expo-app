@@ -16,7 +16,6 @@ type EditVehiclePendingProps = {
   onBackToList: () => void;
 };
 
-// Before the form: loading, a failed load with Retry, or the vehicle is gone.
 const EditVehiclePending = ({
   loading,
   failed,

@@ -27,7 +27,6 @@ const MONOGRAM = 30;
 const BADGE = 22;
 const CHECK = 12;
 
-// Flat cards: sunken at rest; tinted with an accent border and check when selected.
 const OptionGrid = ({ options, onSelect }: OptionGridProps) => {
   const t = useTheme();
   const c = t.colors;

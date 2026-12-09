@@ -22,8 +22,7 @@ import { customCapacitySchema, detailsSchema, formatCapacity } from '../utils/fo
 
 const NO_ITEMS = () => Promise.resolve([]);
 
-// Brand -> model -> capacity -> details, shared by Vehicle Setup and Add Vehicle. With
-// `onPicked` it stops after the battery and hands the picks back (Edit Vehicle's "Change").
+// With `onPicked` it stops after the battery and hands the picks back.
 type UseVehicleWizardOptions = {
   onAdded?: () => void;
   onPicked?: (pick: VehiclePick) => void;
@@ -35,7 +34,7 @@ export const useVehicleWizard = ({ onAdded, onPicked }: UseVehicleWizardOptions)
   const [brand, setBrand] = useState<Brand | null>(null);
   const [model, setModel] = useState<Model | null>(null);
   const [preset, setPreset] = useState<CapacityChoice | null>(null);
-  // "Custom" shows an inline kWh field; the choice only counts once the value is valid.
+  // "Custom" only counts once its kWh value is valid.
   const [customMode, setCustomMode] = useState(false);
   const [customText, setCustomText] = useState('');
   const [query, setQuery] = useState('');
@@ -105,7 +104,6 @@ export const useVehicleWizard = ({ onAdded, onPicked }: UseVehicleWizardOptions)
     setStepIndex(index);
   };
 
-  // Picks made on earlier steps, shown as chips that jump back to their step.
   const trail = [
     brand && { index: 0, label: brand.name },
     model && { index: 1, label: model.name },
@@ -172,7 +170,7 @@ export const useVehicleWizard = ({ onAdded, onPicked }: UseVehicleWizardOptions)
       }
       if (model && capacity) onPicked({ brand, model, capacity });
     },
-    // Returns false on the first step, so the screen decides what "back" means there.
+    // False on the first step, so the screen decides what "back" means there.
     back: (): boolean => {
       if (stepIndex === 0) return false;
       goToStep(stepIndex - 1);

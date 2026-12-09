@@ -162,7 +162,6 @@ const VehicleFormBody = ({ wizard: w }: VehicleFormBodyProps) => {
 
 const CUSTOM_KEY = '__custom__';
 
-// Lists longer than this get a search field.
 const SEARCH_AFTER = 6;
 
 type ChoicesProps<T> = {

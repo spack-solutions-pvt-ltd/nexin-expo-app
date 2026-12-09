@@ -10,7 +10,7 @@ import { space } from '@/shared/theme';
 import { ADD_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useAddVehicle } from '../hooks/useAddVehicle';
 
-// Add Vehicle (BLUEPRINT E4): the setup wizard without Skip, in the app's header style.
+// Add Vehicle (BLUEPRINT E4).
 const AddVehicleScreen = () => {
   const { wizard, back } = useAddVehicle();
 

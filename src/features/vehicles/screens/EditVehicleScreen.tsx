@@ -25,8 +25,7 @@ type EditVehicleScreenProps = {
   vehicleId: string;
 };
 
-// Edit Vehicle (BLUEPRINT E5): a form, not the wizard. The vehicle card swaps brand, model and
-// battery through the pickers; the details are edited in place.
+// Edit Vehicle (BLUEPRINT E5): a form, not the wizard.
 const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
   const edit = useEditVehicle(vehicleId);
 

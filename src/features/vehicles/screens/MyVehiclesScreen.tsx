@@ -13,8 +13,7 @@ import { layout, space, useTheme } from '@/shared/theme';
 import { VEHICLES_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useMyVehicles } from '../hooks/useMyVehicles';
 
-// My Vehicles (BLUEPRINT E3): the primary vehicle first, each card with ⋯ for Edit / Make
-// primary / Delete and the auto-charge switch; Add Vehicle pinned at the bottom.
+// My Vehicles (BLUEPRINT E3).
 const MyVehiclesScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

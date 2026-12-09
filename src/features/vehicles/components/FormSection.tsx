@@ -15,7 +15,6 @@ type FormSectionProps = {
   children: ReactNode;
 };
 
-// A small uppercase label over one card of fields.
 const FormSection = ({ title, step, children }: FormSectionProps) => {
   const t = useTheme();
 

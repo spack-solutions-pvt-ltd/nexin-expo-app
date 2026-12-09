@@ -56,7 +56,6 @@ const Action = ({ icon: Icon, label, danger, onPress }: ActionProps) => {
   );
 };
 
-// Edit, Make primary (unless it already is) and Delete for one vehicle.
 const VehicleActionsSheet = ({
   open,
   title,
