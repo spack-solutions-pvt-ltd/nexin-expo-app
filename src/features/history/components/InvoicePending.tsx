@@ -12,7 +12,6 @@ type InvoicePendingProps = {
   onRetry: () => void;
 };
 
-// Before the invoice is in: an error with Retry, or skeleton cards.
 const InvoicePending = ({ failed, errorMessage, onRetry }: InvoicePendingProps) => {
   if (failed) {
     return (

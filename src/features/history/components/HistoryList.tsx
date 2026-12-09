@@ -29,7 +29,6 @@ type HistoryListProps = {
 
 const SKELETONS = 4;
 
-// The sessions under month labels, or the loading, error or empty state in their place.
 const HistoryList = ({
   loading,
   failed,
@@ -71,7 +70,7 @@ const HistoryList = ({
     );
   }
 
-  // One running count across the groups, so the rise-in staggers down the whole list.
+  // One count across the groups, so the rise-in staggers down the whole list.
   let row = 0;
   return (
     <>

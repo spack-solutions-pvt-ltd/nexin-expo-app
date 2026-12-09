@@ -6,7 +6,6 @@ export function minutesBetween(start: string | null, stop: string | null): numbe
   return Number.isFinite(ms) && ms >= 0 ? Math.floor(ms / 60000) : null;
 }
 
-// "45 min", "1h 20m", "2h".
 export function formatDuration(minutes: number | null): string | null {
   if (minutes === null || minutes < 0) return null;
   const m = Math.round(minutes);
@@ -16,7 +15,7 @@ export function formatDuration(minutes: number | null): string | null {
   return rest ? `${h}h ${rest}m` : `${h}h`;
 }
 
-// "12.40 kWh"; tiny sessions keep three decimals so they never read as zero.
+// Tiny sessions keep three decimals so they never read as zero.
 export function formatKwh(kwh: number | null): string | null {
   if (kwh === null) return null;
   return `${kwh.toFixed(kwh > 0 && kwh < 0.1 ? 3 : 2)} kWh`;
@@ -27,7 +26,7 @@ export function filterSessions(sessions: ChargingSession[], tab: HistoryTab): Ch
   return sessions.filter(session => session.status === tab);
 }
 
-// Newest first; sessions without a date go last.
+// Sessions without a date go last.
 export function sortSessions(sessions: ChargingSession[]): ChargingSession[] {
   const time = (s: ChargingSession) => (s.startedAt ? new Date(s.startedAt).getTime() : -Infinity);
   return [...sessions].sort((a, b) => time(b) - time(a));
@@ -35,7 +34,6 @@ export function sortSessions(sessions: ChargingSession[]): ChargingSession[] {
 
 export type MonthGroup = { key: string; date: string | null; sessions: ChargingSession[] };
 
-// One group per calendar month, in list order, for the small month labels.
 export function groupByMonth(sessions: ChargingSession[]): MonthGroup[] {
   const groups: MonthGroup[] = [];
   for (const session of sessions) {
@@ -51,7 +49,6 @@ export function groupByMonth(sessions: ChargingSession[]): MonthGroup[] {
 export const invoiceFileName = (transactionId: string | null, id: string) =>
   `invoice-${(transactionId ?? id).replace(/[^a-zA-Z0-9_-]/g, '')}.pdf`;
 
-// "12 Nov 2026, 3:40 pm" in the brand's locale; null for a missing or broken date.
 export function formatDateTime(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -65,7 +62,6 @@ export function formatDateTime(iso: string | null, locale: string): string | nul
   });
 }
 
-// "November 2026" for the month labels.
 export function formatMonth(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const d = new Date(iso);

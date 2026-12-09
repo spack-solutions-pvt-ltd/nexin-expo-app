@@ -62,9 +62,6 @@ const Token = ({ label, bolt }: TokenProps) => {
   );
 };
 
-// One session in the Stations card's language: the station with its address and the cost,
-// small tokens for energy, time, connector and power, then a hairline footer with the glowing
-// status and the date. Tapping opens the invoice.
 const SessionCard = ({ session, onPress }: SessionCardProps) => {
   const t = useTheme();
   const tone = statusTone(t, session.status);

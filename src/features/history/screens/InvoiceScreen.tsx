@@ -23,9 +23,7 @@ type InvoiceScreenProps = {
 
 const money = (paise: number | null) => (paise === null ? null : formatPaise(paise));
 
-// Invoice (BLUEPRINT C5): a receipt card with the station and the total, then session,
-// location and billing, and Download Invoice (the PDF, into Files / Downloads via the share
-// sheet). An active session shows a note instead of the download.
+// Invoice (BLUEPRINT C5). An active session shows a note instead of the download.
 const InvoiceScreen = ({ id }: InvoiceScreenProps) => {
   const screen = useInvoice(id);
   const invoice = screen.invoice;

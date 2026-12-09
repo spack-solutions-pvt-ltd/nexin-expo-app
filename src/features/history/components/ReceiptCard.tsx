@@ -24,8 +24,6 @@ type ReceiptCardProps = {
 const GLOW = 0.14;
 const DOT = 8;
 
-// The top of the invoice: status, station and date, the total, and the session id, with a glow
-// in the status colour.
 const ReceiptCard = ({
   id,
   status,

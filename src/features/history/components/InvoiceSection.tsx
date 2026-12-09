@@ -21,8 +21,7 @@ type InvoiceSectionProps = {
   step: number;
 };
 
-// A small uppercase label over one white card of label / value lines. Lines without a value
-// are left out; a card with nothing to show disappears.
+// Lines without a value are left out; an empty card disappears.
 const InvoiceSection = ({ title, lines, step }: InvoiceSectionProps) => {
   const t = useTheme();
   const shown = lines.filter(line => line.value !== null && line.value !== '');
