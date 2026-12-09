@@ -12,7 +12,6 @@ import { icon, space, useTheme } from '@/shared/theme';
 import { PROFILE_COPY } from '../constants/setup.constants';
 import { useProfileSetup } from '../hooks/useProfileSetup';
 
-// Large enough to fill the avatar circle before initials are typed.
 const GLYPH = 34;
 
 const ProfileSetupScreen = () => {
@@ -25,7 +24,6 @@ const ProfileSetupScreen = () => {
       title={PROFILE_COPY.title}
       subtitle={PROFILE_COPY.subtitle}
       aboveTitle={
-        // Live preview: the initials fill in as the name is typed.
         <View
           style={[styles.avatar, { backgroundColor: t.colors.accentSoft }]}
           accessibilityElementsHidden

@@ -6,7 +6,7 @@ import { AppPressable, AppText } from '@/shared/components';
 
 import { icon, layout, space, useTheme } from '@/shared/theme';
 
-// The whole row toggles (the old app's 18 pt box alone was too small to hit).
+// The whole row toggles; the old 18 pt box was too small to hit.
 type TermsCheckboxProps = {
   checked: boolean;
   onToggle: () => void;
@@ -73,7 +73,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    // A square checkbox corner, tighter than the control radius.
     borderRadius: 6,
   },
   text: { flex: 1 },

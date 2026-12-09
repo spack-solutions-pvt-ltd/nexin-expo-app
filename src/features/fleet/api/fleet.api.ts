@@ -32,7 +32,6 @@ export const toFleetTokens = (body: unknown): Tokens => {
 };
 
 export const fleetApi = {
-  // Sends the OTP and returns the driver id that resend needs.
   login: async (fleetId: string, contact: string): Promise<string> => {
     const res = await api.post<Envelope<FleetLoginDto | null>>(ENDPOINTS.FLEET.LOGIN, {
       fleetId,
@@ -59,7 +58,7 @@ export const fleetApi = {
     return toFleetUser(data);
   },
 
-  // Runs after the session is cleared, so it sends the captured token and never refreshes.
+  // Runs after the session is cleared, so it sends the captured token.
   logout: async (accessToken: string | null): Promise<void> => {
     await api.get(ENDPOINTS.FLEET.LOGOUT, {
       authToken: accessToken,

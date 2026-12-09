@@ -30,7 +30,7 @@ export const usePermissionsSetup = () => {
   const [pending, setPending] = useState<SetupPermission | null>(null);
   const finish = useFinishSetup();
 
-  // Check now, and again whenever the user comes back from Settings.
+  // Check again when the user comes back from Settings.
   useEffect(() => {
     let alive = true;
     const check = async () => {

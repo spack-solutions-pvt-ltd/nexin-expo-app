@@ -27,7 +27,6 @@ const ICONS: Record<string, LucideIcon> = {
   profile: User,
 };
 
-// Tab: nav icon + caption label + breathing room; the scan circle uses the large button height.
 const BAR_HEIGHT = space[12] + space[5];
 
 const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) => {
@@ -35,8 +34,7 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
   const insets = useSafeAreaInsets();
   const reportHeight = useContext(BottomTabBarHeightCallbackContext);
   const reduceMotion = useReducedMotion();
-  // Every slot is the same width, so the highlight sits at index x slot; it slides there on the
-  // UI thread, smooth even while the new tab is still mounting.
+  // Equal slots, so the highlight slides to index x slot on the UI thread.
   const [slot, setSlot] = useState(0);
   const x = useSharedValue(0);
   const placed = useSharedValue(false);

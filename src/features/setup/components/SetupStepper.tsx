@@ -8,10 +8,8 @@ import { radius, space, useTheme } from '@/shared/theme';
 
 import { SETUP_STEPS } from '../constants/setup.constants';
 
-// Profile · Vehicle · Permissions: done steps show a check, the current one is accent.
 type SetupStepperProps = { current: number };
 
-// Sized to the caption it replaces.
 const CHECK = 14;
 
 const SetupStepper = ({ current }: SetupStepperProps) => {

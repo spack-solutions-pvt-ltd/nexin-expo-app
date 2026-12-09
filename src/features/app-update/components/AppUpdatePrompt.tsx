@@ -11,8 +11,7 @@ import { useAppUpdate } from '../hooks/useAppUpdate';
 
 const ICON_BOX = 52;
 
-// Update Available (screen-audit 8.3), over any screen. A forced update has no Later and
-// can't be swiped away.
+// A forced update has no Later and can't be swiped away.
 const AppUpdatePrompt = () => {
   const t = useTheme();
   const update = useAppUpdate();

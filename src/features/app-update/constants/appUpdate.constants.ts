@@ -1,7 +1,7 @@
-// Play Console update priority from which an update can't be put off.
+// Play Console priority from which an update can't be put off.
 export const FORCED_PRIORITY = 4;
 
-// The prompt waits while one of these is open: a live session, starting one, or paying.
+// The prompt waits while a session, a start or a payment is on screen.
 export const BUSY_ROUTES = [/^\/charging\/(?!history)/, /^\/charging-summary/, /^\/wallet\/add/];
 
 export const UPDATE_COPY = {

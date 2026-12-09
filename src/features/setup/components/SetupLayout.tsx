@@ -10,7 +10,6 @@ import SetupStepper from './SetupStepper';
 
 import { layout, space, useTheme } from '@/shared/theme';
 
-// Content-first frame for the setup steps: top bar, named stepper, title, body, pinned footer.
 type SetupLayoutProps = {
   step: number;
   title: string;
@@ -34,7 +33,6 @@ const SetupLayout = ({
 }: SetupLayoutProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // Edge-to-edge Android never resizes the window, so lift the footer by the keyboard ourselves.
   const keyboard = useAnimatedKeyboard();
   const lift = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, keyboard.height.value - insets.bottom),
@@ -102,6 +100,5 @@ const styles = StyleSheet.create({
   header: { gap: space[4] },
   titles: { gap: space[2] },
   footer: { paddingHorizontal: layout.screenPadding, paddingTop: space[3], gap: space[3] },
-  // Holds the back button's place so the right-hand slot doesn't shift.
   back: { width: space[10], height: space[10], alignItems: 'center', justifyContent: 'center' },
 });

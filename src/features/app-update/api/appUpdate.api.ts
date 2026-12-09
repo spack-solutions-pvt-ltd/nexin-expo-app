@@ -27,13 +27,11 @@ const nativeModule = () =>
   require('expo-in-app-updates') as typeof import('expo-in-app-updates');
 
 export const appUpdateApi = {
-  // Google Play on Android (only for apps installed from Play), the App Store on iOS.
   check: async (): Promise<AppUpdate> => {
     if (isExpoGo) return NONE;
     return toAppUpdate(await nativeModule().checkForUpdate(), Platform.OS);
   },
 
-  // Google Play's own update screen, or the App Store page; the store itself if that fails.
   start: async (forced: boolean): Promise<void> => {
     const started = await nativeModule()
       .startUpdate(Platform.OS === 'android' ? forced : undefined)

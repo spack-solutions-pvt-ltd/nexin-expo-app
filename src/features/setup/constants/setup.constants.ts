@@ -18,8 +18,7 @@ export const PROFILE_COPY = {
   namePlaceholder: 'John Doe',
 };
 
-// One screen for both permissions (owner decision; BLUEPRINT A7 + A8). Row copy is from the
-// two old screens; the title and subtitle are new.
+// One screen for both permissions (owner decision; BLUEPRINT A7 + A8).
 export const PERMISSIONS_COPY = {
   title: 'Allow access',
   subtitle: 'Turn these on to find chargers near you and get charging updates.',

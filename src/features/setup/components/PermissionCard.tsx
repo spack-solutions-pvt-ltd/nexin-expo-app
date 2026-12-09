@@ -9,7 +9,6 @@ import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import type { PermissionResult } from '@/core/permissions';
 
-// Flat card: sunken at rest, tinted with a check once allowed. No shadow.
 type PermissionCardProps = {
   icon: LucideIcon;
   title: string;

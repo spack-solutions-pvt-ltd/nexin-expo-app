@@ -82,8 +82,7 @@ function AppShell() {
             headerShown: false,
             animation: 'fade',
             contentStyle: { backgroundColor: t.colors.bg },
-            // iOS lets each screen own the status bar; without this it follows the phone's
-            // dark mode, white on a light app.
+            // Without this iOS follows the phone's dark mode: white text on a light app.
             ...screenStatusBar(t.scheme === 'dark' ? 'light' : 'dark'),
           }}
         />
