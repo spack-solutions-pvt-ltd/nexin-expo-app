@@ -16,8 +16,7 @@ export function redact(value: unknown, depth = 0): unknown {
   );
 }
 
-// Development prints everything to the console. Release sends warnings and errors to Sentry
-// (a no-op when initSentry never ran) and drops debug and info.
+// Release sends warnings and errors to Sentry and drops debug and info.
 function write(level: Level, message: string, data?: unknown) {
   const safe = data === undefined ? undefined : redact(data);
 

@@ -14,8 +14,7 @@ export type RequestState<T> = {
 
 type Settled<T> = { fn: () => Promise<T>; data: T | undefined; error: unknown };
 
-// Loads on mount and whenever `fn` changes (pass a useCallback). Responses that land after
-// unmount, or after a newer call, are dropped. `loading` is true until the current `fn` settles.
+// Pass a useCallback. Responses after unmount or after a newer call are dropped.
 export const useRequest = <T>(
   fn: () => Promise<T>,
   { enabled = true }: { enabled?: boolean } = {},
@@ -67,7 +66,7 @@ export type ActionState<A extends unknown[], R> = {
   isPending: boolean;
 };
 
-// For writes (submit, verify, logout): tracks pending and rethrows so the caller shows the error.
+// Rethrows so the caller shows the error.
 export const useAction = <A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
 ): ActionState<A, R> => {
@@ -99,8 +98,7 @@ type SessionDataState<T> = Pick<SessionData<T>, 'data' | 'status' | 'error'>;
 
 const EMPTY = { data: null, status: 'idle', error: null } as const;
 
-// Data that belongs to the signed-in account (user, driver). Cleared on every session mode
-// change, and a response that lands after the change is dropped. `fetch` must be stable.
+// Cleared on every session change; late responses for the old session are dropped.
 export const useSessionData = <T>(fetch: () => Promise<T>): SessionData<T> => {
   const [state, setState] = useState<SessionDataState<T>>(EMPTY);
   const generation = useRef(0);
@@ -131,8 +129,7 @@ export const useSessionData = <T>(fetch: () => Promise<T>): SessionData<T> => {
   return { ...state, load };
 };
 
-// Tabs and stacked screens stay mounted, so a screen loads once; this runs each time the user
-// comes back to it (not on the first focus, which the screen's own load already covers).
+// Runs when the user comes back to a mounted screen, not on the first focus.
 export const useRefocus = (onRefocus: () => void) => {
   const latest = useRef(onRefocus);
   const firstFocus = useRef(true);
@@ -154,7 +151,6 @@ export const useRefocus = (onRefocus: () => void) => {
 
 export type PageChunk<T> = { items: T[]; hasMore: boolean };
 
-// For APIs that report their page count: more pages while this one isn't the last.
 export const chunkOf = <T>(page: Page<T>): PageChunk<T> => ({
   items: page.items,
   hasMore: page.page < page.totalPages,
@@ -162,21 +158,19 @@ export const chunkOf = <T>(page: Page<T>): PageChunk<T> => ({
 
 export type PagedRequestState<T> = {
   items: T[];
-  // True once page 1 has loaded (even if it was empty).
+  // True once page 1 has loaded, even if it was empty.
   loaded: boolean;
   error: unknown;
   loading: boolean;
   hasMore: boolean;
-  // Pages loaded so far (1 after the first page).
   page: number;
   loadingMore: boolean;
   failedMore: boolean;
   refreshing: boolean;
   // Stable, so effects may depend on it.
   loadMore: () => Promise<void>;
-  // Drops the extra pages and loads page 1 again.
   reload: () => Promise<void>;
-  // `reload` for pull-to-refresh: tracks `refreshing` and ignores a second pull.
+  // Ignores a second pull while one runs.
   refresh: () => Promise<void>;
   retry: () => void;
 };
@@ -188,15 +182,13 @@ type PagedOptions = {
 
 type MorePages<T> = { load: (page: number) => Promise<PageChunk<T>>; items: T[]; page: number };
 
-// Ids already listed are skipped: pages shift while the user scrolls.
+// Pages shift while the user scrolls, so ids already listed are skipped.
 function uniqueById<T extends { id: string | number }>(items: T[]): T[] {
   const seen = new Set<string | number>();
   return items.filter(item => (seen.has(item.id) ? false : (seen.add(item.id), true)));
 }
 
-// A list loaded a page at a time. Page 1 goes through useRequest; later pages are kept for the
-// current `loadPage` only, so a new search (a new `loadPage`) starts clean. A page that lands
-// after a reload or a new search is dropped. Pass a stable `loadPage` (useCallback).
+// Pass a stable `loadPage`; a page that lands after a reload or new search is dropped.
 export const usePagedRequest = <T extends { id: string | number }>(
   loadPage: (page: number) => Promise<PageChunk<T>>,
   { enabled = true, onLoadMoreError }: PagedOptions = {},

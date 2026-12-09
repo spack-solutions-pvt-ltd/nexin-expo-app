@@ -19,7 +19,7 @@ export const KV_KEYS = {
   clientConfig: 'CLIENT_CONFIG',
   firstLogin: 'firstlogin',
   fcmToken: 'FCM_TOKEN',
-  // "<account id>:<FCM token>" last sent to the API, so the same pair isn't sent again.
+  // So the same account and token pair isn't sent twice.
   pushTokenSent: 'push_token_sent',
   legacyMigrated: 'legacy_migrated_v1',
   setupDoneFor: 'setup_done_for',
@@ -45,7 +45,7 @@ type SyncStore = {
   hydrate: () => Promise<void>;
 };
 
-// Android Expo Go 58.0.5 reports executionEnvironment "bare", so also ask expo directly.
+// Android Expo Go 58.0.5 reports executionEnvironment "bare", so also ask expo.
 export const isExpoGo =
   (Constants?.executionEnvironment as string | undefined) === 'storeClient' || isRunningInExpoGo();
 
@@ -64,8 +64,7 @@ function mmkvStore(): SyncStore {
   };
 }
 
-// Expo Go only: sync reads from memory, writes persisted to AsyncStorage in the background.
-// Keys are prefixed so they never collide with the legacy keys migrateLegacyStorage removes.
+// Expo Go only; the prefix keeps clear of the legacy keys migrateLegacyStorage removes.
 const FALLBACK_PREFIX = 'app.kv.';
 
 function memoryStore(): SyncStore {
@@ -182,7 +181,7 @@ export async function migrateLegacyStorage(
   }
 }
 
-// Account and server data; appearance and onboarding belong to the phone and stay.
+// Appearance and onboarding belong to the phone and stay.
 const BACKEND_KV_KEYS: KvKey[] = [
   KV_KEYS.clientConfig,
   KV_KEYS.pushTokenSent,
@@ -191,8 +190,7 @@ const BACKEND_KV_KEYS: KvKey[] = [
   KV_KEYS.sessionLimits,
 ];
 
-// iOS builds for every backend share one app id, so a build can find another backend's login.
-// The last APP_ENV is kept with the tokens, which outlive an uninstall; none means production.
+// iOS builds share one app id, so a build can find another backend's login.
 export async function clearOtherBackendData(
   appEnv: string,
   deps: Pick<MigrationDeps, 'secure' | 'kv'> = { secure, kv },

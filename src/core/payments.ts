@@ -27,8 +27,7 @@ const paymentError = (kind: PaymentErrorKind, message: string): PaymentError =>
 export const isPaymentError = (error: unknown): error is PaymentError =>
   error instanceof Error && error.name === 'PaymentError';
 
-// react-native-razorpay throws on import when the installed build has no native module (an old
-// dev build or Expo Go), so check first and load it only when a payment starts.
+// No native module in old dev builds or Expo Go, so load it only when paying.
 export const paymentsAvailable = () => TurboModuleRegistry.get('RNRazorpayCheckout') !== null;
 
 type RazorpaySuccess = {
@@ -42,7 +41,6 @@ type RazorpayFailure = { code?: number; description?: string };
 // Razorpay reports a closed checkout as code 0 on Android and 2 on iOS.
 const CANCEL_CODES = [0, 2];
 
-// Opens Razorpay's checkout. Resolves with the signed payment; rejects with a PaymentError.
 export async function openCheckout(options: CheckoutOptions): Promise<CheckoutSuccess> {
   if (!paymentsAvailable()) {
     throw paymentError('unavailable', 'Payments need the latest app build.');

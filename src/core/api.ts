@@ -101,8 +101,7 @@ export type Tokens = { accessToken: string; refreshToken: string };
 
 declare module 'axios' {
   interface AxiosRequestConfig {
-    // Send this token instead of the session's and never refresh on 401 (used by logout,
-    // which runs after the session is already cleared).
+    // Never refreshes on 401; used by logout after the session is cleared.
     authToken?: string | null;
   }
 }
@@ -122,7 +121,7 @@ type RetryConfig = InternalAxiosRequestConfig & {
   _sentToken?: string | null;
 };
 
-// Tokens at the top level or under `data`, as either accessToken or userAccessToken.
+// Top level or under `data`, as accessToken or userAccessToken.
 export function readTokens(body: unknown): Tokens | null {
   const pick = (o: unknown): Tokens | null => {
     if (!o || typeof o !== 'object') return null;
