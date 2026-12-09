@@ -6,7 +6,7 @@ import { AppFade, AppPageHeader, AppSegmentedControl } from '@/shared/components
 
 import HistoryList from '../components/HistoryList';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { HISTORY_COPY, HISTORY_HREF, HISTORY_TABS } from '../constants/history.constants';
 import { useChargingHistory } from '../hooks/useChargingHistory';
@@ -25,19 +25,19 @@ const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProp
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="history-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: t.space[3],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: Math.max(insets.bottom, t.space[4]) + t.space[4],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: insets.top + space[2],
+            paddingBottom: Math.max(insets.bottom, space[4]) + space[4],
+          },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={history.refreshing}
@@ -93,4 +93,5 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  content: { flexGrow: 1, gap: space[3], paddingHorizontal: layout.screenPadding },
 });
