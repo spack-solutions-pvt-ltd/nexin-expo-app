@@ -4,7 +4,7 @@ import { ArrowDownLeft, Zap } from 'lucide-react-native';
 
 import { AppText } from '@/shared/components';
 
-import { useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import type { WalletTransaction } from '../types/wallet.types';
 import {
@@ -35,18 +35,13 @@ const TransactionRow = ({ transaction, recent = false }: TransactionRowProps) =>
     <View
       accessible
       accessibilityLabel={`${title}, ${amount}${date ? `, ${date}` : ''}`}
-      style={[
-        styles.row,
-        { gap: t.space[2] + t.space[1] / 2, paddingVertical: t.space[2] + t.space[1] / 2 },
-      ]}
+      style={styles.row}
     >
       <View
         style={[
           styles.center,
+          styles.badge,
           {
-            width: t.space[8],
-            height: t.space[8],
-            borderRadius: t.radius.pill,
             backgroundColor: credit ? t.colors.successSoft : t.colors.dangerSoft,
           },
         ]}
@@ -54,8 +49,8 @@ const TransactionRow = ({ transaction, recent = false }: TransactionRowProps) =>
         <Icon
           color={credit ? t.colors.successText : t.colors.dangerText}
           fill={credit ? 'none' : t.colors.dangerText}
-          size={t.icon.meta - 2}
-          strokeWidth={t.icon.stroke}
+          size={icon.meta - 2}
+          strokeWidth={icon.stroke}
         />
       </View>
 
@@ -94,6 +89,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space[2] + space.half,
+    paddingVertical: space[2] + space.half,
   },
   center: {
     alignItems: 'center',
@@ -102,4 +99,5 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  badge: { width: space[8], height: space[8], borderRadius: radius.pill },
 });

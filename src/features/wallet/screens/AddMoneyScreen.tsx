@@ -12,7 +12,7 @@ import PaymentOverlay from '../components/PaymentOverlay';
 import PaymentResultSheet from '../components/PaymentResultSheet';
 import SecureStrip from '../components/SecureStrip';
 
-import { useTheme } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
@@ -29,7 +29,6 @@ type AddMoneyScreenProps = {
 // list when the brand has coupons, then Razorpay. Success, failure and "not confirmed" each get
 // their own sheet.
 const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
-  const t = useTheme();
   const money = useAddMoney(initialAmount);
   const showError = money.amountText.length > 0 && !!money.error;
   const payLabel =
@@ -42,7 +41,7 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
       <AppScreen
         scroll
         wash
-        contentStyle={{ gap: t.space[5], paddingTop: t.space[2] }}
+        contentStyle={styles.content}
         footer={
           <AppButton
             label={payLabel}
@@ -53,11 +52,11 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
           />
         }
       >
-        <Animated.View entering={riseIn(0)} style={{ gap: t.space[4] }}>
+        <Animated.View entering={riseIn(0)} style={styles.top}>
           <View style={styles.row}>
             <AppBackButton fallbackHref={WALLET_HREF.tab} />
           </View>
-          <View style={{ gap: t.space[1] / 2 }}>
+          <View style={styles.titles}>
             <AppText variant="title2" accessibilityRole="header">
               {ADD_MONEY_COPY.title}
             </AppText>
@@ -91,12 +90,12 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
         ) : null}
 
         {money.couponsOn ? (
-          <Animated.View entering={riseIn(2)} style={{ gap: t.space[3] }}>
+          <Animated.View entering={riseIn(2)} style={styles.section}>
             <AppText
               variant="caption"
               tone="secondary"
               accessibilityRole="header"
-              style={[styles.overline, { paddingHorizontal: t.space[1] }]}
+              style={styles.overline}
             >
               {ADD_MONEY_COPY.coupons}
             </AppText>
@@ -137,5 +136,10 @@ const styles = StyleSheet.create({
   overline: {
     textTransform: 'uppercase',
     letterSpacing: 1,
+    paddingHorizontal: space[1],
   },
+  content: { gap: space[5], paddingTop: space[2] },
+  top: { gap: space[4] },
+  titles: { gap: space.half },
+  section: { gap: space[3] },
 });

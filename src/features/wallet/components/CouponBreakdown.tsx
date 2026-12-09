@@ -6,7 +6,7 @@ import { AppText } from '@/shared/components';
 
 import BreakdownRow from './BreakdownRow';
 
-import { radius, space, useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { formatPaise } from '@/shared/utils/money';
 
@@ -30,11 +30,7 @@ const CouponBreakdown = ({ coupon, amountPaise, bonusPaise, totalPaise }: Coupon
       exiting={FadeOut.duration(t.motion.durationFast)}
       style={[
         styles.card,
-        {
-          backgroundColor: t.colors.surfaceRaised,
-          borderWidth: t.layout.hairline,
-          borderColor: t.colors.border,
-        },
+        { backgroundColor: t.colors.surfaceRaised, borderColor: t.colors.border },
       ]}
     >
       <AppText variant="headline">{ADD_MONEY_COPY.breakdown}</AppText>
@@ -45,7 +41,7 @@ const CouponBreakdown = ({ coupon, amountPaise, bonusPaise, totalPaise }: Coupon
         value={`+${formatPaise(bonusPaise)}`}
         tone="success"
       />
-      <View style={{ height: t.layout.hairline, backgroundColor: t.colors.border }} />
+      <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
       <BreakdownRow label={ADD_MONEY_COPY.totalCredits} value={formatPaise(totalPaise)} strong />
     </Animated.View>
   );
@@ -54,5 +50,11 @@ const CouponBreakdown = ({ coupon, amountPaise, bonusPaise, totalPaise }: Coupon
 export default CouponBreakdown;
 
 const styles = StyleSheet.create({
-  card: { gap: space[3], padding: space[4], borderRadius: radius.card },
+  card: {
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  divider: { height: layout.hairline },
 });

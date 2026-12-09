@@ -4,7 +4,7 @@ import { TicketPercent } from 'lucide-react-native';
 
 import { AppText } from '@/shared/components';
 
-import { radius, space, useTheme } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { ADD_MONEY_COPY } from '../constants/wallet.constants';
 
@@ -13,15 +13,9 @@ const NoCoupons = () => {
   const t = useTheme();
 
   return (
-    <View
-      style={[styles.card, { borderWidth: t.layout.hairline, borderColor: t.colors.borderStrong }]}
-    >
+    <View style={[styles.card, { borderColor: t.colors.borderStrong }]}>
       <View style={[styles.icon, { backgroundColor: t.colors.accentSoft }]}>
-        <TicketPercent
-          color={t.colors.accentText}
-          size={t.icon.control}
-          strokeWidth={t.icon.stroke}
-        />
+        <TicketPercent color={t.colors.accentText} size={icon.control} strokeWidth={icon.stroke} />
       </View>
       <View style={styles.grow}>
         <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
@@ -44,6 +38,7 @@ const styles = StyleSheet.create({
     gap: space[3],
     padding: space[3],
     borderRadius: radius.card,
+    borderWidth: layout.hairline,
     borderStyle: 'dashed',
   },
   icon: {

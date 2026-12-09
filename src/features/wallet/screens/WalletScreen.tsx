@@ -11,7 +11,7 @@ import { AppEmptyState, AppErrorState, AppFade, AppPressable, AppText } from '@/
 import BalanceCard from '../components/BalanceCard';
 import TransactionList, { TransactionSkeleton } from '../components/TransactionList';
 
-import { useTheme } from '@/shared/theme';
+import { layout, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
@@ -53,17 +53,15 @@ const WalletScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
-      <View pointerEvents="none" style={[styles.wash, { height: insets.top + t.space[12] * 4 }]}>
+      <View pointerEvents="none" style={[styles.wash, { height: insets.top + space[12] * 4 }]}>
         <AppFade id="wallet-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          gap: t.space[5],
-          paddingTop: insets.top + t.space[2],
-          paddingHorizontal: t.layout.screenPadding,
-          paddingBottom: tabBarHeight + t.space[6],
-        }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + space[2], paddingBottom: tabBarHeight + space[6] },
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={wallet.refreshing}
@@ -73,7 +71,7 @@ const WalletScreen = () => {
           />
         }
       >
-        <Animated.View entering={riseIn(0)} style={{ gap: t.space[1] / 2 }}>
+        <Animated.View entering={riseIn(0)} style={styles.titles}>
           <AppText variant="title2" accessibilityRole="header">
             {WALLET_COPY.title}
           </AppText>
@@ -91,7 +89,7 @@ const WalletScreen = () => {
           />
         </Animated.View>
 
-        <Animated.View entering={riseIn(2)} style={{ gap: t.space[3] }}>
+        <Animated.View entering={riseIn(2)} style={styles.section}>
           <View style={styles.row}>
             <AppText variant="headline" accessibilityRole="header" style={styles.grow}>
               {WALLET_COPY.transactions}
@@ -100,7 +98,7 @@ const WalletScreen = () => {
               <AppPressable
                 onPress={wallet.seeAll}
                 feedback="opacity"
-                hitSlop={t.space[2]}
+                hitSlop={space[2]}
                 accessibilityRole="link"
                 accessibilityLabel={WALLET_COPY.seeAll}
               >
@@ -136,4 +134,7 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  content: { gap: space[5], paddingHorizontal: layout.screenPadding },
+  titles: { gap: space.half },
+  section: { gap: space[3] },
 });

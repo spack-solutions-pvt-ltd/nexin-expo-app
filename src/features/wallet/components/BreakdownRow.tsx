@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   badge: {
     paddingHorizontal: space[2],
-    paddingVertical: space[1] / 2,
+    paddingVertical: space.half,
     borderRadius: radius.pill,
   },
   grow: { flex: 1 },

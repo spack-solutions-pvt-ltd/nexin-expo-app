@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import Animated from 'react-native-reanimated';
 
@@ -7,7 +7,7 @@ import { AppSkeleton } from '@/shared/components';
 
 import TransactionRow from './TransactionRow';
 
-import { useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { listRiseIn } from '@/shared/utils/motion';
 
@@ -29,25 +29,15 @@ const TransactionList = ({ transactions, stagger = 0 }: TransactionListProps) =>
 
   return (
     <View
-      style={{
-        paddingHorizontal: t.space[4],
-        paddingVertical: t.space[1],
-        borderRadius: t.radius.card,
-        borderWidth: t.layout.hairline,
-        borderColor: t.colors.border,
-        backgroundColor: t.colors.surfaceRaised,
-      }}
+      style={[
+        styles.card,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+      ]}
     >
       {transactions.map((tx, index) => (
         <Fragment key={tx.id}>
           {index > 0 ? (
-            <View
-              style={{
-                height: t.layout.hairline,
-                marginLeft: t.space[8] + t.space[2] + t.space[1] / 2,
-                backgroundColor: t.colors.border,
-              }}
-            />
+            <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
           ) : null}
           <Animated.View entering={listRiseIn(stagger + index)}>
             <TransactionRow transaction={tx} recent />
@@ -64,21 +54,16 @@ export const TransactionSkeleton = ({ rows }: TransactionSkeletonProps) => {
   return (
     <View
       testID="transactions-loading"
-      style={{
-        gap: t.space[4],
-        padding: t.space[4],
-        borderRadius: t.radius.card,
-        backgroundColor: t.colors.surfaceRaised,
-      }}
+      style={[styles.skeleton, { backgroundColor: t.colors.surfaceRaised }]}
     >
       {Array.from({ length: rows }, (_, index) => (
-        <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: t.space[3] }}>
-          <AppSkeleton width={t.space[8]} height={t.space[8]} radius={t.radius.pill} />
-          <View style={{ flex: 1, gap: t.space[2] }}>
-            <AppSkeleton width="60%" height={t.space[3]} />
-            <AppSkeleton width="35%" height={t.space[3]} />
+        <View key={index} style={styles.skeletonRow}>
+          <AppSkeleton width={space[8]} height={space[8]} radius={radius.pill} />
+          <View style={styles.skeletonText}>
+            <AppSkeleton width="60%" height={space[3]} />
+            <AppSkeleton width="35%" height={space[3]} />
           </View>
-          <AppSkeleton width={t.space[12]} height={t.space[3]} />
+          <AppSkeleton width={space[12]} height={space[3]} />
         </View>
       ))}
     </View>
@@ -86,3 +71,17 @@ export const TransactionSkeleton = ({ rows }: TransactionSkeletonProps) => {
 };
 
 export default TransactionList;
+
+const styles = StyleSheet.create({
+  card: {
+    paddingHorizontal: space[4],
+    paddingVertical: space[1],
+    borderRadius: radius.card,
+    borderWidth: layout.hairline,
+  },
+  // Lines up with the row text, past the 32 pt badge and its gap.
+  divider: { height: layout.hairline, marginLeft: space[8] + space[2] + space.half },
+  skeleton: { gap: space[4], padding: space[4], borderRadius: radius.card },
+  skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  skeletonText: { flex: 1, gap: space[2] },
+});
