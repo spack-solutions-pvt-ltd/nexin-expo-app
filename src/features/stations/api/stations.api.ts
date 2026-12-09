@@ -89,7 +89,7 @@ type ConnectorDto = NonNullable<ChargerDto['connectors']>[number];
 
 const text = (value: string | null | undefined) => value?.trim() || null;
 
-// Only http(s) links can be images; anything else would render as an empty box.
+// Only http(s) links can be images; anything else renders as an empty box.
 const webUrl = (value: string | null | undefined) => {
   const url = text(value);
   return url && /^https?:\/\/\S+$/i.test(url) ? url : null;
@@ -104,7 +104,7 @@ const toConnector = (dto: ConnectorDto, index: number): Connector => ({
   minutesToFull: toNumber(dto.estimatedFullChargeMinutes),
 });
 
-// A charger without a tariff used to crash the old mapper; it now just has no price.
+// A charger without a tariff crashed the old mapper; now it just has no price.
 const toCharger = (dto: ChargerDto, index: number): Charger => {
   const price = toNumber(dto.tariff?.[0]?.price);
 
@@ -151,7 +151,7 @@ function isPresent<T>(value: T | null): value is T {
   return value !== null;
 }
 
-// The old app loaded the first 100 favourites to mark hearts; keep the same window.
+// The old app's window for marking hearts.
 const FAVOURITES_WINDOW = 100;
 export const FAVOURITES_PAGE_SIZE = 10;
 
@@ -160,7 +160,7 @@ const coord = (v: number | string | null | undefined): number | null => {
   return typeof n === 'number' && Number.isFinite(n) ? n : null;
 };
 
-// Address, city and state without repeats ("Kakinada, Kakinada" reads once).
+// Without repeats: "Kakinada, Kakinada" reads once.
 const placeLine = (parts: (string | null | undefined)[]): string => {
   const seen = new Set<string>();
   return parts
@@ -217,7 +217,6 @@ export const stationsApi = {
     return (unwrap(res) ?? []).map(toNearbyStation).filter(isPresent);
   },
 
-  // The Stations tab: nearest first, optionally filtered by name, one page at a time.
   searchStations: async ({
     center,
     search,
@@ -262,7 +261,7 @@ export const stationsApi = {
     };
   },
 
-  // `isFavourite` is the new state, not a toggle (the old app always sent false).
+  // The new state, not a toggle (the old app always sent false).
   setFavourite: async (stationId: string, isFavourite: boolean): Promise<void> => {
     await api.post(ENDPOINTS.STATIONS.FAVOURITE(stationId), { isFavourite });
   },

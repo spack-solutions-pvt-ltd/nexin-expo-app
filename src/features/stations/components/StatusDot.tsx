@@ -16,7 +16,6 @@ import { radius, space, withAlpha } from '@/shared/theme';
 type StatusDotProps = {
   color: string;
   live?: boolean;
-  // A soft halo around the dot, so it reads as lit.
   glow?: boolean;
 };
 
@@ -25,7 +24,6 @@ const PULSE_SCALE = 2.6;
 const GLOW_BLUR = 6;
 const GLOW_ALPHA = 0.7;
 
-// A small status dot, optionally with a soft glow. When live a ring keeps radiating from it.
 const StatusDot = ({ color, live, glow }: StatusDotProps) => {
   const reduceMotion = useReducedMotion();
   const pulse = useSharedValue(0);

@@ -18,7 +18,7 @@ import type { Coordinates, NearbyStation } from '../types/stations.types';
 import { appendPage, hasMorePages } from '../utils/list';
 import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
-// Pages after the first, kept per search so a new search starts clean.
+// Kept per search so a new search starts clean.
 type MorePages = {
   key: string;
   items: NearbyStation[];
@@ -38,25 +38,23 @@ const BRAND_CENTER: Coordinates = {
   longitude: brand.defaultRegion.lng,
 };
 
-// Rounded so GPS jitter doesn't reload the list; about 100 m.
+// Rounded (about 100 m) so GPS jitter doesn't reload the list.
 const keyFor = (center: Coordinates, search: string) =>
   `${center.latitude.toFixed(3)},${center.longitude.toFixed(3)}|${search}`;
 
-// The Stations tab: nearest stations a page at a time, a debounced search, and hearts that
-// flip at once and roll back if the server refuses. Answers for an older search are dropped.
+// Answers for an older search are dropped.
 export const useStationList = ({ focusSearch, inputRef }: StationListOptions) => {
   const { location, permission, readFailed, locate } = useUserLocation();
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const center = location ?? (readFailed ? BRAND_CENTER : null);
   const key = center ? keyFor(center, search) : null;
-  // Lets a slow "load more" notice that the search moved on while it was waiting.
+  // Lets a slow "load more" notice that the search moved on.
   const latestKey = useRef(key);
   useEffect(() => {
     latestKey.current = key;
   }, [key]);
 
-  // Page 1 reloads whenever the place or the search term changes.
   const loadFirst = useCallback(
     () =>
       center
@@ -118,7 +116,7 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
     }
   };
 
-  // Reloads every page already on screen, so the list keeps its length and scroll position.
+  // Reloads every page on screen, so the list keeps its length and scroll.
   const reloadQuietly = async () => {
     if (!center || !key) return;
 

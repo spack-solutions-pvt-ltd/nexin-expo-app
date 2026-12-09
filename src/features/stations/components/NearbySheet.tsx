@@ -43,7 +43,7 @@ type NearbySheetProps = {
   onDirections: (station: NearbyStation) => void;
   onViewAll: () => void;
   onClearFilters: () => void;
-  // 0 at the peek, 1 when opened: the map fades its floating controls with it.
+  // 0 at the peek, 1 when opened; the map fades its controls with it.
   animatedIndex?: SharedValue<number>;
 };
 
@@ -59,7 +59,7 @@ const CHIPS: { key: keyof NearbyFilter; label: string }[] = [
   { key: 'dc', label: MAP_COPY.chipDc },
 ];
 
-// Solid on both platforms: a blur over the live map redraws on every frame while panning.
+// Solid: a blur over the live map redraws on every frame while panning.
 const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
   const t = useTheme();
   return (
@@ -73,7 +73,7 @@ const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
   );
 };
 
-// A thin line that sweeps under the header while the list refreshes, so nothing moves.
+// Sweeps under the header while refreshing, so nothing moves.
 const RefreshLine = ({ active }: { active: boolean }) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -92,7 +92,6 @@ const RefreshLine = ({ active }: { active: boolean }) => {
     return () => cancelAnimation(sweep);
   }, [active, reduceMotion, sweep]);
 
-  // A third of the track, sweeping from off the left edge to off the right one.
   const bar = useAnimatedStyle(() => ({
     transform: [{ translateX: -width * 0.3 + sweep.get() * width * 1.3 }],
   }));
@@ -136,7 +135,7 @@ const NearbySheet = ({
   }, [collapsed]);
 
   const empty = () => {
-    // Minimal: the heading and the sweeping line say it's loading; no placeholder cards.
+    // The heading and the sweeping line say it's loading; no placeholder cards.
     if (loading) return undefined;
     if (chips.active) {
       return (
@@ -165,7 +164,7 @@ const NearbySheet = ({
     <BottomSheet
       ref={ref}
       index={0}
-      // Peek, half (map and list together) and full (up to the search bar, via topInset).
+      // Full goes up to the search bar, via topInset.
       snapPoints={[NEARBY_SHEET_PEEK, '50%', '100%']}
       enableDynamicSizing={false}
       animationConfigs={animationConfigs}
@@ -237,7 +236,7 @@ const NearbySheet = ({
         )}
         ListEmptyComponent={empty()}
         showsVerticalScrollIndicator={false}
-        // A short list: render it all at once, nothing mounts or fades in mid-scroll.
+        // A short list: render it all at once, nothing mounts mid-scroll.
         initialNumToRender={10}
         windowSize={5}
         contentContainerStyle={styles.list}
@@ -267,7 +266,7 @@ const styles = StyleSheet.create({
     gap: space[2] + space.half,
     paddingTop: space[1],
     paddingHorizontal: layout.screenPadding,
-    // The sheet already ends above the tab bar (bottomInset), so only breathing room here.
+    // The sheet already ends above the tab bar (bottomInset).
     paddingBottom: space[4],
   },
   button: {

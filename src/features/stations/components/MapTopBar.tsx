@@ -19,7 +19,7 @@ type MapTopBarProps = {
 };
 
 export const MAP_TOP_BAR_HEIGHT = space[12] + space[2];
-// The filter button sits centred in the capsule, the same distance from top, bottom and edge.
+// Same distance from top, bottom and edge of the capsule.
 const INSET = (MAP_TOP_BAR_HEIGHT - layout.minTouch) / 2;
 
 const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) => {

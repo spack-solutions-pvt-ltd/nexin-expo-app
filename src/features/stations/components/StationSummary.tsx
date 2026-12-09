@@ -18,12 +18,12 @@ import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const GLOW = 0.14;
-// Busy connectors keep their status colour, quieter than the free and charging ones.
+// Busy connectors stay quieter than the free and charging ones.
 const BUSY = 0.45;
 
 type Grid = { size: number; gap: number; columns: number };
 
-// Squares shrink and pack tighter as connectors grow, so even a big station stays a few rows.
+// Squares shrink as connectors grow, so a big station stays a few rows.
 function squareGrid(count: number): Grid {
   if (count <= 8) return { size: space[3], gap: space[1], columns: 4 };
   if (count <= 24) return { size: space[2], gap: space.half, columns: 8 };
@@ -69,8 +69,6 @@ const FigureTile = ({ label, value, unit }: FigureTileProps) => {
   );
 };
 
-// Under the hero: the name, then the figures a driver decides on, biggest first: how many
-// connectors are free (with one square per connector), power and price, and the drive there.
 const StationSummary = ({ station, distance, eta, onDirections }: StationSummaryProps) => {
   const t = useTheme();
   const connectors = station.chargers.flatMap(charger => charger.connectors);

@@ -24,9 +24,7 @@ import { prefetchStation, toStationSeed } from '../utils/stationCache';
 
 const showLoadMoreError = () => toast.error(FAVOURITES_COPY.loadMoreError);
 
-// Saved stations a page at a time with a debounced search. Coming back to the screen reloads
-// the first page, so a station hearted on Station Details is already here. The heart removes a
-// station at once and puts it back if the server says no.
+// Coming back reloads page 1, so a station hearted elsewhere is already here.
 export const useFavouriteSpots = () => {
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
@@ -34,7 +32,7 @@ export const useFavouriteSpots = () => {
   const [refreshing, setRefreshing] = useState(false);
   const { location } = useUserLocation();
 
-  // Page 1 also counts as "more" when it came back full: some servers send no page count.
+  // A full page 1 also counts as "more": some servers send no page count.
   const loadPage = useCallback(
     async (page: number) => {
       const result = await stationsApi.getFavourites(page, search);
@@ -62,8 +60,7 @@ export const useFavouriteSpots = () => {
       distanceKm:
         location && station.coordinates ? distanceKm(location, station.coordinates) : null,
     }));
-  // The favourites list has no power, price or connectors (#43): each station's details load
-  // in the background (a viewed station comes from memory) and fill the cards in.
+  // Favourites lack power, price and connectors (#43), so details load per station.
   const detailsOf = useStationsDetails(stations.map(station => station.id).join(','));
   const cards = stations.map(station => ({
     station,

@@ -8,14 +8,13 @@ export type Stat = { value: string; label: string };
 
 type StatRowProps = {
   stats: Stat[];
-  // Light text for use over a photo scrim.
+  // For use over a photo scrim.
   inverse?: boolean;
 };
 
-// Long values or a large system text size shrink a little to fit instead of being cut off.
+// Long values or large text shrink a little instead of being cut off.
 const MIN_STAT_SCALE = 0.85;
 
-// Figures side by side: a semibold value over a quiet label, split by hairlines.
 const StatRow = ({ stats, inverse }: StatRowProps) => {
   const t = useTheme();
   const light = t.colors.surface;

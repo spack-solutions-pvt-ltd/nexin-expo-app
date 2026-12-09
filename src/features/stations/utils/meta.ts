@@ -21,12 +21,11 @@ const ALWAYS_OPEN_KEYS = ['isOpen24x7', 'is24x7', 'open24x7', 'is24Hours', 'alwa
 
 export type StationMeta = {
   lastUsed: string | null;
-  // The same time without the "Last used" prefix, for a labelled tile.
   ago: string | null;
   open24x7: boolean;
 };
 
-// "9 min ago". Null for a missing, future or stale time, so the UI hides it.
+// Null for a missing, future or stale time, so the UI hides it.
 export function formatAgo(lastUsedAt: number | null, now: number): string | null {
   if (lastUsedAt === null) return null;
 
@@ -40,7 +39,6 @@ export function formatAgo(lastUsedAt: number | null, now: number): string | null
   return `${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 
-// "Last used 9 min ago", for the cards.
 export function formatLastUsed(lastUsedAt: number | null, now: number): string | null {
   const ago = formatAgo(lastUsedAt, now);
   return ago ? `${CARD_COPY.lastUsed} ${ago}` : null;
@@ -78,7 +76,7 @@ function toFlag(value: unknown): boolean | null {
 
 const hhmm = (value: string | null | undefined) => value?.trim().slice(0, 5) ?? '';
 
-// The first last-used time the backend sends, under any of the names it might use.
+// Under any of the names the backend might use.
 export function readLastUsed(dto: StationMetaDto): number | null {
   for (const key of LAST_USED_KEYS) {
     const ms = toTimestamp(dto[key]);
@@ -87,8 +85,7 @@ export function readLastUsed(dto: StationMetaDto): number | null {
   return null;
 }
 
-// A 24/7 flag wins; otherwise opening hours of midnight to midnight (or 23:59) mean 24/7, and
-// any other hours mean not. Null when the backend says nothing.
+// Midnight to midnight (or 23:59) also means 24/7.
 export function readOpen24x7(dto: StationMetaDto): boolean | null {
   for (const key of ALWAYS_OPEN_KEYS) {
     const flag = toFlag(dto[key]);
@@ -101,7 +98,7 @@ export function readOpen24x7(dto: StationMetaDto): boolean | null {
   return MIDNIGHT.has(open) && DAY_END.has(close);
 }
 
-// Sample values for STATION_META_PREVIEW, stable per station so cards don't jump on refresh.
+// Stable per station so cards don't jump on refresh.
 export function previewMeta(
   station: Pick<NearbyStation, 'id' | 'lastUsedAt' | 'open24x7'>,
   now: number,

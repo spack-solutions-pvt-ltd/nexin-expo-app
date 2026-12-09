@@ -73,8 +73,7 @@ const ActionPill = ({
   );
 };
 
-// The Info tab: a map card with the address and its actions, big-number tiles, the help line
-// and the amenities. Anything without data is left out.
+// Anything without data is left out.
 const StationInfo = ({
   station,
   distance,

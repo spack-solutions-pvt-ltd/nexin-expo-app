@@ -17,7 +17,6 @@ const SOFT = 0.12;
 // The Stations card's logo slot, which this takes on Favourite Spots.
 const SIZE = 40;
 
-// The filled heart in a Favourite Spots card's corner; pressing it removes the station.
 const FavouriteHeart = ({ name, onPress }: FavouriteHeartProps) => {
   const t = useTheme();
 

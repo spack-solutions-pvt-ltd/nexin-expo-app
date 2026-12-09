@@ -37,10 +37,9 @@ export const STATIONS_HREF = {
   scan: '/(app)/scan',
 } as const;
 
-// Stations tab. 10 a page: the old app's 5 flashed skeletons on every scroll (OPEN_QUESTIONS #17).
+// The old app's 5 flashed skeletons on every scroll (OPEN_QUESTIONS #17).
 export const STATIONS_PAGE_SIZE = 10;
 export const SEARCH_DEBOUNCE_MS = 500;
-// Load the next page when the user is within 40% of a screen of the end.
 export const LOAD_MORE_THRESHOLD = 0.4;
 
 export const LIST_COPY = {
@@ -102,11 +101,10 @@ export const CARD_COPY = {
   open24x7: 'Open 24/7',
 } as const;
 
-// TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47). Flip on to see the design
-// with sample values; never ship it on.
+// TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47); never ship it on.
 export const STATION_META_PREVIEW = false;
 
-// "Last used" older than this says nothing useful, so it hides.
+// Older than this, "Last used" says nothing useful.
 export const LAST_USED_MAX_DAYS = 30;
 
 export const FILTERS_COPY = {

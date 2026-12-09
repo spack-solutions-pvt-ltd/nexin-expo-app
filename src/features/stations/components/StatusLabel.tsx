@@ -15,8 +15,6 @@ type StatusLabelProps = {
   state: ConnectorState;
 };
 
-// A glowing dot in the state's colour and the label in a readable shade of it, with no pill
-// behind. The dot pulses while charging.
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
   const main = t.colors.status.connector[state].main;

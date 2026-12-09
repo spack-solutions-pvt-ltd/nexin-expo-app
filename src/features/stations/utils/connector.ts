@@ -6,7 +6,7 @@ import type { Charger, Connector } from '../types/stations.types';
 
 export type ConnectorStatus = { state: ConnectorState; label: string };
 
-// The CruzeEV app's connector status display: OCPP code -> state and label.
+// The CruzeEV app's mapping: OCPP code -> state.
 const OCPP: Record<string, ConnectorStatus> = {
   available: { state: 'available', label: 'Available' },
   preparing: { state: 'preparing', label: 'Preparing' },
@@ -20,7 +20,7 @@ const OCPP: Record<string, ConnectorStatus> = {
   faulted: { state: 'faulted', label: 'Faulted' },
 };
 
-// No heartbeat. The old app showed "Unavailable" here; the driver now sees what it is.
+// No heartbeat; the old app showed "Unavailable" here.
 const OFFLINE_KEYS = ['offline', 'inactive', 'outoforder', 'inoperative', 'removed'];
 const OFFLINE: ConnectorStatus = { state: 'offline', label: 'Offline' };
 
@@ -28,7 +28,6 @@ const UNKNOWN_LABEL = 'Unknown';
 
 const key = (value: string) => value.toLowerCase().replace(/[\s_-]/g, '');
 
-// "DoorOpen" -> "Door Open".
 const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').trim();
 
 /**
@@ -55,8 +54,7 @@ export function toConnectorStatus(raw: string | null | undefined): ConnectorStat
 export type StatusInk =
   'successText' | 'accentText' | 'warningText' | 'dangerText' | 'textSecondary';
 
-// Text colour per state, a readable shade of its dot's colour family. Both the Station Details
-// rows and the Charging Summary pill use it, so a status reads the same everywhere.
+// Shared by Station Details and Charging Summary, so a status reads the same.
 const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
   charging: 'accentText',
@@ -80,7 +78,7 @@ export function isOutOfService(state: ConnectorState): boolean {
   return state === 'unavailable' || state === 'faulted' || state === 'offline';
 }
 
-// Only these two can start a session, same rule as the old app.
+// Same rule as the old app.
 export function canStartCharging(state: ConnectorState): boolean {
   return state === 'available' || state === 'preparing';
 }
@@ -89,7 +87,7 @@ export function freeConnectors(charger: Charger): number {
   return charger.connectors.filter(connector => connector.state === 'available').length;
 }
 
-// Chargers with a free connector first, keeping the server's order otherwise.
+// Keeps the server's order otherwise.
 export function sortChargers(chargers: Charger[]): Charger[] {
   return chargers
     .map((charger, index) => ({ charger, index, free: freeConnectors(charger) > 0 }))
@@ -97,7 +95,7 @@ export function sortChargers(chargers: Charger[]): Charger[] {
     .map(entry => entry.charger);
 }
 
-// Chargers sometimes report a nonsense estimate (weeks); anything past a day is not shown.
+// Chargers sometimes report weeks; anything past a day is hidden.
 const MAX_MINUTES_TO_FULL = 24 * 60;
 
 export function timeToFull(minutes: number | null): string | null {
@@ -120,7 +118,6 @@ export function chargingProgress(connector: Connector): string | null {
   return text || null;
 }
 
-// "DC · 60 kW · ₹18.00/kWh", leaving out whatever the charger does not report.
 export function chargerSpecs(charger: Charger): string {
   return [
     charger.powerType,

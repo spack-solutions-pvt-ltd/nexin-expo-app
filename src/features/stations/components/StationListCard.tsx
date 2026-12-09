@@ -21,9 +21,9 @@ import type { Availability } from '../utils/status';
 type StationListCardProps = {
   station: NearbyStation;
   onPress: (stationId: string) => void;
-  // Without it (no location to go to) there is no distance pill.
+  // Without it there is no distance pill.
   onDirections?: (station: NearbyStation) => void;
-  // Replaces the operator logo slot (Favourite Spots puts its heart there).
+  // Replaces the logo slot (Favourite Spots puts its heart there).
   corner?: ReactNode;
   // Smaller, for the map's nearby sheet.
   compact?: boolean;
@@ -34,12 +34,11 @@ type SpecTokenProps = {
   icon?: 'bolt' | 'clock';
 };
 
-// More connectors than this collapse into a "+N" after the cells.
+// More connectors than this collapse into a "+N".
 const MAX_CELLS = 8;
 const CELL = 10;
 const LOGO = 40;
 const CELL_RADIUS = 3;
-// The bolt and clock inside a spec token sit a little smaller than meta icons.
 const TOKEN_ICON = icon.meta - 4;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
@@ -55,7 +54,7 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   }
 };
 
-// Power and price on grey; "Open 24/7" on soft green, so it reads as good news at a glance.
+// "Open 24/7" on soft green, so it reads as good news at a glance.
 const SpecToken = ({ label, icon }: SpecTokenProps) => {
   const t = useTheme();
   const open = icon === 'clock';
@@ -84,9 +83,6 @@ const SpecToken = ({ label, icon }: SpecTokenProps) => {
   );
 };
 
-// Name, address and spec tokens with the heart; then a meter with one cell per connector (free
-// ones lit), the free count, and a dark distance pill that opens directions. A solid white card
-// with a clear edge, so it stands out on the page.
 const StationListCard = ({
   station,
   onPress,
@@ -104,7 +100,7 @@ const StationListCard = ({
   const cell = compact ? CELL - 2 : CELL;
   const { availableConnectors: free, totalConnectors: total } = station;
   const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
-  // Only a station that really has free connectors lights its cells; a closed one stays dark.
+  // Only free connectors on an open station light their cells.
   const lit = availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0;
   const extra = total !== null && total > MAX_CELLS ? total - MAX_CELLS : 0;
 

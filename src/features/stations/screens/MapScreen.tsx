@@ -25,7 +25,7 @@ import { riseIn } from '@/shared/utils/motion';
 import { MAP_COPY } from '../constants/stations.constants';
 import { useMapScreen } from '../hooks/useMapScreen';
 
-// Loaded only when the native module exists, so an old build shows a notice instead of crashing.
+// Loaded only when the native module exists, so an old build doesn't crash.
 const StationMap: ComponentType<StationMapProps> | null =
   mapsSupport === 'ready'
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -42,7 +42,7 @@ const MapScreen = () => {
   const peek = NEARBY_SHEET_PEEK;
 
   const mapPadding = { top, right: 0, bottom: tabBarHeight + peek, left: 0 };
-  // The sheet's position: the locate button and the picked station fade as it opens.
+  // The locate button and the picked station fade as the sheet opens.
   const sheetIndex = useSharedValue(0);
   const floating = useAnimatedStyle(() => {
     const open = Math.min(1, Math.max(0, sheetIndex.get()));

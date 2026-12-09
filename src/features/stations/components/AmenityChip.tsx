@@ -20,7 +20,6 @@ import { layout, radius, space, useTheme } from '@/shared/theme';
 type AmenityChipProps = {
   label: string;
   withIcon?: boolean;
-  // A square-ish tile with the icon over the label, for the Info tab's grid.
   tile?: boolean;
 };
 
@@ -37,7 +36,6 @@ const ICON_BY_KEY: [RegExp, LucideIcon][] = [
 const iconFor = (label: string) =>
   ICON_BY_KEY.find(([pattern]) => pattern.test(label.toLowerCase()))?.[1] ?? Sparkles;
 
-// White pill like the map card's pills; the Info tab's larger version carries an accent icon.
 const AmenityChip = ({ label, withIcon, tile }: AmenityChipProps) => {
   const t = useTheme();
 

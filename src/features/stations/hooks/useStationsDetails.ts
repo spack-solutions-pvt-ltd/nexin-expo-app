@@ -10,8 +10,7 @@ export const cachedDetails = (id: string): StationDetails | null => {
   return hit?.full ? hit.station : null;
 };
 
-// Details for several stations at once (`ids` comma-joined), from memory when seen before.
-// A station that fails to load is left out rather than failing the rest.
+// `ids` comma-joined; a station that fails is left out, not the rest.
 export const useStationsDetails = (ids: string) => {
   const load = useCallback(async () => {
     const list = ids ? ids.split(',') : [];

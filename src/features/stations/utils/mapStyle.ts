@@ -22,8 +22,7 @@ export type MapStyleMode = BrandConfig['mapStyle'];
 
 const styler = (rules: Record<string, string | number>) => [rules];
 
-// A dark Google map from the theme, so each brand's dark mode has a matching map. Laid over the
-// brand's own style, which hides the clutter (POIs, transit) in both schemes.
+// Laid over the brand's style, which hides POIs and transit in both schemes.
 export function darkMapStyle(brandStyle: MapStyleElement[], c: MapColors): MapStyleElement[] {
   return [
     ...brandStyle,
@@ -43,7 +42,7 @@ export function darkMapStyle(brandStyle: MapStyleElement[], c: MapColors): MapSt
   ];
 }
 
-// Neutral greys taken from the theme's lightness, so the coloured pins are the only hue on it.
+// Greys only, so the coloured pins are the only hue.
 export function grayscaleMapStyle(brandStyle: MapStyleElement[], c: MapColors): MapStyleElement[] {
   const light = c.scheme === 'light';
   const land = toGray(light ? c.bg : c.surface);

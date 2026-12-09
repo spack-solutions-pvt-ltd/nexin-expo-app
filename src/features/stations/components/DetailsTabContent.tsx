@@ -19,7 +19,7 @@ type DetailsTabContentProps = {
   tab: DetailsTab;
   station: StationDetails;
   chargers: Charger[];
-  // Only the cached list card so far: the full details are still loading or failed.
+  // The full details are still loading or failed.
   partial: boolean;
   partialError: unknown;
   distance: number | null;

@@ -8,7 +8,6 @@ type DetailsLoadingProps = {
   heroHeight: number;
 };
 
-// The hero, title and cards as skeletons while the station loads.
 const DetailsLoading = ({ heroHeight }: DetailsLoadingProps) => {
   const t = useTheme();
 

@@ -26,7 +26,7 @@ type StationHeroProps = {
   page: number;
   width: number;
   height: number;
-  // How far the page's rounded sheet rises over the bottom of the hero.
+  // How far the page's rounded sheet rises over the hero.
   overlap: number;
   onPageChange: (page: number) => void;
   onImageError: (url: string) => void;
@@ -37,8 +37,7 @@ const BASE_SCRIM = 0.3;
 const DOT = 6;
 const ACTIVE_DOT = 18;
 
-// Edge-to-edge photos (or the brand illustration on a layered accent wash). The page rises over
-// its base as a rounded sheet, so the glass status chip and photo dots float just above it.
+// Photos, or the brand illustration when there are none.
 const StationHero = ({
   station,
   images,

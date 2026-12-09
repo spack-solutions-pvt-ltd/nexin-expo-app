@@ -20,8 +20,6 @@ type StationsEmptyProps = {
 
 const SKELETON_COUNT = 3;
 
-// What the list shows with no stations in it: loading, location off, failed, no search
-// results, or nothing nearby.
 const StationsEmpty = ({
   state,
   error,

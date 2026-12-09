@@ -28,7 +28,7 @@ export const STATUS_LABEL: Record<StationStatus, string> = {
   unknown: 'Unknown',
 };
 
-// Pins reuse the brand's connector colours so every client gets its own palette.
+// Pins reuse the brand's connector colours.
 const PIN_COLOR_KEY: Record<StationStatus, ConnectorStatus> = {
   available: 'Available',
   upcoming: 'Reserved',
@@ -42,7 +42,7 @@ export function toStationStatus(raw: string | null | undefined): StationStatus {
   return STATUS_BY_KEY[key] ?? 'unknown';
 }
 
-// A station can be marked "Not Available" while its connectors are free; the connectors win.
+// A station marked "Not Available" with free connectors: the connectors win.
 export function liveStationStatus(
   raw: string | null | undefined,
   freeConnectors: number | null,
@@ -80,8 +80,7 @@ export function availabilityOf(
   return { label: `${Math.min(available, total)} Available`, tone: 'success' };
 }
 
-// /station/locations and /station can disagree on a station's status. The nearby list is the
-// fresher of the two, so its status wins for pins it covers and a pin always matches its card.
+// The two endpoints can disagree; the fresher nearby status wins, so pins match cards.
 export function withNearbyStatus(pins: StationPin[], nearby: NearbyStation[]): StationPin[] {
   if (!nearby.length) return pins;
 

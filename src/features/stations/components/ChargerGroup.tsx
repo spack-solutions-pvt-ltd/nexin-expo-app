@@ -23,8 +23,6 @@ type ChargerGroupProps = {
   onCopyId: (charger: Charger) => void;
 };
 
-// One charger as a single card: name and specs with the free count, a hairline, then its
-// connectors as list rows.
 const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGroupProps) => {
   const t = useTheme();
   const free = freeConnectors(charger);

@@ -13,7 +13,7 @@ export const isDc = (type: string) => {
   return known ? DC.includes(known) : false;
 };
 
-// AC and DC together mean either; Available narrows whatever else is picked.
+// AC and DC together mean either; Available narrows the rest.
 export function matchesNearby(station: NearbyStation, filter: NearbyFilter): boolean {
   if (filter.available && (station.availableConnectors ?? 0) <= 0) return false;
   if (!filter.ac && !filter.dc) return true;

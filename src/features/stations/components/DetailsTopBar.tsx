@@ -41,11 +41,11 @@ type GlassButtonProps = {
 
 const POP_SCALE = 1.3;
 
-// Status bar plus the capsule row: where scrolled content must stop.
+// Where scrolled content must stop.
 export const topBarSpace = (topInset: number) =>
   topInset + space[2] + MAP_TOP_BAR_HEIGHT + space[2];
 
-// The map's glass style, one circle per action so a photo shows between them.
+// One circle per action so a photo shows between them.
 const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) => {
   const t = useTheme();
   const color = active ? t.colors.danger : t.colors.textPrimary;
@@ -53,7 +53,7 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
   const pop = useSharedValue(1);
   const wasActive = useRef(active);
 
-  // A quick bounce when it turns on (the heart), not on first paint or when it turns off.
+  // Bounce only when it turns on, not on first paint.
   useEffect(() => {
     const turnedOn = active && !wasActive.current;
     wasActive.current = active;
@@ -88,8 +88,7 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
   );
 };
 
-// Floats over the hero; once scrolled past it a solid bar (status bar included) fades in with
-// the station name and address, so nothing scrolls visibly behind the buttons.
+// Past the hero a solid bar fades in, so nothing scrolls visibly behind the buttons.
 const DetailsTopBar = ({
   title,
   subtitle,

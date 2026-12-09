@@ -1,6 +1,4 @@
-// Not pure: keeps stations in memory for this app run and calls the API to fill them.
-// Station Details opens with what the tapped card knew, and a station seen before reopens at
-// once; both refresh in the background. GET /station/:id takes 1.3-1.6 s (OPEN_QUESTIONS #41).
+// Not pure: in-memory cache plus API calls; GET /station/:id takes 1.3-1.6 s (#41).
 import { sessionStore } from '@/core/session';
 
 import { stationsApi } from '../api/stations.api';
@@ -18,7 +16,6 @@ const remember = (id: string, entry: Entry) => {
   if (entries.size > MAX_ENTRIES) entries.delete(entries.keys().next().value as string);
 };
 
-// What a list or map card knows: enough for the hero, name and address; chargers come later.
 export const toStationSeed = (station: NearbyStation | FavouriteStation): StationDetails | null => {
   const coords = 'coordinates' in station ? station.coordinates : station;
   if (!coords) return null;
@@ -43,7 +40,7 @@ export const toStationSeed = (station: NearbyStation | FavouriteStation): Statio
 
 export const peekStation = (id: string): Entry | null => entries.get(id) ?? null;
 
-// One request per station at a time: the card press starts it and the screen joins it.
+// One request per station: the card press starts it and the screen joins it.
 export const fetchStation = (id: string): Promise<StationDetails> => {
   const running = inflight.get(id);
   if (running) return running;

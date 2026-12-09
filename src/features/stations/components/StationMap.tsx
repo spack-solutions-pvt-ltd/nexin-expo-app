@@ -31,7 +31,7 @@ export type StationMapProps = {
 };
 
 const USE_GOOGLE = Platform.OS === 'android' || googleMapsOnIos;
-// Apple Maps takes no custom style; its muted type is the closest to grayscale.
+// Apple Maps takes no custom style; muted is the closest to grayscale.
 const APPLE_MAP_TYPE = brand.mapStyle === 'grayscale' ? 'mutedStandard' : 'standard';
 
 const StationMap = ({
@@ -62,7 +62,7 @@ const StationMap = ({
       mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
-      // The map opens at its widest: people can zoom in from there, never further out.
+      // Opens at its widest: people can zoom in, never further out.
       minZoomLevel={zoomForWidth(brand.defaultRegion.lngDelta, width)}
       maxZoomLevel={MAP_MAX_ZOOM}
       mapPadding={padding}

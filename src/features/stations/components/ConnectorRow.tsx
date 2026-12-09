@@ -18,8 +18,6 @@ type ConnectorRowProps = {
 
 const SOFT = 0.12;
 
-// One list row per connector: the plug on a soft status circle, the type over a light line
-// ("Connector 1", or the battery % while charging), and the glowing status on the right.
 const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const t = useTheme();
   const startable = canStartCharging(connector.state);

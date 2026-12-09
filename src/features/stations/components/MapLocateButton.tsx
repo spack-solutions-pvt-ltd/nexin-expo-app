@@ -45,7 +45,7 @@ const MapLocateButton = ({ locating, onPress }: MapLocateButtonProps) => {
 export default MapLocateButton;
 
 const styles = StyleSheet.create({
-  // Same height as the search capsule, so the floating controls read as one set.
+  // Same height as the search capsule, so the controls read as one set.
   button: {
     width: MAP_TOP_BAR_HEIGHT,
     height: MAP_TOP_BAR_HEIGHT,

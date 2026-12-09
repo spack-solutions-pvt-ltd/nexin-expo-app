@@ -20,7 +20,6 @@ import { MAP_COPY } from '../constants/stations.constants';
 const DOT = 14;
 const HALO_MS = 1500;
 
-// Shown until the map knows where the user is: a location dot with a soft halo breathing out.
 const MapLocating = () => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -74,6 +73,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   screen: { gap: space[4] },
   dot: { position: 'absolute', width: DOT, height: DOT, borderRadius: radius.pill },
-  // The white edge that separates the dot from its pulsing ring.
+  // The white edge between the dot and its pulsing ring.
   core: { borderWidth: 3 },
 });

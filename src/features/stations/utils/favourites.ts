@@ -1,9 +1,7 @@
 import { canStartCharging } from './connector';
 import type { FavouriteStation, NearbyStation, StationDetails } from '../types/stations.types';
 
-// A favourite as the Stations card shows it. GET /station/favourites/all sends only the name,
-// place and status (#43), so power, price and connectors come from the station's details
-// once they load; until then the card shows what the favourite has.
+// Power, price and connectors fill in once the station's details load (#43).
 export function toFavouriteCard(
   favourite: FavouriteStation,
   details: StationDetails | null,

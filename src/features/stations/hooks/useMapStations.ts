@@ -8,7 +8,7 @@ import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/st
 import type { Coordinates, StationFilters } from '../types/stations.types';
 import { withNearbyStatus } from '../utils/status';
 
-// `enabled` holds the nearby list back until the map knows where the user is, so it loads once.
+// `enabled` waits for the user's location, so the nearby list loads once.
 export const useMapStations = (center: Coordinates, filters: StationFilters, enabled = true) => {
   const { latitude, longitude } = center;
 

@@ -28,7 +28,6 @@ type StationCardProps = {
 
 const PILL_HEIGHT = space[6] + space[1];
 const ART = space[12] + space[6];
-// The clock and history icons sit a little smaller than meta icons.
 const SMALL_ICON = icon.meta - 4;
 
 const footerStats = (station: NearbyStation): Stat[] => {
@@ -43,7 +42,7 @@ const footerStats = (station: NearbyStation): Stat[] => {
   return stats.filter((stat): stat is Stat => stat !== null);
 };
 
-// The carousel already scales the focused card up, so selection needs no border of its own.
+// The carousel scales the focused card up, so selection needs no border.
 const StationCard = ({ station, width, onPress, onDirections }: StationCardProps) => {
   const t = useTheme();
   const availability = availabilityOf(station);

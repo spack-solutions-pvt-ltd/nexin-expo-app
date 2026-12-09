@@ -16,25 +16,21 @@ type StationMarkerProps = {
   onPress: (pin: StationPin) => void;
 };
 
-// Share of the tile's corner radius, and of its width taken by the bolt.
 const CORNER_RATIO = 0.3;
 const ICON_RATIO = 0.5;
 
-// Lucide's filled bolt on its 24 x 24 grid, drawn in the same SVG as the tile so Android's
-// marker snapshot always includes it.
+// In the same SVG as the tile so Android's marker snapshot always includes it.
 const BOLT_PATH =
   'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
 const BOLT_GRID = 24;
 
-// A rounded-square tile in the station's status colour with a soft light-to-full gradient,
-// a bolt and a short pointer. Selected tiles grow a step.
 const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
   const t = useTheme();
   const key = pinColorKey(pin.status);
   const fill = t.colors.connector[key];
   const ink = t.colors.onConnector[key];
 
-  // Android redraws every custom marker each frame while tracking; stop once it has painted.
+  // Android redraws custom markers every frame while tracking; stop once painted.
   const look = `${fill}-${selected}`;
   const [paintedLook, setPaintedLook] = useState<string | null>(null);
 
@@ -54,7 +50,7 @@ const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
   const boltScale = bolt / BOLT_GRID;
   const boltOffset = (width - bolt) / 2;
 
-  // Pointer under the tile, drawn as one path so the ring wraps it too.
+  // One path, so the ring wraps the pointer too.
   const mid = width / 2;
   const pointer = `M ${mid - tail} ${width - ring} L ${mid} ${height - ring} L ${mid + tail} ${width - ring} Z`;
 

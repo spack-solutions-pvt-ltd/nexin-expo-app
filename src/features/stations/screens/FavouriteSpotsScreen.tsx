@@ -30,8 +30,7 @@ import { useFavouriteSpots } from '../hooks/useFavouriteSpots';
 const SKELETONS = 4;
 const CARD_HEIGHT = space[12] * 2 + space[4];
 
-// Favourite Spots (BLUEPRINT E7): every station the driver hearted, with search, paging and a
-// filled heart to remove one. A station hearted elsewhere shows up when the screen opens again.
+// Favourite Spots (BLUEPRINT E7).
 const FavouriteSpotsScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

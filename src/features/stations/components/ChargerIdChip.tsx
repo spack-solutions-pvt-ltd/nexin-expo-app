@@ -16,7 +16,7 @@ type ChargerIdChipProps = {
 
 const COPIED_MS = 1500;
 
-// The id printed on the unit, so a driver can match the card and quote it to support.
+// The id printed on the unit, so a driver can quote it to support.
 const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
   const t = useTheme();
   const [copied, setCopied] = useState(false);

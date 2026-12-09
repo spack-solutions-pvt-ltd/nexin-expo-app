@@ -7,8 +7,7 @@ import { useTheme } from '@/shared/theme';
 
 import { screenStatusBar } from '@/shared/utils/statusBar';
 
-// A <StatusBar> here stayed in force under the screens pushed on top, so it is set on focus.
-// iOS takes it from the screen's options, Android from the status bar module.
+// A <StatusBar> here stayed in force under pushed screens, so it is set on focus.
 export const useFocusedStatusBar = (overPhoto: boolean) => {
   const t = useTheme();
   const navigation = useNavigation();

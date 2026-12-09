@@ -22,8 +22,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-// Drawn in a 120 x 120 viewBox: a slim rounded pillar with a charge ring, a plug resting in
-// its side holster and the cable coiling down to the ground.
+// 120 x 120 viewBox.
 const RING = { cx: 58, cy: 48, r: 14 };
 const RING_LENGTH = 2 * Math.PI * RING.r;
 const BOLT = 'M60.5 39 L53 50 H58 L56.5 57 L64 46 H59 Z';
@@ -36,8 +35,7 @@ const FLOW_MS = 1300;
 const GLOW_MS = 2200;
 const TWINKLE_MS = 900;
 
-// The Stations header's illustration. The ring fills like a charge, energy runs down the
-// cable, the halo breathes and a spark twinkles. Still (and full) with Reduce Motion on.
+// Still (and full) with Reduce Motion on.
 const StationsHeaderArt = ({ size }: StationsHeaderArtProps) => {
   const t = useTheme();
   const c = t.colors;

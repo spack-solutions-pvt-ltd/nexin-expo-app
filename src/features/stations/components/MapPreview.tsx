@@ -15,14 +15,13 @@ type MapPreviewProps = {
   onPress: () => void;
 };
 
-// Where the pin sits, as shares of the preview's width and height.
+// Shares of the preview's width and height.
 const PIN = { x: 0.52, y: 0.45 };
 const YOU = { x: 0.12, y: 0.7 };
 const PIN_SIZE = space[10];
 const HALO = PIN_SIZE + space[4];
 
-// A drawn street-map hint, not a live map: a few roads, the route from you to the station and
-// its pin. Tapping it opens directions.
+// A drawn street-map hint, not a live map.
 const MapPreview = ({ height, label, onPress }: MapPreviewProps) => {
   const t = useTheme();
   const road = t.colors.surface;
