@@ -13,8 +13,13 @@ import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 import { MAP_MAX_ZOOM } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
-import { zoomForWidth } from '../utils/geo';
+import { radiusToLngDelta, zoomForWidth } from '../utils/geo';
 import { mapStyleFor } from '../utils/mapStyle';
+
+const { defaultRegion, mapMaxRadiusKm } = brand;
+const MAX_LNG_DELTA = mapMaxRadiusKm
+  ? radiusToLngDelta(mapMaxRadiusKm, defaultRegion.lat)
+  : defaultRegion.lngDelta;
 
 export type StationMapProps = {
   mapRef: RefObject<MapView | null>;
@@ -62,8 +67,7 @@ const StationMap = ({
       mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
-      // Opens at its widest: people can zoom in, never further out.
-      minZoomLevel={zoomForWidth(brand.defaultRegion.lngDelta, width)}
+      minZoomLevel={zoomForWidth(MAX_LNG_DELTA, width)}
       maxZoomLevel={MAP_MAX_ZOOM}
       mapPadding={padding}
       showsUserLocation={showUserDot}

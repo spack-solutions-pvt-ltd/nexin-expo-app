@@ -10,6 +10,7 @@ import {
   distanceKm,
   formatDistance,
   formatEta,
+  radiusToLngDelta,
   regionToBounds,
   regionToZoom,
 } from '@/features/stations/utils/geo';
@@ -251,5 +252,15 @@ describe('withNearbyStatus', () => {
 
   it('pins outside the nearby list keep their own status', () => {
     expect(withNearbyStatus([pin], [])).toEqual([pin]);
+  });
+});
+
+describe('radiusToLngDelta', () => {
+  it('spans the radius either side of the centre', () => {
+    expect(radiusToLngDelta(55.66, 0)).toBeCloseTo(1, 3);
+  });
+
+  it('widens away from the equator', () => {
+    expect(radiusToLngDelta(120, 17.43)).toBeCloseTo(2.26, 2);
   });
 });

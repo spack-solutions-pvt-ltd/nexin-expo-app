@@ -247,6 +247,8 @@ const BrandObjectSchema = z.object({
     latDelta: z.number().positive(),
     lngDelta: z.number().positive(),
   }),
+  /** Furthest the map zooms out, in km from the centre. Unset: no further than defaultRegion. */
+  mapMaxRadiusKm: z.number().positive().optional(),
 
   /** Build-time fallback only. Runtime flags from GET /client/info win. */
   features: z

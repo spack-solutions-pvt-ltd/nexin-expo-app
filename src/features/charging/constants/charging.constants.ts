@@ -24,7 +24,6 @@ export const RUNNING_STALE_MS = 10_000;
 
 // TODO(backend): #30. The old app reads `<host>/charger-details/<id>?connectorId=<n>`.
 export const QR_CHARGER_SEGMENT = 'charger-details';
-export const QR_CONNECTOR_PARAM = 'connectorId';
 
 // Tells Charging Summary the ids came from a scan, so errors offer the scanner.
 export const SCAN_SOURCE = 'scan';
