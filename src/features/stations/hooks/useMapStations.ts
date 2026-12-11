@@ -57,6 +57,7 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
     nearby: nearbyList,
     // A reload keeps the stations on screen.
     loadingNearby: !enabled || (nearby.loading && !nearby.data),
+    fetching: pins.loading || (enabled && nearby.loading),
     failed,
     retry,
   };

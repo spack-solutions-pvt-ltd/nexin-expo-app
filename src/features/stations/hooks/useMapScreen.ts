@@ -12,7 +12,7 @@ import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
 import { useStationFilters } from './useStationFilters';
 import { useUserLocation } from './useUserLocation';
-import { MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
+import { MAP_COPY, MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationFilters, StationPin } from '../types/stations.types';
 import { countActiveFilters } from '../utils/filters';
 import { regionAround } from '../utils/geo';
@@ -43,7 +43,7 @@ export const useMapScreen = () => {
   const { location, locating, locate, permission, readFailed } = useUserLocation();
   const center: Coordinates = location ?? DEFAULT_REGION;
   const [gaveUp, setGaveUp] = useState(false);
-  // The map opens once it knows where the user is (or that it can't).
+  // Nearby stations load once the map knows where the user is (or that it can't).
   const located = location !== null || permission === 'off' || readFailed || gaveUp;
 
   useEffect(() => {
@@ -68,7 +68,8 @@ export const useMapScreen = () => {
     mapRef.current?.animateToRegion(region, PAN_DURATION_MS);
   }, []);
 
-  // A late fix moves the map once; animations sent before the map is ready are dropped.
+  // A late fix moves the map once, unless the user already moved it.
+  // Animations sent before the map is ready are dropped.
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;
@@ -121,6 +122,11 @@ export const useMapScreen = () => {
     // Read once on mount, so a later fix doesn't move the map.
     initialRegion,
     located,
+    loadingLabel: !located
+      ? MAP_COPY.locatingYou
+      : stations.fetching
+        ? MAP_COPY.loadingStations
+        : null,
     mapItems: clusters.items,
     nearby: stations.nearby,
     loadingNearby: stations.loadingNearby,
@@ -144,6 +150,9 @@ export const useMapScreen = () => {
       setMapReady(true);
     },
     onRegionChangeComplete,
+    onMapTouch: () => {
+      centeredOnUser.current = true;
+    },
     onPinPress,
     onClusterPress,
     onMapPress,

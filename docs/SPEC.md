@@ -51,8 +51,11 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
 
 10. **Map** `/home`: clustered stations, filters, nearby sheet, my location, resume-charging
     bar. API: GET /station/locations, GET /station, GET /device-transactions/running-transaction.
-    States: locating, E. Refetch on focus.
-11. **Stations** `/stations?focus`: search, infinite list, favourite toggle. API: GET /station,
+    States: thin sliding loading bar above the tab bar (locating, loading stations; map stays
+    usable), E.
+    Refetch on focus. The top bar's Info button (left of Filters) opens the Status guide sheet.
+11. **Stations** `/stations?focus`: search, infinite list, favourite toggle, an Info button
+    in the header that opens the Status guide sheet. API: GET /station,
     GET /station/favourites/all, POST /station/favourites/:id. States: L, E, M, pull-to-refresh.
 12. **Scan tab**: a button that pushes `/scan`; `/scanner` itself never renders.
 13. **Wallet** `/wallet`: balance + latest transactions. API: GET /auth/user-by-token,
@@ -75,7 +78,10 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
     keep-awake. API: GET /device-transactions/running/:sessionId (focus, poll, `meterValue`),
     POST /ocpp/stop/:chargerId, GET /vehicle, PUT /vehicle/:id?type=Charging. Socket:
     `StopTransaction` → Session Summary. States: L, E. Must never be covered by an offline screen.
-19. **Session Summary** `/charging/[sessionId]/summary`: totals, receipt download; no swipe back.
+19. **Session Summary** `/charging/[sessionId]/summary`: a digital receipt (`SessionReceipt` from
+    history: success header, amount paid, session details, billing with the GST split, dashed
+    dividers), filling the screen below the top bar. Top bar: back (goes home) and a download icon. No Go
+    Back button; no swipe back.
     API: GET /device-transactions/running/:sessionId, GET /invoice/:id (PDF). States: L, E, M.
 20. **Auto Charge** `/auto-charge?macId`: brand / model, reg no, max amount. API: GET
     /vehicle/brand, /vehicle/model/:brandId, GET /vehicle, PUT /vehicle/:id?type=Charging.
@@ -84,7 +90,9 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
 
 21. **Charging History** `/charging/history?filter`: all / completed / active. API: GET
     /device-transactions. States: L, E, M, pull-to-refresh.
-22. **Invoice** `/invoice/[id]`: invoice sections, PDF download + share. API: GET
+22. **Invoice** `/invoice/[id]`: the same receipt card as Session Summary (`InvoiceReceipt`:
+    session, location and billing sections, total, session-ID barcode), PDF download + share from a download icon in the header (no bottom
+    button). API: GET
     /invoice/summary/:id, GET /invoice/:id. States: L, E.
 23. **Wallet History** `/wallet/history`: all / credit / debit, infinite scroll. API: GET
     /transactions. States: L, E, M, pull-to-refresh.

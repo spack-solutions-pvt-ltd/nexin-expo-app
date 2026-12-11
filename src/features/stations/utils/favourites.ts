@@ -1,7 +1,9 @@
+import { toStationAccess } from './access';
 import { canStartCharging } from './connector';
 import type { FavouriteStation, NearbyStation, StationDetails } from '../types/stations.types';
 
 // Power, price and connectors fill in once the station's details load (#43).
+
 export function toFavouriteCard(
   favourite: FavouriteStation,
   details: StationDetails | null,
@@ -19,6 +21,7 @@ export function toFavouriteCard(
     latitude: favourite.coordinates?.latitude ?? 0,
     longitude: favourite.coordinates?.longitude ?? 0,
     distanceKm: favourite.distanceKm,
+    access: toStationAccess(favourite.stationType) ?? details?.access ?? null,
     status: details?.status ?? favourite.status,
     availableConnectors: details ? connectors.filter(c => canStartCharging(c.state)).length : null,
     totalConnectors: details ? connectors.length : null,

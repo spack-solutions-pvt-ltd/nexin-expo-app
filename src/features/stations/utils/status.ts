@@ -80,13 +80,30 @@ export function availabilityOf(
   return { label: `${Math.min(available, total)} Available`, tone: 'success' };
 }
 
-// The two endpoints can disagree; the fresher nearby status wins, so pins match cards.
+// The two endpoints can disagree; the fresher nearby status and counts win, so pins match cards.
 export function withNearbyStatus(pins: StationPin[], nearby: NearbyStation[]): StationPin[] {
   if (!nearby.length) return pins;
 
-  const statusById = new Map(nearby.map(station => [station.id, station.status]));
+  const nearbyById = new Map(nearby.map(station => [station.id, station]));
   return pins.map(pin => {
-    const status = statusById.get(pin.id);
-    return status && status !== pin.status ? { ...pin, status } : pin;
+    const station = nearbyById.get(pin.id);
+    if (!station) return pin;
+
+    const availableConnectors = station.availableConnectors ?? pin.availableConnectors;
+    const totalConnectors = station.totalConnectors ?? pin.totalConnectors;
+    const same =
+      station.status === pin.status &&
+      availableConnectors === pin.availableConnectors &&
+      totalConnectors === pin.totalConnectors;
+    if (same) return pin;
+    return { ...pin, status: station.status, availableConnectors, totalConnectors };
   });
+}
+
+// "2/4" when both counts are known, "4" with only the total, null when there is nothing to show.
+export function pinConnectorText(pin: StationPin): string | null {
+  const { availableConnectors: available, totalConnectors: total } = pin;
+  if (total === null || total <= 0) return null;
+  if (available === null) return String(total);
+  return `${Math.max(0, Math.min(available, total))}/${total}`;
 }

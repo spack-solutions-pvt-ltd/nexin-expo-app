@@ -169,6 +169,8 @@ const BrandObjectSchema = z.object({
     success: hex,
     warning: hex,
     error: hex,
+    /** Yellow for dots and tints only (Under Maintenance in the status guide); never text. */
+    caution: hex.default('#EAB308'),
     /**
      * Brand colour as TEXT or ICONS on light surfaces (links, selected tab label).
      * Must reach 4.5:1 on white and on `background`. If omitted, it is derived by
@@ -247,8 +249,6 @@ const BrandObjectSchema = z.object({
     latDelta: z.number().positive(),
     lngDelta: z.number().positive(),
   }),
-  /** Furthest the map zooms out, in km from the centre. Unset: no further than defaultRegion. */
-  mapMaxRadiusKm: z.number().positive().optional(),
 
   /** Build-time fallback only. Runtime flags from GET /client/info win. */
   features: z

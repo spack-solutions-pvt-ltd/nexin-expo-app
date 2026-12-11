@@ -18,6 +18,7 @@ import type {
   StationPinDto,
   StationSearchQuery,
 } from '../types/stations.types';
+import { toStationAccess } from '../utils/access';
 import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { toFilterParams } from '../utils/filters';
 import { readLastUsed, readOpen24x7 } from '../utils/meta';
@@ -54,6 +55,9 @@ export const toStationPin = (dto: StationPinDto): StationPin | null => {
     latitude,
     longitude,
     status: toStationStatus(dto.status ?? dto.stationStatus),
+    access: toStationAccess(dto.stationType),
+    availableConnectors: toNumber(dto.availableConnectors),
+    totalConnectors: toNumber(dto.totalConnectors),
   };
 };
 
@@ -73,6 +77,7 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     latitude,
     longitude,
     distanceKm: toNumber(dto.distance),
+    access: toStationAccess(dto.stationType),
     availableConnectors,
     totalConnectors: toNumber(dto.totalConnectors),
     connectorTypes: splitList(dto.connectorTypes),
@@ -136,6 +141,7 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     rawStatus: status === toStationStatus(rawStatus) ? rawStatus : '',
     phone: text(dto.helpNumber),
     accessType: text(dto.stationType),
+    access: toStationAccess(dto.stationType),
     amenities: (dto.amenities ?? []).map(item => text(item.name)).filter(isPresent),
     imageUrls: (dto.stationMedia ?? []).map(media => webUrl(media.url)).filter(isPresent),
     chargers,

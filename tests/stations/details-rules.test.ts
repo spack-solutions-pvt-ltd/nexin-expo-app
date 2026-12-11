@@ -2,8 +2,9 @@ import { toFavouriteIds, toStationDetails } from '@/features/stations/api/statio
 import type { Charger } from '@/features/stations/types/stations.types';
 import {
   canStartCharging,
-  chargingProgress,
+  batteryPercent,
   isOutOfService,
+  timeToFull,
   sortChargers,
   statusInk,
   toConnectorStatus,
@@ -236,18 +237,29 @@ describe('chargers', () => {
     expect(sorted.map(item => item.id)).toEqual(['free', 'busy', 'down']);
   });
 
-  it('charging progress shows SOC and time to full when the server sends them', () => {
+  it('battery shows on a charging connector, 0% included', () => {
     const base = charger('c', ['Charging']).connectors[0]!;
-    expect(chargingProgress({ ...base, socPercent: 45, minutesToFull: 30 })).toBe(
-      '45% · 30 min to full',
-    );
-    expect(chargingProgress({ ...base, socPercent: 20, minutesToFull: 2237400 })).toBe('20%');
-    expect(chargingProgress({ ...base, socPercent: 20, minutesToFull: 95 })).toBe(
-      '20% · 1 h 35 min to full',
-    );
-    expect(chargingProgress(base)).toBeNull();
-    expect(chargingProgress({ ...base, state: 'available', socPercent: 45 })).toBeNull();
-    expect(chargingProgress({ ...base, state: 'suspendedEv', socPercent: 45 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: 45 })).toBe(45);
+    expect(batteryPercent({ ...base, socPercent: 0 })).toBe(0);
+    expect(batteryPercent({ ...base, socPercent: 100 })).toBe(100);
+    expect(batteryPercent({ ...base, socPercent: 64.6 })).toBe(65);
+  });
+
+  it('battery hides when not charging, missing or out of range', () => {
+    const base = charger('c', ['Charging']).connectors[0]!;
+    expect(batteryPercent(base)).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: -3 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: 140 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: Number.NaN })).toBeNull();
+    expect(batteryPercent({ ...base, state: 'available', socPercent: 45 })).toBeNull();
+    expect(batteryPercent({ ...base, state: 'suspendedEv', socPercent: 45 })).toBeNull();
+  });
+
+  it('time to full reads in hours and minutes and drops nonsense', () => {
+    expect(timeToFull(30)).toBe('30 min to full');
+    expect(timeToFull(95)).toBe('1 h 35 min to full');
+    expect(timeToFull(2237400)).toBeNull();
+    expect(timeToFull(null)).toBeNull();
   });
 });
 

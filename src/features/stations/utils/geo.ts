@@ -55,17 +55,6 @@ export function regionToZoom(region: MapRegion): number {
   return Math.max(0, Math.min(20, Math.round(zoom)));
 }
 
-export function zoomForWidth(longitudeDelta: number, width: number): number {
-  return Math.log2((width * 360) / (256 * longitudeDelta));
-}
-
-const KM_PER_DEGREE = 111.32;
-
-// Longitude degrees spanning `km` either side of `latitude`.
-export function radiusToLngDelta(km: number, latitude: number): number {
-  return (2 * km) / (KM_PER_DEGREE * Math.cos((latitude * Math.PI) / 180));
-}
-
 export function zoomToDelta(zoom: number): number {
   return 360 / 2 ** zoom;
 }

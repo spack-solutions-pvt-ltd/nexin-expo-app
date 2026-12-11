@@ -31,6 +31,8 @@ export type Palette = {
   warning: string;
   warningSoft: string;
   warningText: string;
+  // A yellow fill for dots and tints, as the brand sends it; too light for text.
+  caution: string;
   danger: string;
   dangerSoft: string;
   dangerText: string;
@@ -187,6 +189,7 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
     warning: warning.base,
     warningSoft: warning.soft,
     warningText: warning.text,
+    caution: c.caution,
     danger: danger.base,
     dangerSoft: danger.soft,
     dangerText: danger.text,

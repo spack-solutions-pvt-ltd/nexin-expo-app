@@ -1,4 +1,6 @@
-import type { StationAccess, StationFilters } from '../types/stations.types';
+import type { ConnectorState } from '@brand/schema';
+
+import type { StationAccess, StationAccessType, StationFilters } from '../types/stations.types';
 
 export const NEARBY_LIMIT = 5;
 
@@ -77,6 +79,10 @@ export const MAP_COPY = {
   viewDetails: 'View details',
   nearbyLoading: 'Finding stations around you',
   locatingYou: 'Finding your location',
+  loadingStations: 'Loading stations',
+  connectorCount: (n: number) => (n === 1 ? '1 connector' : `${n} connectors`),
+  connectorsFree: (available: number, total: number) =>
+    `${available} of ${total} connectors available`,
   nearbyHeading: (n: number) =>
     n === 1 ? '1 charging station near you' : `${n} charging stations near you`,
   chipAvailable: 'Available',
@@ -101,6 +107,62 @@ export const CARD_COPY = {
   open24x7: 'Open 24/7',
 } as const;
 
+export const STATUS_INFO_COPY = {
+  title: 'Status guide',
+  open: 'Status guide',
+  connectors: 'Connector',
+  stations: 'Station',
+  types: 'Type',
+} as const;
+
+// What each connector state means; the status guide, Station Details and Charging Summary all
+// read it, so a status is explained the same way everywhere.
+export const CONNECTOR_MEANING = {
+  available: 'Connector is free and ready for charging.',
+  preparing: 'Charging session is being initiated.',
+  charging: 'Vehicle is actively charging.',
+  suspendedEv: 'Charging is paused by the vehicle.',
+  suspendedEvse: 'Charging is paused by the charging station.',
+  finishing: 'Session has ended, but the connector is not yet available.',
+  reserved: 'Connector is reserved for another user.',
+  engaged: 'Connector is in use by another vehicle.',
+  unavailable: 'Connector is temporarily disabled or under maintenance.',
+  faulted: 'Connector has a technical fault.',
+  offline: 'Connector is offline and not reporting.',
+  unknown: "Connector status isn't known right now.",
+} as const satisfies Record<ConnectorState, string>;
+
+// Raw OCPP codes, run through the app's own mapper, so the guide shows what the map shows.
+// The guide keeps each meaning to a few words; the full sentence is in CONNECTOR_MEANING.
+export const CONNECTOR_LEGEND = [
+  { status: 'Available', description: 'Free to charge' },
+  { status: 'Preparing', description: 'Starting session' },
+  { status: 'Charging', description: 'Charging now' },
+  { status: 'SuspendedEV', description: 'Paused by vehicle' },
+  { status: 'SuspendedEVSE', description: 'Paused by station' },
+  { status: 'Finishing', description: 'Ending, not free yet' },
+  { status: 'Reserved', description: 'Reserved for others' },
+  { status: 'Unavailable', description: 'Disabled for now' },
+  { status: 'Faulted', description: 'Technical fault' },
+] as const;
+
+export const STATION_LEGEND = [
+  { status: 'Available', description: 'A connector is free' },
+  { status: 'Not Available', description: 'None free right now' },
+  { status: 'Under Maintenance', description: 'Being serviced', caution: true },
+  { status: 'Up-Coming', description: 'Opening soon' },
+] as const;
+
+export const ACCESS_LEGEND = {
+  public: 'Open to every driver',
+  private: 'Approved drivers only',
+} as const satisfies Record<StationAccessType, string>;
+
+export const ACCESS_COPY = {
+  public: 'Public',
+  private: 'Private',
+} as const satisfies Record<StationAccessType, string>;
+
 // TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47); never ship it on.
 export const STATION_META_PREVIEW = false;
 
@@ -123,6 +185,7 @@ export const DETAILS_HREF = {
 } as const;
 
 export const DETAILS_COPY = {
+  battery: (percent: number) => `Battery ${percent}%`,
   back: 'Back',
   share: 'Share station',
   addFavourite: 'Add to favourites',
@@ -146,13 +209,9 @@ export const DETAILS_COPY = {
   shareError: 'Unable to share station details',
   callError: 'Calling is not supported on this device',
   unknownType: 'Unknown type',
-  distance: 'Distance',
-  drive: 'Drive',
   power: 'Max power',
-  perKwh: 'per kWh',
   address: 'Address',
   helpLine: 'Help line',
-  connectorTypes: 'Connector types',
   directionsShort: 'Directions',
   chargerCount: 'Chargers',
   connectorCount: 'Connectors',
@@ -166,10 +225,8 @@ export const DETAILS_COPY = {
   chargerIdCopied: 'Charger ID copied',
   copyChargerIdHint: 'Copies the charger ID',
   access: 'Access',
-  openingHours: 'Opening hours',
   photo: 'Station photo',
   illustration: 'Electric cars charging at a station',
-  free: 'free',
   info: 'Info',
   sections: 'Station sections',
   noInfo: 'No details yet',
@@ -183,8 +240,6 @@ export const chargerName = (index: number) => `Charger ${String(index + 1).padSt
 export const connectorTitle = (connectorId: string) => `Connector ${connectorId}`;
 export const freeBadge = (free: number, total: number) => `${free}/${total} free`;
 export const chargerIdLabel = (id: string) => `Charger ID ${id}`;
-export const connectorBusy = (status: string) => `Connector is currently ${status}`;
-
 export const pageLabel = (page: number, total: number) => `Photo ${page} of ${total}`;
 export const moreCells = (count: number) => `+${count}`;
 export const pad2 = (value: number) => String(value).padStart(2, '0');

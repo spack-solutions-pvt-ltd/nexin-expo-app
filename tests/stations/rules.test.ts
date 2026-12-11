@@ -10,7 +10,6 @@ import {
   distanceKm,
   formatDistance,
   formatEta,
-  radiusToLngDelta,
   regionToBounds,
   regionToZoom,
 } from '@/features/stations/utils/geo';
@@ -19,6 +18,7 @@ import {
   liveStationStatus,
   pinColorKey,
   toStationStatus,
+  pinConnectorText,
   withNearbyStatus,
 } from '@/features/stations/utils/status';
 
@@ -115,7 +115,16 @@ describe('mappers', () => {
         stationStatus: 'Available',
         stationLocation: { latitude: '12.5', longitude: 77.1 },
       }),
-    ).toEqual({ id: '7', name: 'Hub', latitude: 12.5, longitude: 77.1, status: 'available' });
+    ).toEqual({
+      id: '7',
+      name: 'Hub',
+      latitude: 12.5,
+      longitude: 77.1,
+      status: 'available',
+      access: null,
+      availableConnectors: null,
+      totalConnectors: null,
+    });
 
     expect(toStationPin({ id: 8, stationLocation: { latitude: null, longitude: 77 } })).toBeNull();
   });
@@ -141,6 +150,7 @@ describe('mappers', () => {
       latitude: 12,
       longitude: 77,
       distanceKm: 2.456,
+      access: null,
       availableConnectors: 1,
       totalConnectors: 4,
       connectorTypes: ['CCS2', 'Type 2'],
@@ -154,6 +164,8 @@ describe('mappers', () => {
     const bare = toNearbyStation({ id: 4, stationLocation: { latitude: 1, longitude: 2 } });
     expect(bare).toMatchObject({
       distanceKm: null,
+      access: null,
+      availableConnectors: null,
       totalConnectors: null,
       pricePerKwhPaise: null,
       maxPowerKw: null,
@@ -190,6 +202,9 @@ describe('clusters', () => {
     latitude,
     longitude,
     status: 'available' as const,
+    access: null,
+    availableConnectors: null,
+    totalConnectors: null,
   });
   const pins = [pin('a', 17.4, 78.4), pin('b', 17.4001, 78.4001), pin('far', 18.5, 79.5)];
 
@@ -242,7 +257,16 @@ describe('directions', () => {
 });
 
 describe('withNearbyStatus', () => {
-  const pin = { id: '7', name: 'Hub', latitude: 1, longitude: 2, status: 'unavailable' as const };
+  const pin = {
+    id: '7',
+    name: 'Hub',
+    latitude: 1,
+    longitude: 2,
+    status: 'unavailable' as const,
+    access: null,
+    availableConnectors: null,
+    totalConnectors: null,
+  };
 
   it('a pin takes the status of its nearby card, so both show the same colour', () => {
     const near = { ...toNearbyStation({ id: 7, stationLocation: { latitude: 1, longitude: 2 } })! };
@@ -250,17 +274,56 @@ describe('withNearbyStatus', () => {
     expect(merged.status).toBe('available');
   });
 
+  it('a pin takes the connector counts of its nearby card', () => {
+    const near = toNearbyStation({
+      id: 7,
+      availableConnectors: 2,
+      totalConnectors: 6,
+      stationLocation: { latitude: 1, longitude: 2 },
+    })!;
+    const [merged] = withNearbyStatus([pin], [near]);
+    expect(merged.availableConnectors).toBe(2);
+    expect(merged.totalConnectors).toBe(6);
+  });
+
+  it('a pin keeps its own count when the nearby card has none', () => {
+    const near = toNearbyStation({ id: 7, stationLocation: { latitude: 1, longitude: 2 } })!;
+    const [merged] = withNearbyStatus([{ ...pin, totalConnectors: 3 }], [near]);
+    expect(merged.totalConnectors).toBe(3);
+  });
+
   it('pins outside the nearby list keep their own status', () => {
     expect(withNearbyStatus([pin], [])).toEqual([pin]);
   });
 });
 
-describe('radiusToLngDelta', () => {
-  it('spans the radius either side of the centre', () => {
-    expect(radiusToLngDelta(55.66, 0)).toBeCloseTo(1, 3);
+describe('pinConnectorText', () => {
+  const pin = {
+    id: '7',
+    name: 'Hub',
+    latitude: 1,
+    longitude: 2,
+    status: 'available' as const,
+    access: null,
+    availableConnectors: null,
+    totalConnectors: null,
+  };
+
+  it('shows available out of total', () => {
+    expect(pinConnectorText({ ...pin, availableConnectors: 2, totalConnectors: 4 })).toBe('2/4');
   });
 
-  it('widens away from the equator', () => {
-    expect(radiusToLngDelta(120, 17.43)).toBeCloseTo(2.26, 2);
+  it('keeps available within 0 and the total', () => {
+    expect(pinConnectorText({ ...pin, availableConnectors: 9, totalConnectors: 4 })).toBe('4/4');
+    expect(pinConnectorText({ ...pin, availableConnectors: -1, totalConnectors: 4 })).toBe('0/4');
+  });
+
+  it('shows only the total when available is unknown', () => {
+    expect(pinConnectorText({ ...pin, totalConnectors: 4 })).toBe('4');
+  });
+
+  it('shows nothing without a total', () => {
+    expect(pinConnectorText(pin)).toBeNull();
+    expect(pinConnectorText({ ...pin, availableConnectors: 1, totalConnectors: 0 })).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ const station = (over: Partial<NearbyStation>): NearbyStation => ({
   latitude: 0,
   longitude: 0,
   distanceKm: 1,
+  access: null,
   availableConnectors: 1,
   totalConnectors: 2,
   connectorTypes: ['CCS2'],

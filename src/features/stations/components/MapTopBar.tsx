@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { Info, Search, SlidersHorizontal } from 'lucide-react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,19 +10,20 @@ import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { dropIn } from '@/shared/utils/motion';
 
-import { MAP_COPY } from '../constants/stations.constants';
+import { MAP_COPY, STATUS_INFO_COPY } from '../constants/stations.constants';
 
 type MapTopBarProps = {
   activeFilterCount: number;
   onSearch: () => void;
   onFilters: () => void;
+  onInfo: () => void;
 };
 
 export const MAP_TOP_BAR_HEIGHT = space[12] + space[2];
 // Same distance from top, bottom and edge of the capsule.
 const INSET = (MAP_TOP_BAR_HEIGHT - layout.minTouch) / 2;
 
-const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) => {
+const MapTopBar = ({ activeFilterCount, onSearch, onFilters, onInfo }: MapTopBarProps) => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -55,6 +56,16 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters }: MapTopBarProps) =
         </AppPressable>
 
         <View style={[styles.divider, { backgroundColor: t.colors.borderStrong }]} />
+
+        <AppPressable
+          onPress={onInfo}
+          haptic="light"
+          accessibilityRole="button"
+          accessibilityLabel={STATUS_INFO_COPY.open}
+          style={styles.filter}
+        >
+          <Info color={t.colors.textPrimary} size={t.icon.control} strokeWidth={t.icon.stroke} />
+        </AppPressable>
 
         <AppPressable
           onPress={onFilters}

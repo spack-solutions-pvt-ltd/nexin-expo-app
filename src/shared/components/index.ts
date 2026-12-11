@@ -18,6 +18,7 @@ export { default as AppGlass, type AppGlassProps } from './AppGlass';
 export { default as AppFade, type AppFadeProps } from './AppFade';
 export { default as AppFormInput, type AppFormInputProps } from './AppFormInput';
 export { default as AppHeader, type AppHeaderProps } from './AppHeader';
+export { default as AppIconButton, type AppIconButtonProps } from './AppIconButton';
 export { default as AppInput, type AppInputProps } from './AppInput';
 export {
   default as AppLargeTitleScroll,
@@ -54,6 +55,7 @@ export {
   type StatusTone,
 } from './AppStatusChip';
 export { default as AppText, type AppTextProps, type TextTone } from './AppText';
+export { default as AppTopBar, type AppTopBarProps } from './AppTopBar';
 export {
   default as AppConnectorIcon,
   type AppConnectorIconProps,

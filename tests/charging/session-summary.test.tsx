@@ -76,23 +76,6 @@ const session = (
     'S-77',
   );
 
-const STAT = /^(Energy Used|Duration|Battery|Connector), /;
-const statsOf = () =>
-  screen.getAllByLabelText(STAT).map(s => s.props.accessibilityLabel.split(',')[0]);
-// Stats that share a parent sit on one row.
-const rowsOf = () => {
-  const parents: unknown[] = [];
-  const sizes: number[] = [];
-  screen.getAllByLabelText(STAT).forEach(stat => {
-    const index = parents.indexOf(stat.parent);
-    if (index === -1) {
-      parents.push(stat.parent);
-      sizes.push(1);
-    } else sizes[index] += 1;
-  });
-  return sizes;
-};
-
 const open = () => renderWithApp(<SessionSummaryScreen sessionId="S-77" />);
 
 beforeEach(async () => {
@@ -104,59 +87,60 @@ beforeEach(async () => {
 });
 
 describe('Charging Session Summary', () => {
-  it('shows what the session came to', async () => {
+  it('shows the session as a receipt', async () => {
     await open();
 
-    expect(await screen.findByText('Charging Complete')).toBeTruthy();
-    expect(screen.getByText('Demo Charging Station · Kalpa_60KW_01 (DC)')).toBeTruthy();
-    expect(screen.getByLabelText('Total Paid, ₹277.86')).toBeTruthy();
-    expect(screen.getByText('42m 10s')).toBeTruthy();
-    expect(screen.getByLabelText('Energy Used, 12.40 kWh')).toBeTruthy();
-    expect(screen.getByText('35% → 80%')).toBeTruthy();
-    expect(screen.getByText('CCS2')).toBeTruthy();
+    expect(await screen.findByText('Charging session completed')).toBeTruthy();
+    expect(screen.getByText('Demo Charging Station')).toBeTruthy();
+    expect(screen.getByText('EV charging receipt')).toBeTruthy();
+
+    expect(screen.getByLabelText('Session ID, 9001')).toBeTruthy();
+    expect(screen.getByLabelText('Charger, Kalpa_60KW_01 · DC')).toBeTruthy();
+    expect(screen.getByLabelText('Connector, CCS2')).toBeTruthy();
+    expect(screen.getByLabelText(/^Start, 30 Nov 2026/)).toBeTruthy();
+    expect(screen.getByLabelText(/^End, 30 Nov 2026/)).toBeTruthy();
+    expect(screen.getByLabelText('Duration, 42 min')).toBeTruthy();
+    expect(screen.getByLabelText('Energy Delivered, 12.40 kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Battery, 35% → 80%')).toBeTruthy();
     expect(screen.queryByText('+919000000000')).toBeNull();
   });
 
-  it('stats: DC shows energy, duration, battery and connector, two to a row', async () => {
+  it('bills the rate, the cost before GST, one combined GST line and the total, which add up', async () => {
     await open();
-    await screen.findByText('Charging Complete');
+    await screen.findByText('Charging session completed');
 
-    expect(statsOf()).toEqual(['Energy Used', 'Duration', 'Battery', 'Connector']);
-    expect(rowsOf()).toEqual([2, 2]);
+    expect(screen.getByLabelText('Rate, ₹18.99/kWh')).toBeTruthy();
+    expect(screen.getByLabelText('Charging cost, ₹235.47')).toBeTruthy();
+    expect(screen.getByLabelText('GST (18%), ₹42.39')).toBeTruthy();
+    expect(screen.queryByLabelText(/^[CS]GST/)).toBeNull();
+    expect(screen.getByLabelText('Total amount paid, ₹277.86')).toBeTruthy();
   });
 
-  it('stats: AC leaves the connector on its own row', async () => {
-    getSession.mockResolvedValue(session({ powerType: 'AC' }));
-    await open();
-    await screen.findByText('Charging Complete');
-
-    expect(statsOf()).toEqual(['Energy Used', 'Duration', 'Connector']);
-    expect(rowsOf()).toEqual([2, 1]);
-  });
-
-  it('stats: no connector type and no battery leaves two', async () => {
+  it('leaves out what the API did not send', async () => {
     getSession.mockResolvedValue(session({ powerType: 'AC', portType: null }));
     await open();
-    await screen.findByText('Charging Complete');
+    await screen.findByText('Charging session completed');
 
-    expect(statsOf()).toEqual(['Energy Used', 'Duration']);
-    expect(rowsOf()).toEqual([2]);
+    expect(screen.queryByLabelText(/^Connector, /)).toBeNull();
+    expect(screen.queryByLabelText(/^Battery, /)).toBeNull();
+    expect(screen.getByLabelText('Charger, Kalpa_60KW_01 · AC')).toBeTruthy();
+  });
+
+  it('a session that ended without completing says it stopped', async () => {
+    getSession.mockResolvedValue(session({ status: 3 }));
+    await open();
+
+    expect(await screen.findByText('Charging session stopped')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Download Receipt' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
   });
 
   it('forgets the saved limit once the session has ended', async () => {
     saveSessionLimit('S-77', { mode: 'amount', limit: 20000, connectorId: '1' });
     await open();
 
-    await screen.findByText('Charging Complete');
+    await screen.findByText('Charging session completed');
     expect(readSessionLimit('S-77')).toBeNull();
-  });
-
-  it('AC hides the battery row', async () => {
-    getSession.mockResolvedValue(session({ powerType: 'AC' }));
-    await open();
-
-    expect(await screen.findByText('Charging Complete')).toBeTruthy();
-    expect(screen.queryByText('35% → 80%')).toBeNull();
   });
 
   it('a failed load offers Retry instead of showing ₹0.00', async () => {
@@ -167,7 +151,7 @@ describe('Charging Session Summary', () => {
     expect(screen.queryByText('₹0.00')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('Charging Complete')).toBeTruthy();
+    expect(await screen.findByText('Charging session completed')).toBeTruthy();
   });
 
   it('a session still running points to the live screen', async () => {
@@ -183,10 +167,12 @@ describe('Charging Session Summary', () => {
     });
   });
 
-  it('Go Back goes home, never to the screen that started the charge', async () => {
+  it('has no Go Back button; back goes home, never to the screen that started the charge', async () => {
     await open();
+    await screen.findByText('Charging session completed');
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Go Back' }));
+    expect(screen.queryByRole('button', { name: 'Go Back' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
     expect(router.dismissTo).toHaveBeenCalledWith('/(app)/(tabs)/home');
     expect(router.back).not.toHaveBeenCalled();
   });

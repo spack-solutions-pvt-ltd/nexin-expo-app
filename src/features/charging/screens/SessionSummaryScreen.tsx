@@ -1,34 +1,33 @@
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 
 import { Download } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppButton, AppPageHeader, AppScreen } from '@/shared/components';
+import { AppIconButton, AppPageHeader, AppScreen, AppTopBar } from '@/shared/components';
 
-import PaidCard from '../components/PaidCard';
-import SessionTiles from '../components/SessionTiles';
-import SummaryHero from '../components/SummaryHero';
 import SummaryPending from '../components/SummaryPending';
+import { SessionReceipt } from '@/features/history';
 
 import { space } from '@/shared/theme';
 
-import { formatPaise, formatRate } from '@/shared/utils/money';
-
 import { CHARGING_HREF, SUMMARY_COPY } from '../constants/charging.constants';
 import { useSessionSummary } from '../hooks/useSessionSummary';
-import { batteryRange, summaryStats } from '../utils/session';
+import { toSessionReceipt } from '../utils/receipt';
+
+const FULL_RECEIPT_HEIGHT = 700;
+const TOP_BAR_HEIGHT = 56;
 
 type SessionSummaryScreenProps = {
   sessionId: string;
 };
 
-const RING_MAX = 200;
-
-// Session Summary (BLUEPRINT C4). Both exits go home, so nothing can restart it.
 const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
-  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const bottom = Math.max(insets.bottom, space[4]);
+  const compact = height - insets.top - TOP_BAR_HEIGHT - bottom < FULL_RECEIPT_HEIGHT;
   const screen = useSessionSummary(sessionId);
   const { session } = screen;
-  const ring = Math.round(Math.min(RING_MAX, width * 0.48));
 
   const header = (
     <AppPageHeader
@@ -46,7 +45,6 @@ const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
           running={screen.running}
           failed={screen.failed}
           errorMessage={screen.errorMessage}
-          ringSize={ring}
           onRetry={screen.retry}
           onViewLive={screen.viewLive}
         />
@@ -54,52 +52,30 @@ const SessionSummaryScreen = ({ sessionId }: SessionSummaryScreenProps) => {
     );
   }
 
-  const completed = session.state === 'completed';
-  const battery = session.isDc ? batteryRange(session) : null;
-  const notes = [
-    session.ratePaise ? SUMMARY_COPY.rate(formatRate(session.ratePaise)) : null,
-    session.taxPercent ? SUMMARY_COPY.gst(String(session.taxPercent)) : null,
-  ].filter((note): note is string => note !== null);
-
   return (
     <AppScreen
       scroll
       wash
-      contentStyle={styles.content}
-      footer={
-        <View style={styles.footer}>
-          <AppButton label={SUMMARY_COPY.goBack} onPress={screen.goHome} fullWidth />
-          {screen.canDownload ? (
-            <AppButton
-              label={screen.downloading ? SUMMARY_COPY.downloading : SUMMARY_COPY.downloadReceipt}
-              icon={Download}
-              variant="secondary"
-              onPress={screen.download}
-              loading={screen.downloading}
-              fullWidth
-            />
-          ) : null}
-        </View>
+      header={
+        <AppTopBar
+          title={SUMMARY_COPY.title}
+          fallbackHref={CHARGING_HREF.map}
+          onBack={screen.goHome}
+          action={
+            screen.canDownload ? (
+              <AppIconButton
+                icon={Download}
+                label={screen.downloading ? SUMMARY_COPY.downloading : SUMMARY_COPY.downloadReceipt}
+                onPress={screen.download}
+                loading={screen.downloading}
+              />
+            ) : null
+          }
+        />
       }
+      contentStyle={[styles.receipt, { paddingBottom: bottom }]}
     >
-      {header}
-
-      <SummaryHero
-        completed={completed}
-        batteryEnd={battery?.end ?? null}
-        ringSize={ring}
-        subtitle={SUMMARY_COPY.subtitle(
-          session.stationName,
-          session.chargerName,
-          session.powerType,
-        )}
-      />
-      <PaidCard
-        paid={formatPaise(session.paidPaise ?? session.spentPaise)}
-        notes={notes}
-        completed={completed}
-      />
-      <SessionTiles rows={summaryStats(session)} firstIndex={3} />
+      <SessionReceipt receipt={toSessionReceipt(session)} fill compact={compact} />
     </AppScreen>
   );
 };
@@ -108,6 +84,5 @@ export default SessionSummaryScreen;
 
 const styles = StyleSheet.create({
   pending: { gap: space[4], paddingTop: space[2] },
-  content: { gap: space[3], paddingTop: space[2] },
-  footer: { gap: space[2] },
+  receipt: { flexGrow: 1, paddingTop: space[1] },
 });

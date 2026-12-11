@@ -38,12 +38,17 @@ export type StationPinDto = {
   stationType?: string | null;
   status?: string | null;
   stationStatus?: string | null;
+  // TODO(backend): not in the documented response yet; nearby cards fill them in meanwhile.
+  totalConnectors?: NumberLike;
+  availableConnectors?: NumberLike;
   stationLocation?: StationLocationDto;
 };
 
 export type NearbyStationDto = StationMetaDto & {
   id: number | string;
   name?: string | null;
+  // TODO(backend): not in the documented /station response (OPEN_QUESTIONS #51).
+  stationType?: string | null;
   distance?: NumberLike;
   totalConnectors?: NumberLike;
   availableConnectors?: NumberLike;
@@ -59,10 +64,16 @@ export type StationStatus = 'available' | 'upcoming' | 'maintenance' | 'unavaila
 
 export type Coordinates = { latitude: number; longitude: number };
 
+// From the API's stationType ("Public" / "Private"); null when it sends neither.
+export type StationAccessType = 'public' | 'private';
+
 export type StationPin = Coordinates & {
   id: string;
   name: string;
   status: StationStatus;
+  access: StationAccessType | null;
+  availableConnectors: number | null;
+  totalConnectors: number | null;
 };
 
 export type NearbyStation = Coordinates & {
@@ -70,6 +81,7 @@ export type NearbyStation = Coordinates & {
   name: string;
   address: string;
   distanceKm: number | null;
+  access: StationAccessType | null;
   availableConnectors: number | null;
   totalConnectors: number | null;
   connectorTypes: string[];
@@ -189,6 +201,7 @@ export type StationDetails = Coordinates & {
   rawStatus: string;
   phone: string | null;
   accessType: string | null;
+  access: StationAccessType | null;
   amenities: string[];
   imageUrls: string[];
   chargers: Charger[];

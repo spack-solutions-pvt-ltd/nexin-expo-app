@@ -4,7 +4,7 @@ import { Gauge, PlugZap, Tag, Zap } from 'lucide-react-native';
 
 import { AppConnectorIcon, AppText } from '@/shared/components';
 
-import { isOutOfService, statusInk } from '@/features/stations';
+import { CONNECTOR_MEANING, isOutOfService, statusInk } from '@/features/stations';
 
 import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
@@ -131,8 +131,8 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
           size={icon.meta}
           strokeWidth={icon.stroke}
         />
-        <AppText variant="caption" numberOfLines={1} style={[styles.grow, { color: muted }]}>
-          {startable ? CHARGING_COPY.ready : down ? CHARGING_COPY.outOfService : CHARGING_COPY.busy}
+        <AppText variant="caption" numberOfLines={2} style={[styles.grow, { color: muted }]}>
+          {startable ? CHARGING_COPY.ready : CONNECTOR_MEANING[charger.connectorState]}
         </AppText>
       </View>
     </View>

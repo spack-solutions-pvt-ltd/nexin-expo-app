@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
+import { BatteryCharging } from 'lucide-react-native';
+
 import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
 
 import StatusLabel from './StatusLabel';
@@ -8,7 +10,7 @@ import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { connectorTitle, DETAILS_COPY } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import { canStartCharging, chargingProgress } from '../utils/connector';
+import { batteryPercent, canStartCharging, timeToFull } from '../utils/connector';
 
 type ConnectorRowProps = {
   charger: Charger;
@@ -17,6 +19,7 @@ type ConnectorRowProps = {
 };
 
 const SOFT = 0.12;
+const BATTERY_ICON = 14;
 
 const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const t = useTheme();
@@ -24,14 +27,23 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const charging = connector.state === 'charging';
   const type = connector.portType ?? DETAILS_COPY.unknownType;
   const main = t.colors.status.connector[connector.state].main;
-  const progress = chargingProgress(connector);
+  const battery = batteryPercent(connector);
+  const toFull = charging ? timeToFull(connector.minutesToFull) : null;
+  const ink = t.colors.accentText;
 
   return (
     <AppPressable
       onPress={() => onPress(charger, connector)}
       feedback="opacity"
       accessibilityRole="button"
-      accessibilityLabel={`${connectorTitle(connector.connectorId)}, ${type}, ${connector.label}`}
+      accessibilityLabel={[
+        connectorTitle(connector.connectorId),
+        type,
+        connector.label,
+        battery !== null ? DETAILS_COPY.battery(battery) : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityState={{ disabled: !startable }}
       style={styles.row}
     >
@@ -50,11 +62,27 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
         >
           {type}
         </AppText>
-        <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-          {charging
-            ? (progress ?? connectorTitle(connector.connectorId))
-            : connectorTitle(connector.connectorId)}
-        </AppText>
+        {battery !== null ? (
+          <View style={styles.battery}>
+            <BatteryCharging color={ink} size={BATTERY_ICON} strokeWidth={t.icon.stroke} />
+            <AppText
+              variant="caption"
+              tabular
+              style={{ fontFamily: t.type.headline.fontFamily, color: ink }}
+            >
+              {`${battery}%`}
+            </AppText>
+            {toFull ? (
+              <AppText variant="caption" tone="tertiary" numberOfLines={1} style={styles.shrink}>
+                {`· ${toFull}`}
+              </AppText>
+            ) : null}
+          </View>
+        ) : (
+          <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+            {toFull ?? connectorTitle(connector.connectorId)}
+          </AppText>
+        )}
       </View>
 
       <StatusLabel label={connector.label} state={connector.state} />
@@ -79,4 +107,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: space.half },
+  battery: { flexDirection: 'row', alignItems: 'center', gap: space.half + 1 },
+  shrink: { flexShrink: 1 },
 });

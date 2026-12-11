@@ -6,9 +6,7 @@ import {
   formatKwh,
   limitView,
   ringCenter,
-  sessionDuration,
   sessionTiles,
-  summaryStats,
   shownBattery,
   spentPaise,
   toSessionState,
@@ -262,22 +260,6 @@ describe('ringCenter (the charging percentage in the ring)', () => {
   });
 });
 
-describe('sessionDuration', () => {
-  const at = (s: number) => 1_000_000 + s * 1000;
-
-  it('shows hours and minutes, minutes and seconds, or seconds', () => {
-    expect(sessionDuration(at(0), at(3900))).toBe('1h 5m');
-    expect(sessionDuration(at(0), at(260))).toBe('4m 20s');
-    expect(sessionDuration(at(0), at(45))).toBe('45s');
-  });
-
-  it('is unknown without both times or when they are the wrong way round', () => {
-    expect(sessionDuration(null, at(10))).toBeNull();
-    expect(sessionDuration(at(10), null)).toBeNull();
-    expect(sessionDuration(at(10), at(0))).toBeNull();
-  });
-});
-
 describe('batteryRange', () => {
   it('start → stop SoC, falling back to the last reading', () => {
     expect(batteryRange({ startSoc: 35, stopSoc: 80, batteryPercent: 78 })).toEqual({
@@ -344,39 +326,5 @@ describe('sessionTiles (the live screen cards)', () => {
     );
     expect(rows[0][0].note).toBe('of ₹200 · incl. 18% GST');
     expect(rows[0][1].note).toBeUndefined();
-  });
-});
-
-describe('summaryStats (the summary cards)', () => {
-  const base = toActiveSession(DTO, 'S-77');
-  const keys = (rows: ReturnType<typeof summaryStats>) => rows.map(row => row.map(t => t.key));
-
-  it('DC: energy, duration, battery and connector, two to a row, none fading', () => {
-    const rows = summaryStats(base);
-    expect(keys(rows)).toEqual([
-      ['energy', 'duration'],
-      ['battery', 'connector'],
-    ]);
-    expect(rows[0][0]).toMatchObject({ label: 'Energy Used', value: '4.250', unit: 'kWh' });
-    expect(rows[0][1].value).toBe('42m 10s');
-    expect(rows[1][0].value).toBe('35% → 52%');
-    expect(rows.flat().every(tile => tile.fade === false)).toBe(true);
-  });
-
-  it('AC hides the battery, leaving the connector on its own row', () => {
-    expect(keys(summaryStats({ ...base, isDc: false }))).toEqual([
-      ['energy', 'duration'],
-      ['connector'],
-    ]);
-  });
-
-  it('no battery reading and no connector type leaves two', () => {
-    expect(keys(summaryStats({ ...base, startSoc: 0, portType: null }))).toEqual([
-      ['energy', 'duration'],
-    ]);
-  });
-
-  it('an unknown duration shows a dash', () => {
-    expect(summaryStats({ ...base, endedAt: null })[0][1].value).toBe('—');
   });
 });

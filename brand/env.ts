@@ -1,11 +1,3 @@
-/**
- * Per-environment backend endpoints for this client.
- *
- * Client tokens identify the tenant to the backend. They are not secret (they ship
- * inside the app), but an EAS env var overrides the value below when set, so a
- * token can be rotated without a commit.
- */
-
 export const APP_ENVS = ['development', 'staging', 'production'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
@@ -16,7 +8,6 @@ export type EnvConfig = {
 };
 
 const ENVIRONMENTS: Record<AppEnv, EnvConfig> = {
-  // Development uses the staging backend until a stable dev host exists.
   development: {
     apiHost: 'https://testapi.evechos.com',
     socketUrl: 'https://testapi.evechos.com',

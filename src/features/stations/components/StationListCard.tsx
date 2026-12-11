@@ -5,6 +5,8 @@ import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
+import AccessBadge from './AccessBadge';
+
 import { icon, layout, radius, space, useTheme, withAlpha, type Theme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
@@ -94,7 +96,10 @@ const StationListCard = ({
   const availability = listAvailability(station);
   const meta = useStationMeta(station);
   const hasSpecs =
-    station.maxPowerKw !== null || station.pricePerKwhPaise !== null || meta?.open24x7;
+    station.access !== null ||
+    station.maxPowerKw !== null ||
+    station.pricePerKwhPaise !== null ||
+    meta?.open24x7;
   const tone = toneColors(t, availability.tone);
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
@@ -134,6 +139,7 @@ const StationListCard = ({
           </View>
           {hasSpecs ? (
             <View style={[styles.row, styles.wrap, styles.specs]}>
+              <AccessBadge access={station.access} compact={compact} />
               {station.maxPowerKw !== null ? (
                 <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
               ) : null}

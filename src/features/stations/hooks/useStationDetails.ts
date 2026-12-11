@@ -14,7 +14,7 @@ import { useDirections } from './useDirections';
 import { useUserLocation } from './useUserLocation';
 import { stationsApi } from '../api/stations.api';
 import {
-  connectorBusy,
+  CONNECTOR_MEANING,
   DETAILS_COPY,
   DETAILS_HREF,
   MAX_ETA_KM,
@@ -106,7 +106,7 @@ export const useStationDetails = (stationId: string) => {
 
   const openConnector = (charger: Charger, connector: Connector) => {
     if (!canStartCharging(connector.state)) {
-      toast.info(connectorBusy(connector.label));
+      toast.info(connector.label, { description: CONNECTOR_MEANING[connector.state] });
       return;
     }
 

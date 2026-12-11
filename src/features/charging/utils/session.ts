@@ -2,7 +2,7 @@ import { formatPaise } from '@/shared/utils/money';
 import { sessionStatusOf } from '@/shared/utils/sessionStatus';
 
 import type { SessionLimit } from './sessionLimit';
-import { SESSION_COPY, SUMMARY_COPY } from '../constants/charging.constants';
+import { SESSION_COPY } from '../constants/charging.constants';
 import type { ActiveSession, SessionState } from '../types/charging.types';
 
 export function toSessionState(code: number | null): SessionState {
@@ -117,19 +117,6 @@ export function ringCenter(
   return { value: formatKwh(session.kwh), caption: SESSION_COPY.energyDelivered, progress: 0 };
 }
 
-// The old summary's format.
-export function sessionDuration(startedAt: number | null, endedAt: number | null): string | null {
-  if (startedAt === null || endedAt === null || endedAt < startedAt) return null;
-
-  const total = Math.floor((endedAt - startedAt) / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h) return `${h}h ${m}m`;
-  if (m) return `${m}m ${s}s`;
-  return `${s}s`;
-}
-
 // Only when both readings are real (#39).
 export function batteryRange(
   session: Pick<ActiveSession, 'startSoc' | 'stopSoc' | 'batteryPercent'>,
@@ -219,41 +206,4 @@ export function sessionTiles(
   return toRows(
     tiles.filter((tile): tile is SessionTile => tile.value !== null).slice(0, MAX_TILES),
   );
-}
-
-// Nothing ticks here, so no card fades.
-export function summaryStats(
-  session: Pick<
-    ActiveSession,
-    | 'kwh'
-    | 'startedAt'
-    | 'endedAt'
-    | 'isDc'
-    | 'portType'
-    | 'startSoc'
-    | 'stopSoc'
-    | 'batteryPercent'
-  >,
-): SessionTile[][] {
-  const battery = session.isDc ? batteryRange(session) : null;
-  const tiles: SessionTile[] = [
-    { key: 'energy', label: SUMMARY_COPY.energyUsed, value: formatKwh(session.kwh), unit: 'kWh' },
-    {
-      key: 'duration',
-      label: SUMMARY_COPY.duration,
-      value: sessionDuration(session.startedAt, session.endedAt) ?? '—',
-    },
-  ];
-  if (battery) {
-    tiles.push({
-      key: 'battery',
-      label: SUMMARY_COPY.battery,
-      value: SUMMARY_COPY.batteryRange(battery.start, battery.end),
-    });
-  }
-  if (session.portType) {
-    tiles.push({ key: 'connector', label: SUMMARY_COPY.connector, value: session.portType });
-  }
-
-  return toRows(tiles.map(tile => ({ ...tile, fade: false })));
 }

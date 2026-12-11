@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import MapView, { PROVIDER_GOOGLE, type EdgePadding, type MapPressEvent } from 'react-native-maps';
 
@@ -13,13 +13,7 @@ import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 import { MAP_MAX_ZOOM } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
-import { radiusToLngDelta, zoomForWidth } from '../utils/geo';
 import { mapStyleFor } from '../utils/mapStyle';
-
-const { defaultRegion, mapMaxRadiusKm } = brand;
-const MAX_LNG_DELTA = mapMaxRadiusKm
-  ? radiusToLngDelta(mapMaxRadiusKm, defaultRegion.lat)
-  : defaultRegion.lngDelta;
 
 export type StationMapProps = {
   mapRef: RefObject<MapView | null>;
@@ -29,6 +23,7 @@ export type StationMapProps = {
   showUserDot: boolean;
   padding: EdgePadding;
   onMapReady: () => void;
+  onMapTouch: () => void;
   onRegionChangeComplete: (region: MapRegion) => void;
   onMapPress: (event: MapPressEvent) => void;
   onPinPress: (pin: StationPin) => void;
@@ -47,13 +42,13 @@ const StationMap = ({
   showUserDot,
   padding,
   onMapReady,
+  onMapTouch,
   onRegionChangeComplete,
   onMapPress,
   onPinPress,
   onClusterPress,
 }: StationMapProps) => {
   const t = useTheme();
-  const { width } = useWindowDimensions();
   const dark = t.scheme === 'dark';
   const style = mapStyleFor(brand.mapStyle, mapBaseStyle, t.colors);
 
@@ -67,7 +62,6 @@ const StationMap = ({
       mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
-      minZoomLevel={zoomForWidth(MAX_LNG_DELTA, width)}
       maxZoomLevel={MAP_MAX_ZOOM}
       mapPadding={padding}
       showsUserLocation={showUserDot}
@@ -80,6 +74,7 @@ const StationMap = ({
       toolbarEnabled={false}
       moveOnMarkerPress={false}
       onMapReady={onMapReady}
+      onTouchStart={onMapTouch}
       onRegionChangeComplete={onRegionChangeComplete}
       onPress={onMapPress}
     >

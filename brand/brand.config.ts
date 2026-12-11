@@ -82,7 +82,6 @@ const brandConfig = {
   quickChargeKwh: [5, 10, 20, 30],
 
   defaultRegion: { lat: 17.4326, lng: 78.4071, latDelta: 0.54, lngDelta: 0.57 },
-  mapMaxRadiusKm: 120,
 
   features: { fleet: false, coupons: false },
 } satisfies BrandConfigInput;

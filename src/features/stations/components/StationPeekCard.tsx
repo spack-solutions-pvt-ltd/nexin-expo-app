@@ -5,6 +5,8 @@ import Animated, { Easing, FadeInDown, FadeOutDown } from 'react-native-reanimat
 
 import { AppPressable, AppStatusChip, AppText } from '@/shared/components';
 
+import AccessBadge from './AccessBadge';
+
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
@@ -38,7 +40,10 @@ const StationPeekCard = ({ pin, onPress }: StationPeekCardProps) => {
         ]}
       >
         <View style={[styles.grow, styles.text]}>
-          <AppStatusChip label={STATUS_LABEL[pin.status]} connector={pinColorKey(pin.status)} />
+          <View style={[styles.row, styles.chips]}>
+            <AppStatusChip label={STATUS_LABEL[pin.status]} connector={pinColorKey(pin.status)} />
+            <AccessBadge access={pin.access} />
+          </View>
           <AppText variant="headline" numberOfLines={1}>
             {pin.name}
           </AppText>
@@ -79,5 +84,6 @@ const styles = StyleSheet.create({
     borderWidth: layout.selectedBorder,
   },
   text: { gap: space[1] },
+  chips: { gap: space[2] },
   chevron: { width: layout.minTouch, height: layout.minTouch, borderRadius: radius.pill },
 });

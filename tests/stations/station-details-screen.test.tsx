@@ -85,6 +85,17 @@ const STATION = toStationDetails({
   ],
 });
 
+// The fixture's charging connector with a battery reading.
+const chargingAt = (soc: number | null): StationDetails => ({
+  ...STATION,
+  chargers: STATION.chargers.map(charger => ({
+    ...charger,
+    connectors: charger.connectors.map(connector =>
+      connector.state === 'charging' ? { ...connector, socPercent: soc } : connector,
+    ),
+  })),
+});
+
 const withImages = (urls: string[]): StationDetails => ({ ...STATION, imageUrls: urls });
 
 const renderStation = async (station: StationDetails = STATION) => {
@@ -156,6 +167,52 @@ describe('StationDetailsScreen', () => {
     });
   });
 
+  it('a charging connector shows the battery and time to full; 0% counts', async () => {
+    const withSoc = (soc: number | string | null) =>
+      toStationDetails({
+        id: 9,
+        name: 'Hub One',
+        status: 'Available',
+        stationLocation: { latitude: 17.4, longitude: 78.3 },
+        chargers: [
+          {
+            id: 1,
+            chargerId: 'CRZ_01',
+            connectors: [
+              {
+                id: 11,
+                connectorId: 1,
+                portType: 'CCS2',
+                status: 'Charging',
+                currentSoc: soc,
+                estimatedFullChargeMinutes: 30,
+              },
+              { id: 12, connectorId: 2, portType: 'CCS2', status: 'Available', currentSoc: 50 },
+            ],
+          },
+        ],
+      });
+
+    await renderStation(withSoc(65));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 65%')).toBeTruthy();
+    expect(screen.getByText('65%')).toBeTruthy();
+    expect(screen.getByText('· 30 min to full')).toBeTruthy();
+    // An available connector never shows a battery, even with a stale reading.
+    expect(screen.queryByText('50%')).toBeNull();
+  });
+
+  it('a valid 0% battery shows', async () => {
+    await renderStation(chargingAt(0));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 0%')).toBeTruthy();
+    expect(screen.getByText('0%')).toBeTruthy();
+  });
+
+  it('an out-of-range battery reading is hidden', async () => {
+    await renderStation(chargingAt(140));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();
+    expect(screen.queryByText('140%')).toBeNull();
+  });
+
   it('Info tab lists every detail and amenity, and hides empty rows', async () => {
     await renderStation();
     expect(screen.queryByText('Lounge area')).toBeNull();
@@ -212,7 +269,9 @@ describe('StationDetailsScreen', () => {
     await renderStation();
 
     await fireEvent.press(screen.getByLabelText('Connector 1, CCS2, Charging'));
-    expect(toast.info).toHaveBeenCalledWith('Connector is currently Charging');
+    expect(toast.info).toHaveBeenCalledWith('Charging', {
+      description: 'Vehicle is actively charging.',
+    });
     expect(router.push).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByLabelText('Connector 2, CCS2, Available'));
@@ -274,6 +333,7 @@ describe('StationDetailsScreen', () => {
       latitude: 17.4,
       longitude: 78.3,
       distanceKm: 2,
+      access: null,
       availableConnectors: 1,
       totalConnectors: 2,
       connectorTypes: ['CCS2'],

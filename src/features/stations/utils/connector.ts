@@ -107,15 +107,13 @@ export function timeToFull(minutes: number | null): string | null {
   return rest ? `${hours} h ${rest} min to full` : `${hours} h to full`;
 }
 
-export function chargingProgress(connector: Connector): string | null {
+// The car's battery on a charging connector; 0% is real, anything outside 0-100 is not.
+export function batteryPercent(connector: Connector): number | null {
   if (connector.state !== 'charging') return null;
 
-  const parts = [
-    connector.socPercent !== null ? `${connector.socPercent}%` : null,
-    timeToFull(connector.minutesToFull),
-  ];
-  const text = parts.filter(Boolean).join(' · ');
-  return text || null;
+  const soc = connector.socPercent;
+  if (soc === null || !Number.isFinite(soc) || soc < 0 || soc > 100) return null;
+  return Math.round(soc);
 }
 
 export function chargerSpecs(charger: Charger): string {

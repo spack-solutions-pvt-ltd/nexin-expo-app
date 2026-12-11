@@ -8,14 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton, AppGlass, AppText } from '@/shared/components';
 
 import FiltersSheet from '../components/FiltersSheet';
+import MapLoadingBar from '../components/MapLoadingBar';
 import MapLocateButton from '../components/MapLocateButton';
-import MapLocating from '../components/MapLocating';
 import MapTopBar, { MAP_TOP_BAR_HEIGHT } from '../components/MapTopBar';
 import MapUnavailable from '../components/MapUnavailable';
 import NearbySheet, { NEARBY_SHEET_PEEK } from '../components/NearbySheet';
 import StationCard from '../components/StationCard';
 import type { StationMapProps } from '../components/StationMap';
 import StationPeekCard from '../components/StationPeekCard';
+import StatusInfoSheet from '../components/StatusInfoSheet';
 
 import { radius, space, useTheme } from '@/shared/theme';
 
@@ -24,6 +25,7 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { MAP_COPY } from '../constants/stations.constants';
 import { useMapScreen } from '../hooks/useMapScreen';
+import { useStatusInfoSheet } from '../hooks/useStatusInfoSheet';
 
 // Loaded only when the native module exists, so an old build doesn't crash.
 const StationMap: ComponentType<StationMapProps> | null =
@@ -38,6 +40,7 @@ const MapScreen = () => {
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? insets.bottom;
   const { width } = useWindowDimensions();
   const { mapRef, ...map } = useMapScreen();
+  const statusInfo = useStatusInfoSheet();
   const top = insets.top + MAP_TOP_BAR_HEIGHT + space[2];
   const peek = NEARBY_SHEET_PEEK;
 
@@ -51,9 +54,7 @@ const MapScreen = () => {
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.surfaceSunken }]}>
-      {!map.located ? (
-        <MapLocating />
-      ) : StationMap ? (
+      {StationMap ? (
         <StationMap
           mapRef={mapRef}
           initialRegion={map.initialRegion}
@@ -62,6 +63,7 @@ const MapScreen = () => {
           showUserDot={map.showUserDot}
           padding={mapPadding}
           onMapReady={map.onMapReady}
+          onMapTouch={map.onMapTouch}
           onRegionChangeComplete={map.onRegionChangeComplete}
           onMapPress={map.onMapPress}
           onPinPress={map.onPinPress}
@@ -75,6 +77,7 @@ const MapScreen = () => {
         activeFilterCount={map.activeFilterCount}
         onSearch={map.openSearch}
         onFilters={map.openFilters}
+        onInfo={statusInfo.show}
       />
 
       <Animated.View
@@ -138,6 +141,8 @@ const MapScreen = () => {
         animatedIndex={sheetIndex}
       />
 
+      {map.loadingLabel ? <MapLoadingBar label={map.loadingLabel} bottom={tabBarHeight} /> : null}
+
       <FiltersSheet
         open={map.filtersOpen}
         filters={map.filters}
@@ -145,6 +150,7 @@ const MapScreen = () => {
         onClear={map.onClearFilters}
         onClose={map.closeFilters}
       />
+      <StatusInfoSheet open={statusInfo.open} onClose={statusInfo.hide} />
     </View>
   );
 };

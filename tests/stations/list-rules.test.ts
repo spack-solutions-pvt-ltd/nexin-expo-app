@@ -8,6 +8,7 @@ const station = (id: string, overrides: Partial<NearbyStation> = {}): NearbyStat
   latitude: 17.4,
   longitude: 78.4,
   distanceKm: 1.2,
+  access: null,
   availableConnectors: 2,
   totalConnectors: 4,
   connectorTypes: ['CCS2'],

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
 import { Marker } from 'react-native-maps';
-import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { space, useTheme } from '@/shared/theme';
+import MarkerPin from './MarkerPin';
 
-import { MARKER_TRACK_MS } from '../constants/stations.constants';
+import { useTheme } from '@/shared/theme';
+
+import { MAP_COPY, MARKER_TRACK_MS } from '../constants/stations.constants';
 import type { StationPin } from '../types/stations.types';
-import { pinColorKey, STATUS_LABEL } from '../utils/status';
+import { pinColorKey, pinConnectorText, STATUS_LABEL } from '../utils/status';
 
 type StationMarkerProps = {
   pin: StationPin;
@@ -16,22 +16,24 @@ type StationMarkerProps = {
   onPress: (pin: StationPin) => void;
 };
 
-const CORNER_RATIO = 0.3;
-const ICON_RATIO = 0.5;
-
-// In the same SVG as the tile so Android's marker snapshot always includes it.
-const BOLT_PATH =
-  'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z';
-const BOLT_GRID = 24;
+const connectorsLabel = ({
+  availableConnectors: available,
+  totalConnectors: total,
+}: StationPin) => {
+  if (total === null || total <= 0) return null;
+  if (available === null) return MAP_COPY.connectorCount(total);
+  return MAP_COPY.connectorsFree(Math.max(0, Math.min(available, total)), total);
+};
 
 const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
   const t = useTheme();
   const key = pinColorKey(pin.status);
   const fill = t.colors.connector[key];
   const ink = t.colors.onConnector[key];
+  const text = pinConnectorText(pin);
 
   // Android redraws custom markers every frame while tracking; stop once painted.
-  const look = `${fill}-${selected}`;
+  const look = `${t.scheme}-${fill}-${selected}-${text}`;
   const [paintedLook, setPaintedLook] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,20 +41,9 @@ const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
     return () => clearTimeout(timer);
   }, [look]);
 
-  const ring = space.half;
-  const tile = selected ? space[8] : space[6];
-  const tail = space[1] + space.half;
-  const width = tile + ring * 2;
-  const height = width + tail;
-  const corner = tile * CORNER_RATIO;
-  const gradientId = `station-pin-${pin.id}`;
-  const bolt = tile * ICON_RATIO;
-  const boltScale = bolt / BOLT_GRID;
-  const boltOffset = (width - bolt) / 2;
-
-  // One path, so the ring wraps the pointer too.
-  const mid = width / 2;
-  const pointer = `M ${mid - tail} ${width - ring} L ${mid} ${height - ring} L ${mid + tail} ${width - ring} Z`;
+  const label = [pin.name, STATUS_LABEL[pin.status], connectorsLabel(pin)]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <Marker
@@ -61,41 +52,9 @@ const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
       tracksViewChanges={paintedLook !== look}
       zIndex={selected ? 2 : 1}
       onPress={() => onPress(pin)}
-      accessibilityLabel={`${pin.name}, ${STATUS_LABEL[pin.status]}`}
+      accessibilityLabel={label}
     >
-      <View style={{ width, height }}>
-        <Svg width={width} height={height}>
-          <Defs>
-            <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={t.colors.surface} stopOpacity={0.45} />
-              <Stop offset="0.55" stopColor={t.colors.surface} stopOpacity={0.1} />
-              <Stop offset="1" stopColor={t.colors.surface} stopOpacity={0} />
-            </LinearGradient>
-          </Defs>
-          <Path d={pointer} fill={fill} stroke={t.colors.surface} strokeWidth={ring} />
-          <Rect
-            x={ring / 2}
-            y={ring / 2}
-            width={tile + ring}
-            height={tile + ring}
-            rx={corner + ring / 2}
-            fill={fill}
-            stroke={t.colors.surface}
-            strokeWidth={ring}
-          />
-          <Rect
-            x={ring}
-            y={ring}
-            width={tile}
-            height={tile}
-            rx={corner}
-            fill={`url(#${gradientId})`}
-          />
-          <G transform={`translate(${boltOffset} ${boltOffset}) scale(${boltScale})`}>
-            <Path d={BOLT_PATH} fill={ink} />
-          </G>
-        </Svg>
-      </View>
+      <MarkerPin text={text} fill={fill} ink={ink} selected={selected} />
     </Marker>
   );
 };

@@ -4,6 +4,7 @@ import { Clock, History, Navigation, Zap } from 'lucide-react-native';
 
 import { AppPressable, AppText } from '@/shared/components';
 
+import AccessBadge from './AccessBadge';
 import ChargerArt from './ChargerArt';
 import StatRow, { type Stat } from './StatRow';
 
@@ -66,6 +67,7 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
             <View style={[styles.dot, { backgroundColor: statusColor }]} />
             <AppText variant="caption">{STATUS_LABEL[station.status]}</AppText>
           </View>
+          <AccessBadge access={station.access} />
           {meta?.open24x7 ? (
             <View
               style={[

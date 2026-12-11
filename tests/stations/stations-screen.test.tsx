@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
@@ -14,6 +14,10 @@ import { renderWithApp } from '../helpers/render';
 const mockFocus = new Set<() => void | (() => void)>();
 const refocus = () => act(async () => mockFocus.forEach(effect => effect()));
 
+jest.mock('@gorhom/bottom-sheet', () => ({
+  __esModule: true,
+  ...jest.requireActual('@gorhom/bottom-sheet/mock'),
+}));
 jest.mock('@/core/log');
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), setParams: jest.fn() },
@@ -58,6 +62,7 @@ const station = (id: string, overrides: Partial<NearbyStation> = {}): NearbyStat
   latitude: 17.4,
   longitude: 78.4,
   distanceKm: 1.2,
+  access: null,
   availableConnectors: 2,
   totalConnectors: 4,
   connectorTypes: ['CCS2'],
@@ -83,17 +88,30 @@ describe('StationsScreen', () => {
   });
 
   it('lists the nearest stations with availability, power and distance', async () => {
-    searchStations.mockResolvedValue([station('1'), station('2', { availableConnectors: 0 })]);
+    searchStations.mockResolvedValue([
+      station('1', { access: 'public' }),
+      station('2', { availableConnectors: 0, access: 'private' }),
+    ]);
     await renderWithApp(<StationsScreen />);
 
     expect(await screen.findByLabelText('Hub 1, 2/4 Free')).toBeTruthy();
     expect(screen.getByLabelText('Hub 2, Unavailable')).toBeTruthy();
+    expect(within(screen.getByLabelText('Hub 1, 2/4 Free')).getByText('Public')).toBeTruthy();
+    expect(within(screen.getByLabelText('Hub 2, Unavailable')).getByText('Private')).toBeTruthy();
     expect(lastSearch()).toMatchObject({
       center: { latitude: 17.43, longitude: 78.39 },
       search: '',
       page: 1,
       limit: 10,
     });
+  });
+
+  it('the info button opens the status guide', async () => {
+    searchStations.mockResolvedValue([station('1')]);
+    await renderWithApp(<StationsScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Status guide' }));
+    expect(await screen.findByLabelText('Charging. Charging now')).toBeTruthy();
   });
 
   it('searches 500 ms after typing stops, not on every key', async () => {
