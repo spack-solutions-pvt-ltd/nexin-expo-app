@@ -1,18 +1,21 @@
 import { toStationAccess } from './access';
-import { canStartCharging } from './connector';
+import { chargerSummary } from './stationCard';
 import type { FavouriteStation, NearbyStation, StationDetails } from '../types/stations.types';
 
-// Power, price and connectors fill in once the station's details load (#43).
-
+// Power, price and connectors fill in once the station's details load.
 export function toFavouriteCard(
   favourite: FavouriteStation,
   details: StationDetails | null,
 ): NearbyStation {
-  const chargers = details?.chargers ?? [];
-  const connectors = chargers.flatMap(charger => charger.connectors);
-  const powers = chargers.flatMap(c => (c.capacityKw !== null ? [c.capacityKw] : []));
-  const prices = chargers.flatMap(c => (c.pricePerKwhPaise !== null ? [c.pricePerKwhPaise] : []));
-  const types = connectors.flatMap(c => (c.portType ? [c.portType] : []));
+  const summary = details
+    ? chargerSummary(details)
+    : {
+        availableConnectors: null,
+        totalConnectors: null,
+        connectorTypes: [],
+        maxPowerKw: null,
+        pricePerKwhPaise: null,
+      };
 
   return {
     id: favourite.id,
@@ -23,12 +26,8 @@ export function toFavouriteCard(
     distanceKm: favourite.distanceKm,
     access: toStationAccess(favourite.stationType) ?? details?.access ?? null,
     status: details?.status ?? favourite.status,
-    availableConnectors: details ? connectors.filter(c => canStartCharging(c.state)).length : null,
-    totalConnectors: details ? connectors.length : null,
-    connectorTypes: [...new Set(types)],
-    maxPowerKw: powers.length ? Math.max(...powers) : null,
-    pricePerKwhPaise: prices.length ? Math.min(...prices) : null,
     lastUsedAt: details?.lastUsedAt ?? null,
     open24x7: details?.open24x7 ?? null,
+    ...summary,
   };
 }

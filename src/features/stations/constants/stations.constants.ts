@@ -39,7 +39,7 @@ export const STATIONS_HREF = {
   scan: '/(app)/scan',
 } as const;
 
-// The old app's 5 flashed skeletons on every scroll (OPEN_QUESTIONS #17).
+// The old app's 5 flashed skeletons on every scroll.
 export const STATIONS_PAGE_SIZE = 10;
 export const SEARCH_DEBOUNCE_MS = 500;
 export const LOAD_MORE_THRESHOLD = 0.4;
@@ -76,7 +76,6 @@ export const MAP_COPY = {
   emptyFiltered: 'Try clearing your filters',
   clearFilters: 'Clear filters',
   locationError: "Couldn't find your location. Please try again.",
-  viewDetails: 'View details',
   nearbyLoading: 'Finding stations around you',
   locatingYou: 'Finding your location',
   loadingStations: 'Loading stations',
@@ -128,6 +127,7 @@ export const CONNECTOR_MEANING = {
   engaged: 'Connector is in use by another vehicle.',
   unavailable: 'Connector is temporarily disabled or under maintenance.',
   faulted: 'Connector has a technical fault.',
+  powerLoss: 'Connector has lost its power supply.',
   offline: 'Connector is offline and not reporting.',
   unknown: "Connector status isn't known right now.",
 } as const satisfies Record<ConnectorState, string>;
@@ -138,36 +138,50 @@ export const CONNECTOR_LEGEND = [
   { status: 'Available', description: 'Free to charge' },
   { status: 'Preparing', description: 'Starting session' },
   { status: 'Charging', description: 'Charging now' },
-  { status: 'SuspendedEV', description: 'Paused by vehicle' },
-  { status: 'SuspendedEVSE', description: 'Paused by station' },
   { status: 'Finishing', description: 'Ending, not free yet' },
-  { status: 'Reserved', description: 'Reserved for others' },
+  { status: 'Engaged', description: 'In use' },
   { status: 'Unavailable', description: 'Disabled for now' },
   { status: 'Faulted', description: 'Technical fault' },
+  { status: 'PowerLoss', description: 'No power supply' },
 ] as const;
 
 export const STATION_LEGEND = [
-  { status: 'Available', description: 'A connector is free' },
+  { status: 'Available', description: 'Station is available' },
   { status: 'Not Available', description: 'None free right now' },
-  { status: 'Under Maintenance', description: 'Being serviced', caution: true },
+  { status: 'Under Maintenance', description: 'Being serviced' },
   { status: 'Up-Coming', description: 'Opening soon' },
 ] as const;
 
+// How to read the connector count on station cards.
+export const COUNT_LEGEND = [
+  { title: '2/4 Free', description: '2 of 4 connectors free', tone: 'free' },
+  { title: '4/4 Engaged', description: 'All 4 connectors in use', tone: 'engaged' },
+] as const;
+
 export const ACCESS_LEGEND = {
-  public: 'Open to every driver',
-  private: 'Approved drivers only',
-} as const satisfies Record<StationAccessType, string>;
+  public: {
+    title: 'Public station',
+    body: 'Anyone can charge here.',
+  },
+  private: {
+    title: 'Private station',
+    body: 'Access may be limited to certain drivers.',
+  },
+} as const satisfies Record<StationAccessType, { title: string; body: string }>;
+
+// Status guide boxes: between the station card's 28 pt badges and the list cards' 20 pt.
+export const LEGEND_BOX = 24;
+
+// The badge's only text; the type itself is its screen-reader label.
+export const ACCESS_MARK = 'P';
 
 export const ACCESS_COPY = {
   public: 'Public',
   private: 'Private',
 } as const satisfies Record<StationAccessType, string>;
 
-// TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47); never ship it on.
-export const STATION_META_PREVIEW = false;
-
-// Older than this, "Last used" says nothing useful.
-export const LAST_USED_MAX_DAYS = 30;
+// Older than this, the card hides "Last used".
+export const LAST_USED_MAX_DAYS = 3;
 
 export const FILTERS_COPY = {
   title: 'Filters',
@@ -224,7 +238,7 @@ export const DETAILS_COPY = {
   copied: 'Address copied',
   chargerIdCopied: 'Charger ID copied',
   copyChargerIdHint: 'Copies the charger ID',
-  access: 'Access',
+  access: 'Access Type',
   photo: 'Station photo',
   illustration: 'Electric cars charging at a station',
   info: 'Info',

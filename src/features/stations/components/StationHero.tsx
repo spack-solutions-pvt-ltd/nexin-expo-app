@@ -18,7 +18,7 @@ import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { DETAILS_COPY, pageLabel } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
-import { pinColorKey, STATUS_LABEL } from '../utils/status';
+import { STATUS_LABEL, stationColors } from '../utils/status';
 
 type StationHeroProps = {
   station: StationDetails;
@@ -52,7 +52,7 @@ const StationHero = ({
   const insets = useSafeAreaInsets();
   const hasPhoto = images.length > 0;
   const many = images.length > 1;
-  const statusColor = t.colors.connector[pinColorKey(station.status)];
+  const statusColor = stationColors(station.status, t.colors).fill;
   const floatBottom = overlap + space[3];
 
   const onPageEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -96,18 +96,6 @@ const StationHero = ({
             to={0.04}
             top
           />
-          <View
-            style={[
-              styles.glow,
-              {
-                width: width * 0.9,
-                height: width * 0.9,
-                left: width * 0.05,
-                top: height * 0.1,
-                backgroundColor: withAlpha(t.colors.surface, 0.55),
-              },
-            ]}
-          />
           <View style={[styles.fill, { top: insets.top + space[12], bottom: overlap + space[2] }]}>
             <StationScene />
           </View>
@@ -137,7 +125,7 @@ const StationHero = ({
       <View pointerEvents="none" style={[styles.float, { bottom: floatBottom }]}>
         <AppGlass radius={radius.pill} appearance="light">
           <View style={[styles.row, styles.pill, styles.statusPill]}>
-            <StatusDot color={statusColor} glow live={station.status === 'available'} />
+            <StatusDot color={statusColor} />
             <AppText variant="caption" style={{ fontFamily: t.type.headline.fontFamily }}>
               {station.rawStatus || STATUS_LABEL[station.status]}
             </AppText>
@@ -182,12 +170,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
-  glow: {
-    position: 'absolute',
-    borderRadius: radius.pill,
-  },
   pill: { height: space[8], paddingHorizontal: space[3] },
-  statusPill: { gap: space[2] },
+  statusPill: { gap: space[1] + space.half },
   pagePill: { gap: space[1] },
   dot: { height: DOT, borderRadius: radius.pill },
   top: {

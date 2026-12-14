@@ -28,14 +28,15 @@ describe('toStationAccess', () => {
 });
 
 describe('AccessBadge', () => {
-  it('shows the label for a known type', async () => {
+  it('is icon only, with the type as its label', async () => {
     await renderWithApp(<AccessBadge access="public" />);
-    expect(screen.getByText('Public')).toBeTruthy();
+    expect(screen.getByLabelText('Public')).toBeTruthy();
+    expect(screen.queryByText('Public')).toBeNull();
   });
 
   it('renders nothing without a type', async () => {
     await renderWithApp(<AccessBadge access={null} />);
-    expect(screen.queryByText('Public')).toBeNull();
-    expect(screen.queryByText('Private')).toBeNull();
+    expect(screen.queryByLabelText('Public')).toBeNull();
+    expect(screen.queryByLabelText('Private')).toBeNull();
   });
 });

@@ -1,6 +1,5 @@
 import { api, toPage, unwrap, type Envelope, type Page } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
-import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import type {
@@ -22,7 +21,7 @@ import { toStationAccess } from '../utils/access';
 import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { toFilterParams } from '../utils/filters';
 import { readLastUsed, readOpen24x7 } from '../utils/meta';
-import { liveStationStatus, toStationStatus } from '../utils/status';
+import { liveStationStatus, toStationStatus, withFreeCount } from '../utils/status';
 
 type NumberLike = number | string | null | undefined;
 
@@ -83,7 +82,8 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     connectorTypes: splitList(dto.connectorTypes),
     maxPowerKw: toNumber(dto.maxPowerOutput),
     pricePerKwhPaise: price === null ? null : rupeesToPaise(price),
-    status: liveStationStatus(dto.status ?? dto.stationStatus, availableConnectors),
+    // As the API sends it, except "Available" with 0 free connectors.
+    status: withFreeCount(toStationStatus(dto.status ?? dto.stationStatus), availableConnectors),
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
   };
@@ -94,7 +94,6 @@ type ConnectorDto = NonNullable<ChargerDto['connectors']>[number];
 
 const text = (value: string | null | undefined) => value?.trim() || null;
 
-// Only http(s) links can be images; anything else renders as an empty box.
 const webUrl = (value: string | null | undefined) => {
   const url = text(value);
   return url && /^https?:\/\/\S+$/i.test(url) ? url : null;
@@ -128,7 +127,9 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
   const chargers = (dto.chargers ?? []).map(toCharger);
   const free = chargers.reduce((sum, charger) => sum + freeConnectors(charger), 0);
   const rawStatus = text(dto.status ?? dto.stationStatus) ?? '';
-  const status = liveStationStatus(rawStatus, free);
+  const total = chargers.reduce((sum, charger) => sum + charger.connectors.length, 0);
+  // Only a station that lists its connectors can be judged by them.
+  const status = withFreeCount(liveStationStatus(rawStatus, free), total ? free : null);
 
   return {
     id: String(dto.id),
@@ -240,7 +241,6 @@ export const stationsApi = {
       },
       signal,
     });
-    log.info(`station search raw response\n${JSON.stringify(res.data, null, 2)}`);
     return (unwrap(res) ?? []).map(toNearbyStation).filter(isPresent);
   },
 

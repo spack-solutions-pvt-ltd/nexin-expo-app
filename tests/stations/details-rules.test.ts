@@ -23,12 +23,13 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     ['Charging', 'charging', 'Charging', '#0DD5E3', '#00C8D0'],
     ['SuspendedEV', 'suspendedEv', 'Suspended EV', '#F59E0B', '#F59E0B'],
     ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#F59E0B', '#F59E0B'],
-    ['Finishing', 'finishing', 'Finishing', '#1A8F99', '#00C8D0'],
+    ['Finishing', 'finishing', 'Finishing', '#16A34A', '#22C55E'],
     ['Reserved', 'reserved', 'Reserved', '#F59E0B', '#F59E0B'],
-    ['Engaged', 'engaged', 'Engaged', '#1A8F99', '#00C8D0'],
-    ['Unavailable', 'unavailable', 'Unavailable', '#EF4444', '#D32F2F'],
-    ['Faulted', 'faulted', 'Faulted', '#D32F2F', '#D32F2F'],
-    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#D32F2F', '#D32F2F'],
+    ['Engaged', 'engaged', 'Engaged', '#2563EB', '#3B82F6'],
+    ['Unavailable', 'unavailable', 'Unavailable', '#9CA3AF', '#9CA3AF'],
+    ['Faulted', 'faulted', 'Faulted', '#EAB308', '#FACC15'],
+    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#EAB308', '#FACC15'],
+    ['PowerLoss', 'powerLoss', 'Power Loss', '#EAB308', '#FACC15'],
     ['Offline', 'offline', 'Offline', '#D32F2F', '#D32F2F'],
   ])('%s -> %s "%s"', (raw, state, label, main, tint) => {
     const status = toConnectorStatus(raw);
@@ -51,11 +52,14 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
   it('text colour follows the dot colour family, the same on every screen', () => {
     expect(statusInk('available')).toBe('successText');
     expect(statusInk('charging')).toBe('accentText');
-    expect(statusInk('finishing')).toBe('accentText');
+    expect(statusInk('finishing')).toBe('successText');
+    expect(statusInk('engaged')).toBe('accentText');
+    expect(statusInk('powerLoss')).toBe('caution');
+    expect(statusInk('faulted')).toBe('caution');
     for (const s of ['preparing', 'suspendedEv', 'suspendedEvse', 'reserved'] as const) {
       expect(statusInk(s)).toBe('warningText');
     }
-    for (const s of ['unavailable', 'faulted', 'offline'] as const) {
+    for (const s of ['unavailable', 'offline'] as const) {
       expect(statusInk(s)).toBe('dangerText');
       expect(isOutOfService(s)).toBe(true);
     }
@@ -78,6 +82,16 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 });
 
 describe('toStationDetails', () => {
+  it('Available with every listed connector busy is Unavailable', () => {
+    const busy = {
+      id: 3,
+      status: 'Available',
+      chargers: [{ id: 1, connectors: [{ id: 1, status: 'Charging' }] }],
+    };
+    expect(toStationDetails(busy).status).toBe('unavailable');
+    expect(toStationDetails({ ...busy, chargers: [] }).status).toBe('available');
+  });
+
   const dto = {
     id: 9,
     name: ' Hub ',
@@ -95,6 +109,7 @@ describe('toStationDetails', () => {
         tariff: [{ price: '18' }],
         connectors: [
           { id: 11, connectorId: 1, portType: 'CCS2', status: 'Charging', currentSoc: 45 },
+          { id: 12, connectorId: 2, portType: 'CCS2', status: 'Available' },
         ],
       },
       { id: 2, chargerId: 'CRZ_02', capacity: 22, powerType: 'AC', tariff: [], connectors: [] },

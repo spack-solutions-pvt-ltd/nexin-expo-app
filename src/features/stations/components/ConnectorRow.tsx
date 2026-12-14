@@ -1,9 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { BatteryCharging } from 'lucide-react-native';
-
 import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
 
+import BatteryGauge from './BatteryGauge';
 import StatusLabel from './StatusLabel';
 
 import { radius, space, useTheme, withAlpha } from '@/shared/theme';
@@ -19,7 +18,6 @@ type ConnectorRowProps = {
 };
 
 const SOFT = 0.12;
-const BATTERY_ICON = 14;
 
 const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const t = useTheme();
@@ -64,7 +62,7 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
         </AppText>
         {battery !== null ? (
           <View style={styles.battery}>
-            <BatteryCharging color={ink} size={BATTERY_ICON} strokeWidth={t.icon.stroke} />
+            <BatteryGauge percent={battery} />
             <AppText
               variant="caption"
               tabular

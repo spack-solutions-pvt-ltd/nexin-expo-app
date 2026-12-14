@@ -32,7 +32,7 @@ import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
 import { useStationDetails } from '../hooks/useStationDetails';
 import { useStickyTabs } from '../hooks/useStickyTabs';
-import { pinColorKey, STATUS_LABEL } from '../utils/status';
+import { stationColors, STATUS_LABEL } from '../utils/status';
 
 type StationDetailsScreenProps = {
   stationId: string;
@@ -77,7 +77,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
               .join(' · ')
           : null
       }
-      statusColor={station ? t.colors.connector[pinColorKey(station.status)] : undefined}
+      statusColor={station ? stationColors(station.status, t.colors).fill : undefined}
       isFavourite={details.isFavourite}
       barStyle={station ? header.barStyle : undefined}
       titleStyle={header.titleStyle}
@@ -185,7 +185,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         </View>
       </Animated.ScrollView>
 
-      {/* Screen readers use the tabs in the page; this copy is only the visual pin. */}
       <Animated.View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"

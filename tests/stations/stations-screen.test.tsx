@@ -95,9 +95,9 @@ describe('StationsScreen', () => {
     await renderWithApp(<StationsScreen />);
 
     expect(await screen.findByLabelText('Hub 1, 2/4 Free')).toBeTruthy();
-    expect(screen.getByLabelText('Hub 2, Unavailable')).toBeTruthy();
-    expect(within(screen.getByLabelText('Hub 1, 2/4 Free')).getByText('Public')).toBeTruthy();
-    expect(within(screen.getByLabelText('Hub 2, Unavailable')).getByText('Private')).toBeTruthy();
+    expect(screen.getByLabelText('Hub 2, 0/4 Free')).toBeTruthy();
+    expect(within(screen.getByLabelText('Hub 1, 2/4 Free')).getByLabelText('Public')).toBeTruthy();
+    expect(within(screen.getByLabelText('Hub 2, 0/4 Free')).getByLabelText('Private')).toBeTruthy();
     expect(lastSearch()).toMatchObject({
       center: { latitude: 17.43, longitude: 78.39 },
       search: '',

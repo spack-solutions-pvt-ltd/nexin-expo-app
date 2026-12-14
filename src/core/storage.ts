@@ -173,7 +173,6 @@ export async function migrateLegacyStorage(
 
     if (moved.length) await deps.legacy.multiRemove(moved);
     deps.kv.setBoolean(KV_KEYS.legacyMigrated, true);
-    if (moved.length) log.info('legacy storage migrated', { keys: moved.length });
     return { status: 'migrated', moved };
   } catch (error) {
     log.warn('legacy storage migration failed; will retry next launch', { error: String(error) });
@@ -202,5 +201,4 @@ export async function clearOtherBackendData(
   for (const key of BACKEND_KV_KEYS) deps.kv.remove(key);
   // Last, so a failed clear runs again on the next launch.
   await deps.secure.set(SECURE_KEYS.appEnv, appEnv);
-  log.info('cleared data from another backend', { previous, appEnv });
 }

@@ -11,7 +11,7 @@ export const cachedDetails = (id: string): StationDetails | null => {
 };
 
 // `ids` comma-joined; a station that fails is left out, not the rest.
-export const useStationsDetails = (ids: string) => {
+export const useDetailsByIds = (ids: string) => {
   const load = useCallback(async () => {
     const list = ids ? ids.split(',') : [];
     const found = await Promise.all(

@@ -93,7 +93,7 @@ function readSetupProgress(): SetupProgress {
   return parsed.success ? parsed.data : {};
 }
 
-// A saved step wins over isFirstLogin, which may stay true (OPEN_QUESTIONS #14).
+// A saved step wins over isFirstLogin, which may stay true.
 export function setupStepFor(user: Pick<User, 'id' | 'isFirstLogin'>): SetupStep {
   const saved = readSetupProgress()[user.id];
   if (saved) return saved;
@@ -180,7 +180,6 @@ export async function checkSession(
     return 'ready';
   } catch (error) {
     if (classifySessionError(error) === 'expired') {
-      log.info('stored session rejected; signing out', { status: statusOf(error) });
       await store.getState().signOut();
       return 'ready';
     }

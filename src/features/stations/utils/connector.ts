@@ -18,6 +18,7 @@ const OCPP: Record<string, ConnectorStatus> = {
   engaged: { state: 'engaged', label: 'Engaged' },
   unavailable: { state: 'unavailable', label: 'Unavailable' },
   faulted: { state: 'faulted', label: 'Faulted' },
+  powerloss: { state: 'powerLoss', label: 'Power Loss' },
 };
 
 // No heartbeat; the old app showed "Unavailable" here.
@@ -52,20 +53,21 @@ export function toConnectorStatus(raw: string | null | undefined): ConnectorStat
 }
 
 export type StatusInk =
-  'successText' | 'accentText' | 'warningText' | 'dangerText' | 'textSecondary';
+  'successText' | 'accentText' | 'warningText' | 'caution' | 'dangerText' | 'textSecondary';
 
 // Shared by Station Details and Charging Summary, so a status reads the same.
 const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
   charging: 'accentText',
-  finishing: 'accentText',
+  finishing: 'successText',
   engaged: 'accentText',
   preparing: 'warningText',
   suspendedEv: 'warningText',
   suspendedEvse: 'warningText',
   reserved: 'warningText',
   unavailable: 'dangerText',
-  faulted: 'dangerText',
+  faulted: 'caution',
+  powerLoss: 'caution',
   offline: 'dangerText',
   unknown: 'textSecondary',
 };
@@ -75,7 +77,19 @@ export function statusInk(state: ConnectorState): StatusInk {
 }
 
 export function isOutOfService(state: ConnectorState): boolean {
-  return state === 'unavailable' || state === 'faulted' || state === 'offline';
+  return (
+    state === 'unavailable' || state === 'faulted' || state === 'powerLoss' || state === 'offline'
+  );
+}
+
+// Grey in the guide and the connector grid, but a connector card still flags it in red.
+export function alertOnCard(state: ConnectorState): boolean {
+  return state === 'unavailable';
+}
+
+// Shown solid (not faded) in the "Connectors free" grid, so a broken connector stands out.
+export function solidInGrid(state: ConnectorState): boolean {
+  return alertOnCard(state) || state === 'faulted' || state === 'powerLoss';
 }
 
 // Same rule as the old app.

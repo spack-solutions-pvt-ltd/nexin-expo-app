@@ -20,17 +20,18 @@ describe('StatusInfoSheet', () => {
       'Available',
       'Preparing',
       'Charging',
-      'Suspended EV',
-      'Suspended EVSE',
       'Finishing',
-      'Reserved',
+      'Engaged',
       'Unavailable',
       'Faulted',
+      'Power Loss',
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    expect(screen.getByLabelText('Suspended EV. Paused by vehicle')).toBeTruthy();
-    expect(screen.queryByText('Engaged')).toBeNull();
+    for (const label of ['Suspended EV', 'Suspended EVSE', 'Reserved']) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
+    expect(screen.getByLabelText('Power Loss. No power supply')).toBeTruthy();
   });
 
   it('the Station tab lists the station statuses', async () => {
@@ -40,6 +41,8 @@ describe('StatusInfoSheet', () => {
     for (const label of ['Not Available', 'Under Maintenance', 'Up-Coming']) {
       expect(await screen.findByText(label)).toBeTruthy();
     }
+    expect(screen.getByLabelText('2/4 Free. 2 of 4 connectors free')).toBeTruthy();
+    expect(screen.getByLabelText('4/4 Engaged. All 4 connectors in use')).toBeTruthy();
     expect(screen.queryByText('Reserved')).toBeNull();
     expect(screen.queryByText('Out of Service')).toBeNull();
   });
@@ -48,7 +51,11 @@ describe('StatusInfoSheet', () => {
     await openSheet();
     await fireEvent.press(screen.getByRole('tab', { name: 'Type' }));
 
-    expect(await screen.findByLabelText('Public. Open to every driver')).toBeTruthy();
-    expect(screen.getByLabelText('Private. Approved drivers only')).toBeTruthy();
+    expect(await screen.findByText('Public station')).toBeTruthy();
+    expect(screen.getByText('Private station')).toBeTruthy();
+    expect(screen.getByText('Anyone can charge here.')).toBeTruthy();
+    expect(screen.getByText('Access may be limited to certain drivers.')).toBeTruthy();
+    expect(screen.getByLabelText('Public')).toBeTruthy();
+    expect(screen.getByLabelText('Private')).toBeTruthy();
   });
 });

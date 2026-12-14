@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { ArrowUpRight } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppPressable, AppText } from '@/shared/components';
 
@@ -14,16 +13,13 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { CARD_COPY, DETAILS_COPY, routeLabel } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
-import { canStartCharging } from '../utils/connector';
+import { alertOnCard, canStartCharging, solidInGrid } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
-const GLOW = 0.14;
-// Busy connectors stay quieter than the free and charging ones.
 const BUSY = 0.45;
 
 type Grid = { size: number; gap: number; columns: number };
 
-// Squares shrink as connectors grow, so a big station stays a few rows.
 function squareGrid(count: number): Grid {
   if (count <= 8) return { size: space[3], gap: space[1], columns: 4 };
   if (count <= 24) return { size: space[2], gap: space.half, columns: 8 };
@@ -79,7 +75,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
   const prices = station.chargers.flatMap(charger =>
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
-  const glow = free ? t.colors.success : t.colors.danger;
   const grid = squareGrid(connectors.length);
 
   return (
@@ -108,16 +103,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
           ]}
         >
-          <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Defs>
-              <RadialGradient id={`free-glow-${station.id}`} cx="100%" cy="0%" rx="60%" ry="90%">
-                <Stop offset="0" stopColor={glow} stopOpacity={GLOW} />
-                <Stop offset="1" stopColor={glow} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill={`url(#free-glow-${station.id})`} />
-          </Svg>
-
           <View style={[styles.grow, styles.tight]}>
             <AppText variant="caption" tone="secondary" style={styles.overline}>
               {DETAILS_COPY.connectorsFree}
@@ -142,8 +127,15 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             ]}
           >
             {connectors.map(connector => {
-              const color = t.colors.status.connector[connector.state].main;
-              const lit = canStartCharging(connector.state) || connector.state === 'charging';
+              // Unavailable (red), Faulted and Power Loss (yellow) show solid, like their cards.
+              const alert = alertOnCard(connector.state);
+              const color = alert
+                ? t.colors.danger
+                : t.colors.status.connector[connector.state].main;
+              const lit =
+                solidInGrid(connector.state) ||
+                canStartCharging(connector.state) ||
+                connector.state === 'charging';
               return (
                 <View
                   key={connector.id}
@@ -155,7 +147,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                       borderRadius: grid.size / 3,
                       backgroundColor: lit ? color : withAlpha(color, BUSY),
                     },
-                    lit ? { boxShadow: `0 0 ${grid.size / 2}px ${withAlpha(color, 0.6)}` } : null,
                   ]}
                 />
               );

@@ -14,15 +14,10 @@ import NetInfo from '@react-native-community/netinfo';
 import { useAuth } from '@/features/auth';
 
 import { env } from '@/core/config';
-import { log } from '@/core/log';
 import { sessionStore } from '@/core/session';
 import { createSocket, type SocketClient } from '@/core/socket';
 
-import {
-  CHARGING_LOG,
-  SOCKET_EVENTS,
-  type SocketListenEvent,
-} from '../constants/protocol.constants';
+import { SOCKET_EVENTS, type SocketListenEvent } from '../constants/protocol.constants';
 
 type SocketHandler = (payload: unknown) => void;
 
@@ -59,23 +54,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
 
     const onConnect = () => {
       setConnected(true);
-      const all = [userId, ...joined];
-      log.info(`${CHARGING_LOG} socket connected`, { rooms: all });
-      all.forEach(room => client.emit(SOCKET_EVENTS.join, room));
+      [userId, ...joined].forEach(room => client.emit(SOCKET_EVENTS.join, room));
     };
-    const onDisconnect = (reason: string) => {
-      setConnected(false);
-      log.info(`${CHARGING_LOG} socket disconnected`, { reason });
-    };
-    const onError = (error: Error) =>
-      log.info(`${CHARGING_LOG} socket error`, { error: error.message });
-    const onAny = (event: string, ...payload: unknown[]) =>
-      log.info(`${CHARGING_LOG} socket <- ${event}`, payload.length > 1 ? payload : payload[0]);
+    const onDisconnect = () => setConnected(false);
 
     client.on('connect', onConnect);
     client.on('disconnect', onDisconnect);
-    client.on('connect_error', onError);
-    if (__DEV__) client.onAny(onAny);
     client.connect();
 
     // Back online: reconnect now instead of waiting for the next retry.
@@ -87,8 +71,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
       stopNetInfo();
       client.off('connect', onConnect);
       client.off('disconnect', onDisconnect);
-      client.off('connect_error', onError);
-      if (__DEV__) client.offAny(onAny);
       client.disconnect();
       joined.clear();
       setConnected(false);
@@ -102,7 +84,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
       rooms.current.add(room);
       const client = socket();
       if (client.connected) client.emit(SOCKET_EVENTS.join, room);
-      log.info(`${CHARGING_LOG} socket -> ${SOCKET_EVENTS.join}`, { room });
     },
     [userId, socket],
   );

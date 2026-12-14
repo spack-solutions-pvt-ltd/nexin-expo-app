@@ -1,4 +1,4 @@
-// Not pure: in-memory cache plus API calls; GET /station/:id takes 1.3-1.6 s (#41).
+// Not pure: in-memory cache plus API calls; GET /station/:id takes 1.3-1.6 s.
 import { sessionStore } from '@/core/session';
 
 import { toStationAccess } from './access';

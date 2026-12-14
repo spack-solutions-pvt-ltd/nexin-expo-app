@@ -4,24 +4,12 @@ import type { ConnectorState } from '@brand/schema';
 
 type NumberLike = number | string | null | undefined;
 
-type Flag = boolean | number | string | null | undefined;
-
-// TODO(backend): no endpoint sends these yet (OPEN_QUESTIONS #47); any name works.
+// TODO(backend): only lastUsedDateTime arrives so far; the 24/7 fields are a guess (#47).
 export type StationMetaDto = {
-  lastUsedAt?: NumberLike;
-  lastUsed?: NumberLike;
-  lastChargedAt?: NumberLike;
-  lastSessionAt?: NumberLike;
-  lastTransactionAt?: NumberLike;
-  isOpen24x7?: Flag;
-  is24x7?: Flag;
-  open24x7?: Flag;
-  is24Hours?: Flag;
-  alwaysOpen?: Flag;
+  lastUsedDateTime?: string | null;
+  isOpen24x7?: boolean | null;
   openingTime?: string | null;
   closingTime?: string | null;
-  openTime?: string | null;
-  closeTime?: string | null;
 };
 
 type StationLocationDto = {
@@ -197,7 +185,6 @@ export type StationDetails = Coordinates & {
   name: string;
   address: string;
   status: StationStatus;
-  // As the API sends it, for the badge; `status` drives the colour.
   rawStatus: string;
   phone: string | null;
   accessType: string | null;

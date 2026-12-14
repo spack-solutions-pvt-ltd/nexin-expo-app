@@ -24,7 +24,6 @@ import { riseIn } from '@/shared/utils/motion';
 import { EDIT_COPY, PROFILE_HREF } from '../constants/profile.constants';
 import { useEditProfile } from '../hooks/useEditProfile';
 
-// Edit Profile (BLUEPRINT E2).
 const EditProfileScreen = () => {
   const edit = useEditProfile();
 

@@ -3,7 +3,6 @@ import { AppState } from 'react-native';
 
 import { usePathname } from 'expo-router';
 
-import { log } from '@/core/log';
 import { useAction, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
@@ -18,7 +17,7 @@ export const useAppUpdate = () => {
   const [dismissed, setDismissed] = useState(false);
   const lastCheck = useRef(0);
   const start = useAction(appUpdateApi.start);
-  const { refetch, error } = request;
+  const { refetch } = request;
   const update = request.data?.available ? request.data : null;
 
   useEffect(() => {
@@ -30,11 +29,6 @@ export const useAppUpdate = () => {
     });
     return () => sub.remove();
   }, [refetch]);
-
-  // Builds not installed from Google Play can't ask it; that's expected.
-  useEffect(() => {
-    if (error) log.info('update check skipped', { error: String(error) });
-  }, [error]);
 
   const busy = BUSY_ROUTES.some(route => route.test(pathname));
   const forced = update?.forced ?? false;

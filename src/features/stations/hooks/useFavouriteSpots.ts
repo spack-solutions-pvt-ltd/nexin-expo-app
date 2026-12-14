@@ -7,8 +7,8 @@ import { usePagedRequest, useRefocus } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
+import { useDetailsByIds } from './useDetailsByIds';
 import { openStationDirections } from './useDirections';
-import { useStationsDetails } from './useStationsDetails';
 import { useUserLocation } from './useUserLocation';
 import { FAVOURITES_PAGE_SIZE, stationsApi } from '../api/stations.api';
 import {
@@ -60,8 +60,8 @@ export const useFavouriteSpots = () => {
       distanceKm:
         location && station.coordinates ? distanceKm(location, station.coordinates) : null,
     }));
-  // Favourites lack power, price and connectors (#43), so details load per station.
-  const detailsOf = useStationsDetails(stations.map(station => station.id).join(','));
+  // Favourites lack power, price and connectors, so details load per station.
+  const detailsOf = useDetailsByIds(stations.map(station => station.id).join(','));
   const cards = stations.map(station => ({
     station,
     card: toFavouriteCard(station, detailsOf(station.id)),

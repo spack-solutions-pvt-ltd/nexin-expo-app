@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/core/api';
-import { log } from '@/core/log';
 import { haptics } from '@/shared/utils/haptics';
 
 import { useSocket } from './useSocket';
 import { useSocketEvent } from './useSocketEvent';
 import { chargingApi } from '../api/charging.api';
-import { CHARGING_LOG, START_TIMEOUT_MS } from '../constants/protocol.constants';
+import { START_TIMEOUT_MS } from '../constants/protocol.constants';
 import { saveSessionLimit, type SessionLimit } from '../utils/sessionLimit';
 import type { StartBody } from '../utils/start';
 
@@ -49,10 +48,9 @@ export const useStartCharging = (chargerId: string | null) => {
     return () => clearInterval(timer);
   }, [phase, deadline, setPhase]);
 
-  // The payload is unconfirmed (#34), so any StartTransaction counts, as in the old app.
+  // The payload is unconfirmed, so any StartTransaction counts, as in the old app.
   useSocketEvent('StartTransaction', payload => {
     if (!['starting', 'waiting', 'timeout'].includes(phaseRef.current)) return;
-    log.info(`${CHARGING_LOG} start confirmed`, { sessionId, payload });
     haptics.success();
     setPhase('started');
   });

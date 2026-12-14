@@ -17,7 +17,7 @@ import { CARD_COPY, MAX_ETA_KM } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance, formatEta } from '../utils/geo';
-import { availabilityOf, pinColorKey, STATUS_LABEL } from '../utils/status';
+import { availabilityOf, STATUS_LABEL, stationColors } from '../utils/status';
 
 type StationCardProps = {
   station: NearbyStation;
@@ -48,7 +48,7 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
   const t = useTheme();
   const availability = availabilityOf(station);
   const stats = footerStats(station);
-  const statusColor = t.colors.connector[pinColorKey(station.status)];
+  const statusColor = stationColors(station.status, t.colors).fill;
   const meta = useStationMeta(station);
 
   return (
@@ -63,7 +63,9 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
     >
       <View style={[styles.row, styles.between]}>
         <View style={[styles.row, styles.pills]}>
-          <View style={[styles.row, styles.pill, { backgroundColor: t.colors.surface }]}>
+          <View
+            style={[styles.row, styles.pill, styles.status, { backgroundColor: t.colors.surface }]}
+          >
             <View style={[styles.dot, { backgroundColor: statusColor }]} />
             <AppText variant="caption">{STATUS_LABEL[station.status]}</AppText>
           </View>
@@ -133,7 +135,7 @@ const StationCard = ({ station, width, onPress, onDirections }: StationCardProps
             </View>
           ) : null}
         </View>
-        <ChargerArt size={ART} glow={statusColor} />
+        <ChargerArt size={ART} />
       </View>
 
       <View style={[styles.row, styles.footer]}>
@@ -176,6 +178,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   tight: { gap: space[1] },
+  status: { gap: space[1] + space.half },
   dot: { width: space[2], height: space[2], borderRadius: radius.pill },
   middle: { height: ART, gap: space[3] },
   lastUsed: { gap: space[1], marginTop: space[1] },

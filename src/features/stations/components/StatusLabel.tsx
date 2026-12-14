@@ -8,7 +8,7 @@ import { space, useTheme } from '@/shared/theme';
 
 import type { ConnectorState } from '@brand/schema';
 
-import { statusInk } from '../utils/connector';
+import { alertOnCard, statusInk } from '../utils/connector';
 
 type StatusLabelProps = {
   label: string;
@@ -17,11 +17,11 @@ type StatusLabelProps = {
 
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
-  const main = t.colors.status.connector[state].main;
+  const main = alertOnCard(state) ? t.colors.danger : t.colors.status.connector[state].main;
 
   return (
     <View style={styles.row}>
-      <StatusDot color={main} glow live={state === 'charging'} />
+      <StatusDot color={main} />
       <AppText
         variant="caption"
         numberOfLines={1}
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
-    gap: space[2] + space.half,
+    gap: space[1] + space.half,
   },
   shrink: {
     flexShrink: 1,

@@ -60,7 +60,7 @@ export const createSessionStore = (storage: SecureStorage = secure) =>
         const fleetTokens = await readTokens(storage, 'fleet');
 
         if (consumerTokens) {
-          // BLUEPRINT bug 12: both sessions stored -> keep consumer, drop fleet.
+          // Both sessions stored: keep the consumer one, drop the fleet one.
           await removeTokens(storage, FLEET_KEYS);
           set({ status: 'ready', mode: 'consumer', tokens: consumerTokens });
           return;

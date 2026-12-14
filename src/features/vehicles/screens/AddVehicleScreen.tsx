@@ -10,7 +10,6 @@ import { space } from '@/shared/theme';
 import { ADD_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useAddVehicle } from '../hooks/useAddVehicle';
 
-// Add Vehicle (BLUEPRINT E4).
 const AddVehicleScreen = () => {
   const { wizard, back } = useAddVehicle();
 

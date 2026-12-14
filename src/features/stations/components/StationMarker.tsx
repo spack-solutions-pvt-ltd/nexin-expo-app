@@ -8,7 +8,7 @@ import { useTheme } from '@/shared/theme';
 
 import { MAP_COPY, MARKER_TRACK_MS } from '../constants/stations.constants';
 import type { StationPin } from '../types/stations.types';
-import { pinColorKey, pinConnectorText, STATUS_LABEL } from '../utils/status';
+import { pinConnectorText, STATUS_LABEL, stationColors } from '../utils/status';
 
 type StationMarkerProps = {
   pin: StationPin;
@@ -17,19 +17,18 @@ type StationMarkerProps = {
 };
 
 const connectorsLabel = ({
+  status,
   availableConnectors: available,
   totalConnectors: total,
 }: StationPin) => {
-  if (total === null || total <= 0) return null;
+  if (status !== 'available' || total === null || total <= 0) return null;
   if (available === null) return MAP_COPY.connectorCount(total);
   return MAP_COPY.connectorsFree(Math.max(0, Math.min(available, total)), total);
 };
 
 const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
   const t = useTheme();
-  const key = pinColorKey(pin.status);
-  const fill = t.colors.connector[key];
-  const ink = t.colors.onConnector[key];
+  const { fill, onFill: ink } = stationColors(pin.status, t.colors);
   const text = pinConnectorText(pin);
 
   // Android redraws custom markers every frame while tracking; stop once painted.

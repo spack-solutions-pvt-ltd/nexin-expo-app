@@ -1,25 +1,24 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CircleParking, type LucideIcon } from 'lucide-react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppSegmentedControl, AppSheet, type Segment } from '@/shared/components';
 
+import AccessLegendItem from './AccessLegendItem';
+import LegendRow from './LegendRow';
 import StatusLegendItem from './StatusLegendItem';
 
 import { space, useTheme, type Theme } from '@/shared/theme';
 
 import {
-  ACCESS_COPY,
-  ACCESS_LEGEND,
   CONNECTOR_LEGEND,
+  COUNT_LEGEND,
   STATION_LEGEND,
   STATUS_INFO_COPY,
 } from '../constants/stations.constants';
-import { ACCESS_INK } from '../utils/access';
 import { toConnectorStatus } from '../utils/connector';
-import { pinColorKey, toStationStatus } from '../utils/status';
+import { stationInk, toStationStatus } from '../utils/status';
 
 type StatusInfoSheetProps = {
   open: boolean;
@@ -28,7 +27,7 @@ type StatusInfoSheetProps = {
 
 type LegendTab = 'connector' | 'station' | 'type';
 
-type LegendEntry = { label: string; description: string; color: string; icon?: LucideIcon };
+type LegendEntry = { label: string; description: string; color: string; tint?: string };
 
 const TABS: Segment<LegendTab>[] = [
   { value: 'connector', label: STATUS_INFO_COPY.connectors },
@@ -37,32 +36,12 @@ const TABS: Segment<LegendTab>[] = [
 ];
 
 // Each colour comes from the app's own mapper, so the guide always matches the map and cards.
-const entriesFor = (tab: LegendTab, t: Theme): LegendEntry[] => {
-  if (tab === 'connector') {
-    return CONNECTOR_LEGEND.map(item => {
-      const { state, label } = toConnectorStatus(item.status);
-      return { label, description: item.description, color: t.colors.status.connector[state].main };
-    });
-  }
-
-  if (tab === 'station') {
-    return STATION_LEGEND.map(item => ({
-      label: item.status,
-      description: item.description,
-      color:
-        'caution' in item
-          ? t.colors.caution
-          : t.colors.connector[pinColorKey(toStationStatus(item.status))],
-    }));
-  }
-
-  return (['public', 'private'] as const).map(access => ({
-    label: ACCESS_COPY[access],
-    description: ACCESS_LEGEND[access],
-    color: t.colors[ACCESS_INK[access]],
-    icon: CircleParking,
-  }));
-};
+const connectorEntries = (t: Theme): LegendEntry[] =>
+  CONNECTOR_LEGEND.map(item => {
+    const { state, label } = toConnectorStatus(item.status);
+    const { main, tint } = t.colors.status.connector[state];
+    return { label, description: item.description, color: main, tint };
+  });
 
 // What the colours on the map and cards mean, one group at a time so the sheet stays small.
 const StatusInfoSheet = ({ open, onClose }: StatusInfoSheetProps) => {
@@ -82,16 +61,48 @@ const StatusInfoSheet = ({ open, onClose }: StatusInfoSheetProps) => {
         entering={FadeIn.duration(t.motion.durationFast)}
         style={styles.grid}
       >
-        {entriesFor(tab, t).map(entry => (
-          <View key={entry.label} style={styles.cell}>
-            <StatusLegendItem
-              color={entry.color}
-              label={entry.label}
-              description={entry.description}
-              icon={entry.icon}
-            />
-          </View>
-        ))}
+        {tab === 'type'
+          ? (['public', 'private'] as const).map(access => (
+              <View key={access} style={[styles.cell, styles.full]}>
+                <AccessLegendItem access={access} />
+              </View>
+            ))
+          : null}
+        {/* Station statuses are text only, coloured by status. */}
+        {tab === 'station'
+          ? STATION_LEGEND.map(item => (
+              <View key={item.status} style={styles.cell}>
+                <LegendRow
+                  title={item.status}
+                  body={item.description}
+                  titleColor={t.colors[stationInk(toStationStatus(item.status))]}
+                />
+              </View>
+            ))
+          : null}
+        {tab === 'station'
+          ? COUNT_LEGEND.map(item => (
+              <View key={item.description} style={styles.cell}>
+                <LegendRow
+                  title={item.title}
+                  body={item.description}
+                  titleColor={item.tone === 'free' ? t.colors.successText : t.colors.accentText}
+                />
+              </View>
+            ))
+          : null}
+        {tab === 'connector'
+          ? connectorEntries(t).map(entry => (
+              <View key={entry.label} style={styles.cell}>
+                <StatusLegendItem
+                  color={entry.color}
+                  label={entry.label}
+                  description={entry.description}
+                  tint={entry.tint}
+                />
+              </View>
+            ))
+          : null}
       </Animated.View>
     </AppSheet>
   );
@@ -102,4 +113,6 @@ export default StatusInfoSheet;
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space[1] },
   cell: { width: '50%', padding: space[1] },
+  // The Type tab has only two entries, so each takes a full row.
+  full: { width: '100%' },
 });

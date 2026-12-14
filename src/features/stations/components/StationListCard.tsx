@@ -16,9 +16,8 @@ import { CARD_COPY, moreCells } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
-import { listAvailability } from '../utils/list';
 import { initial } from '../utils/nearby';
-import type { Availability } from '../utils/status';
+import { availabilityOf, type Availability } from '../utils/status';
 
 type StationListCardProps = {
   station: NearbyStation;
@@ -49,6 +48,8 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
       return { dot: t.colors.success, ink: t.colors.successText };
     case 'danger':
       return { dot: t.colors.danger, ink: t.colors.dangerText };
+    case 'caution':
+      return { dot: t.colors.caution, ink: t.colors.caution };
     case 'warning':
       return { dot: t.colors.warning, ink: t.colors.warningText };
     default:
@@ -93,7 +94,7 @@ const StationListCard = ({
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
-  const availability = listAvailability(station);
+  const availability = availabilityOf(station);
   const meta = useStationMeta(station);
   const hasSpecs =
     station.access !== null ||
@@ -139,7 +140,7 @@ const StationListCard = ({
           </View>
           {hasSpecs ? (
             <View style={[styles.row, styles.wrap, styles.specs]}>
-              <AccessBadge access={station.access} compact={compact} />
+              <AccessBadge access={station.access} compact />
               {station.maxPowerKw !== null ? (
                 <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
               ) : null}

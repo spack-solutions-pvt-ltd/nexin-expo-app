@@ -4,7 +4,7 @@ import { PUSH_HREF, PUSH_TYPES, type PushChannelId } from '../constants/push.con
 
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
-// A charging push opens its session (#44), or Charging History without an id.
+// A charging push opens its session, or Charging History without an id.
 export function pushRoute(data: Record<string, unknown> | undefined): Href {
   const type = text(data?.type);
   const sessionId = text(data?.sessionId);

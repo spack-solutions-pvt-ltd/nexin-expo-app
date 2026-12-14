@@ -2,14 +2,12 @@ import { Platform } from 'react-native';
 
 import { toConnectorStatus } from '@/features/stations';
 
-import { api, isApiError, statusOf, unwrap, type Envelope } from '@/core/api';
+import { api, statusOf, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
-import { log } from '@/core/log';
 import { rupeesToPaise } from '@/shared/utils/money';
 import { cleanRegNo } from '@/shared/utils/regNo';
 
 import { AUTO_CHARGE_METHOD, AUTO_CHARGE_TYPE } from '../constants/charging.constants';
-import { CHARGING_LOG } from '../constants/protocol.constants';
 import type {
   ActiveSession,
   ActiveSessionDto,
@@ -148,13 +146,9 @@ export const unexpectedStartResponse = () =>
     name: 'UnexpectedStartResponse',
   });
 
-// `data` is the session id (BLUEPRINT, old app); anything else is reported.
+// `data` is the session id (as the old app sent it); anything else is reported.
 export const toStartedSessionId = (data: unknown): string | null =>
   typeof data === 'string' || typeof data === 'number' ? String(data).trim() || null : null;
-
-// Dev builds log every start/stop response for OPEN_QUESTIONS #34.
-const logResponse = (label: string, status: number | undefined, data: unknown) =>
-  log.info(`${CHARGING_LOG} ${label} <- ${status ?? 'no response'}`, data);
 
 export const chargingApi = {
   getCharger: async (chargerId: string, connectorId: string): Promise<ChargerSummary> => {
@@ -168,11 +162,10 @@ export const chargingApi = {
 
   getRunningSessions: async (): Promise<RunningSession[]> => {
     const res = await api.get<Envelope<unknown>>(ENDPOINTS.CHARGING.RUNNING);
-    logResponse('running', res.status, res.data);
     return toRunningSessions(unwrap(res));
   },
 
-  // The list can name finished sessions (#37); a failed check keeps the session.
+  // The list can name finished sessions; a failed check keeps the session.
   getLiveSessions: async (): Promise<RunningSession[]> => {
     const listed = await chargingApi.getRunningSessions();
     const checked = await Promise.all(
@@ -188,7 +181,6 @@ export const chargingApi = {
 
   getSession: async (sessionId: string): Promise<ActiveSession> => {
     const res = await api.get<Envelope<ActiveSessionDto>>(ENDPOINTS.CHARGING.SESSION(sessionId));
-    logResponse(`session ${sessionId}`, res.status, res.data);
     return toActiveSession(unwrap(res) ?? {}, sessionId);
   },
 
@@ -197,16 +189,9 @@ export const chargingApi = {
     const body = {
       transactionId: /^\d+$/.test(transactionId) ? Number(transactionId) : transactionId,
     };
-    log.info(`${CHARGING_LOG} stop -> ${chargerId}`, body);
-    try {
-      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.STOP(chargerId), body, {
-        params: { platform: Platform.OS },
-      });
-      logResponse('stop', res.status, res.data);
-    } catch (error) {
-      if (isApiError(error)) logResponse('stop', error.status, error.data);
-      throw error;
-    }
+    await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.STOP(chargerId), body, {
+      params: { platform: Platform.OS },
+    });
   },
 
   linkAutoCharge: async (vehicleId: string, link: AutoChargeLink): Promise<void> => {
@@ -219,18 +204,11 @@ export const chargingApi = {
   },
 
   startCharging: async (chargerId: string, body: StartBody): Promise<string> => {
-    log.info(`${CHARGING_LOG} start -> ${chargerId}`, body);
-    try {
-      const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.START(chargerId), body, {
-        params: { platform: Platform.OS },
-      });
-      logResponse('start', res.status, res.data);
-      const sessionId = toStartedSessionId(unwrap(res));
-      if (!sessionId) throw unexpectedStartResponse();
-      return sessionId;
-    } catch (error) {
-      if (isApiError(error)) logResponse('start', error.status, error.data);
-      throw error;
-    }
+    const res = await api.post<Envelope<unknown>>(ENDPOINTS.CHARGING.START(chargerId), body, {
+      params: { platform: Platform.OS },
+    });
+    const sessionId = toStartedSessionId(unwrap(res));
+    if (!sessionId) throw unexpectedStartResponse();
+    return sessionId;
   },
 };

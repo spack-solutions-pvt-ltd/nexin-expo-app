@@ -25,7 +25,7 @@ type EditVehicleScreenProps = {
   vehicleId: string;
 };
 
-// Edit Vehicle (BLUEPRINT E5): a form, not the wizard.
+// A form, not the wizard.
 const EditVehicleScreen = ({ vehicleId }: EditVehicleScreenProps) => {
   const edit = useEditVehicle(vehicleId);
 

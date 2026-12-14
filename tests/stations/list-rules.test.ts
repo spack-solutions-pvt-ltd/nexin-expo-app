@@ -1,4 +1,5 @@
-import { appendPage, hasMorePages, listAvailability } from '@/features/stations/utils/list';
+import { appendPage, hasMorePages } from '@/features/stations/utils/list';
+import { availabilityOf } from '@/features/stations/utils/status';
 import type { NearbyStation } from '@/features/stations/types/stations.types';
 
 const station = (id: string, overrides: Partial<NearbyStation> = {}): NearbyStation => ({
@@ -20,30 +21,36 @@ const station = (id: string, overrides: Partial<NearbyStation> = {}): NearbyStat
   ...overrides,
 });
 
-describe('listAvailability', () => {
+describe('availabilityOf (cards)', () => {
   it('free connectors read as "x/y Free"', () => {
-    expect(listAvailability(station('1'))).toEqual({ label: '2/4 Free', tone: 'success' });
+    expect(availabilityOf(station('1'))).toEqual({ label: '2/4 Free', tone: 'success' });
   });
 
   it('never claims more free than there are', () => {
-    expect(listAvailability(station('1', { availableConnectors: 6 })).label).toBe('4/4 Free');
+    expect(availabilityOf(station('1', { availableConnectors: 6 })).label).toBe('4/4 Free');
   });
 
-  it('none free, or the station closed, reads "Unavailable" in red', () => {
-    expect(listAvailability(station('1', { availableConnectors: 0 }))).toEqual({
+  it('none free keeps the API status, with the count in grey', () => {
+    expect(availabilityOf(station('1', { availableConnectors: 0 }))).toEqual({
+      label: '0/4 Free',
+      tone: 'neutral',
+    });
+  });
+
+  it('a closed station reads "Unavailable" in red, with no count', () => {
+    expect(availabilityOf(station('1', { status: 'unavailable' }))).toEqual({
       label: 'Unavailable',
       tone: 'danger',
     });
-    expect(listAvailability(station('1', { status: 'unavailable' })).tone).toBe('danger');
   });
 
   it('maintenance and upcoming show the status as a warning', () => {
-    expect(listAvailability(station('1', { status: 'maintenance' })).tone).toBe('warning');
-    expect(listAvailability(station('1', { status: 'upcoming' })).tone).toBe('warning');
+    expect(availabilityOf(station('1', { status: 'maintenance' })).tone).toBe('warning');
+    expect(availabilityOf(station('1', { status: 'upcoming' })).tone).toBe('caution');
   });
 
   it('unknown counts fall back to the station status', () => {
-    expect(listAvailability(station('1', { totalConnectors: null })).tone).toBe('neutral');
+    expect(availabilityOf(station('1', { totalConnectors: null })).tone).toBe('neutral');
   });
 });
 

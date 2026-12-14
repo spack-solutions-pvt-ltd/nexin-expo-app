@@ -12,7 +12,6 @@ import { HISTORY_COPY, HISTORY_HREF, HISTORY_TABS } from '../constants/history.c
 import { useChargingHistory } from '../hooks/useChargingHistory';
 import type { HistoryTab } from '../types/history.types';
 
-// Charging History (BLUEPRINT E6).
 type ChargingHistoryScreenProps = {
   initialTab?: HistoryTab;
 };

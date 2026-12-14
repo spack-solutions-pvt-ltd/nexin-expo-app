@@ -48,7 +48,7 @@ export const toCoupon = (dto: CouponDto): Coupon | null => {
   };
 };
 
-// Only ACTIVE coupons can be applied (BLUEPRINT D3).
+// Only ACTIVE coupons can be applied.
 export const toActiveCoupons = (dtos: CouponDto[]): Coupon[] =>
   dtos
     .filter(dto => (dto.status ?? '').trim().toUpperCase() === 'ACTIVE')

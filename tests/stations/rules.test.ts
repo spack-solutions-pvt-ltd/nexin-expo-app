@@ -16,11 +16,34 @@ import {
 import {
   availabilityOf,
   liveStationStatus,
-  pinColorKey,
+  withFreeCount,
   toStationStatus,
   pinConnectorText,
+  stationColors,
   withNearbyStatus,
 } from '@/features/stations/utils/status';
+import { buildTheme } from '@/shared/theme';
+
+describe('withFreeCount', () => {
+  it('Available with 0 free connectors is Unavailable', () => {
+    expect(withFreeCount('available', 0)).toBe('unavailable');
+    expect(withFreeCount('available', 2)).toBe('available');
+    expect(withFreeCount('available', null)).toBe('available');
+    expect(withFreeCount('maintenance', 0)).toBe('maintenance');
+  });
+
+  it('applies to nearby stations', () => {
+    const place = { stationLocation: { latitude: 1, longitude: 2 } };
+    const dto = {
+      id: 6,
+      status: 'Available',
+      availableConnectors: 0,
+      totalConnectors: 2,
+      ...place,
+    };
+    expect(toNearbyStation(dto)?.status).toBe('unavailable');
+  });
+});
 
 describe('liveStationStatus', () => {
   it.each([
@@ -48,12 +71,12 @@ describe('toStationStatus', () => {
     expect(toStationStatus(raw)).toBe(expected);
   });
 
-  it('pins use the brand connector colours by status', () => {
-    expect(pinColorKey('available')).toBe('Available');
-    expect(pinColorKey('upcoming')).toBe('Reserved');
-    expect(pinColorKey('maintenance')).toBe('Faulted');
-    expect(pinColorKey('unavailable')).toBe('Unavailable');
-    expect(pinColorKey('unknown')).toBe('Unknown');
+  it('one colour per station status, wherever a station shows', () => {
+    const { colors } = buildTheme('light');
+    expect(stationColors('available', colors).fill).toBe(colors.connector.Available);
+    expect(stationColors('unavailable', colors).fill).toBe(colors.connector.Unavailable);
+    expect(stationColors('maintenance', colors).fill).toBe(colors.warning);
+    expect(stationColors('upcoming', colors).fill).toBe(colors.caution);
   });
 });
 
@@ -61,11 +84,18 @@ describe('availabilityOf', () => {
   const station = { status: 'available' as const, availableConnectors: 2, totalConnectors: 4 };
 
   it('shows the free count when connectors are free', () => {
-    expect(availabilityOf(station)).toEqual({ label: '2 Available', tone: 'success' });
+    expect(availabilityOf(station)).toEqual({ label: '2/4 Free', tone: 'success' });
   });
 
-  it('shows Unavailable when nothing is free', () => {
+  it('keeps the API status when nothing is free, with the count in grey', () => {
     expect(availabilityOf({ ...station, availableConnectors: 0 })).toEqual({
+      label: '0/4 Free',
+      tone: 'neutral',
+    });
+  });
+
+  it('shows no counts unless the station is available', () => {
+    expect(availabilityOf({ ...station, status: 'unavailable' })).toEqual({
       label: 'Unavailable',
       tone: 'danger',
     });
@@ -73,7 +103,8 @@ describe('availabilityOf', () => {
 
   it('offline statuses win over counts', () => {
     expect(availabilityOf({ ...station, status: 'maintenance' }).label).toBe('Under Maintenance');
-    expect(availabilityOf({ ...station, status: 'upcoming' }).tone).toBe('warning');
+    expect(availabilityOf({ ...station, status: 'maintenance' }).tone).toBe('warning');
+    expect(availabilityOf({ ...station, status: 'upcoming' }).tone).toBe('caution');
   });
 
   it('missing counts are not shown as busy', () => {

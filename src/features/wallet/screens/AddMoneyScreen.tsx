@@ -25,7 +25,6 @@ type AddMoneyScreenProps = {
   initialAmount?: string;
 };
 
-// Add Money (BLUEPRINT D3).
 const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
   const money = useAddMoney(initialAmount);
   const showError = money.amountText.length > 0 && !!money.error;

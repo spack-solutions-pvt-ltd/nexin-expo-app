@@ -23,7 +23,6 @@ import { riseIn } from '@/shared/utils/motion';
 import { DELETE_COPY, PROFILE_COPY } from '../constants/profile.constants';
 import { useProfile } from '../hooks/useProfile';
 
-// Profile tab (BLUEPRINT E1).
 const ProfileScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

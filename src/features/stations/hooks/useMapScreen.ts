@@ -10,6 +10,7 @@ import { haptics } from '@/shared/utils/haptics';
 import { openStationDirections } from './useDirections';
 import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
+import { usePinCard } from './usePinCard';
 import { useStationFilters } from './useStationFilters';
 import { useUserLocation } from './useUserLocation';
 import { MAP_COPY, MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
@@ -55,9 +56,11 @@ export const useMapScreen = () => {
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [peekPin, setPeekPin] = useState<StationPin | null>(null);
+  const [pressedPin, setPressedPin] = useState<StationPin | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+
+  const pinCard = usePinCard(pressedPin, location);
 
   const initialRegion = { ...DEFAULT_REGION, ...location };
 
@@ -84,7 +87,7 @@ export const useMapScreen = () => {
   const onPinPress = (pin: StationPin) => {
     haptics.selection();
     setSelectedId(pin.id);
-    setPeekPin(stations.nearby.some(station => station.id === pin.id) ? null : pin);
+    setPressedPin(stations.nearby.some(station => station.id === pin.id) ? null : pin);
   };
 
   const onClusterPress = (clusterId: number, coordinate: Coordinates) => {
@@ -96,7 +99,7 @@ export const useMapScreen = () => {
 
   const onMapPress = (event: MapPressEvent) => {
     if (event.nativeEvent.action === 'marker-press') return;
-    setPeekPin(null);
+    setPressedPin(null);
     setSelectedId(null);
   };
 
@@ -133,11 +136,10 @@ export const useMapScreen = () => {
     failed: stations.failed,
     retry: stations.retry,
     selectedId,
-    selectedStation: stations.nearby.find(station => station.id === selectedId) ?? null,
-    peekPin,
+    selectedStation: stations.nearby.find(station => station.id === selectedId) ?? pinCard,
     clearSelection: () => {
       setSelectedId(null);
-      setPeekPin(null);
+      setPressedPin(null);
     },
     locating,
     showUserDot: location !== null,

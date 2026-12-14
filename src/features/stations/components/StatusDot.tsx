@@ -1,63 +1,17 @@
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
-
-import { radius, space, withAlpha } from '@/shared/theme';
+import { radius, space } from '@/shared/theme';
 
 type StatusDotProps = {
   color: string;
-  live?: boolean;
-  glow?: boolean;
 };
 
-const PULSE_MS = 1600;
-const PULSE_SCALE = 2.6;
-const GLOW_BLUR = 6;
-const GLOW_ALPHA = 0.7;
-
-const StatusDot = ({ color, live, glow }: StatusDotProps) => {
-  const reduceMotion = useReducedMotion();
-  const pulse = useSharedValue(0);
-  const animate = live && !reduceMotion;
-
-  useEffect(() => {
-    if (!animate) return;
-    pulse.set(
-      withRepeat(withTiming(1, { duration: PULSE_MS, easing: Easing.out(Easing.quad) }), -1),
-    );
-    return () => cancelAnimation(pulse);
-  }, [animate, pulse]);
-
-  const ring = useAnimatedStyle(() => ({
-    opacity: 0.5 * (1 - pulse.value),
-    transform: [{ scale: 1 + pulse.value * (PULSE_SCALE - 1) }],
-  }));
-
-  const dot = [styles.dot, { backgroundColor: color }];
-
-  // A real light bleed in the dot's own colour, not a flat circle behind it.
-  const lit = glow ? { boxShadow: `0 0 ${GLOW_BLUR}px 1px ${withAlpha(color, GLOW_ALPHA)}` } : null;
-
-  return (
-    <View style={styles.box}>
-      {animate ? <Animated.View style={[StyleSheet.absoluteFill, dot, ring]} /> : null}
-      <View style={[dot, lit]} />
-    </View>
-  );
-};
+const StatusDot = ({ color }: StatusDotProps) => (
+  <View style={[styles.dot, { backgroundColor: color }]} />
+);
 
 export default StatusDot;
 
 const styles = StyleSheet.create({
-  box: { width: space[2], height: space[2] },
   dot: { width: space[2], height: space[2], borderRadius: radius.pill },
 });

@@ -5,25 +5,16 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-// Epoch seconds are under this; anything bigger is already milliseconds.
-const SECONDS_LIMIT = 1e12;
-const MIDNIGHT = new Set(['00:00', '0:00']);
-const DAY_END = new Set(['23:59', '24:00', '00:00', '0:00']);
-
-const LAST_USED_KEYS = [
-  'lastUsedAt',
-  'lastUsed',
-  'lastChargedAt',
-  'lastSessionAt',
-  'lastTransactionAt',
-] as const;
-const ALWAYS_OPEN_KEYS = ['isOpen24x7', 'is24x7', 'open24x7', 'is24Hours', 'alwaysOpen'] as const;
+const MIDNIGHT = ['00:00', '0:00'];
+const DAY_END = ['23:59', '24:00', ...MIDNIGHT];
 
 export type StationMeta = {
   lastUsed: string | null;
   ago: string | null;
   open24x7: boolean;
 };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many} ago`;
 
 // Null for a missing, future or stale time, so the UI hides it.
 export function formatAgo(lastUsedAt: number | null, now: number): string | null {
@@ -32,11 +23,9 @@ export function formatAgo(lastUsedAt: number | null, now: number): string | null
   const ago = now - lastUsedAt;
   if (ago < 0 || ago > LAST_USED_MAX_DAYS * DAY) return null;
   if (ago < MINUTE) return CARD_COPY.justNow;
-  if (ago < HOUR) return `${Math.floor(ago / MINUTE)} min ago`;
-  if (ago < DAY) return `${Math.floor(ago / HOUR)} h ago`;
-
-  const days = Math.floor(ago / DAY);
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  if (ago < HOUR) return plural(Math.floor(ago / MINUTE), 'min', 'mins');
+  if (ago < DAY) return plural(Math.floor(ago / HOUR), 'hour', 'hours');
+  return plural(Math.floor(ago / DAY), 'day', 'days');
 }
 
 export function formatLastUsed(lastUsedAt: number | null, now: number): string | null {
@@ -49,63 +38,25 @@ export function stationMeta(
   now: number,
 ): StationMeta | null {
   const ago = formatAgo(station.lastUsedAt, now);
-  const lastUsed = ago ? `${CARD_COPY.lastUsed} ${ago}` : null;
+  const lastUsed = formatLastUsed(station.lastUsedAt, now);
   const open24x7 = station.open24x7 === true;
   return lastUsed || open24x7 ? { lastUsed, ago, open24x7 } : null;
 }
 
-export function toTimestamp(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-
-  if (typeof value === 'number' || /^\d+$/.test(String(value))) {
-    const n = Number(value);
-    if (!Number.isFinite(n) || n <= 0) return null;
-    return n < SECONDS_LIMIT ? n * 1000 : n;
-  }
-
-  const ms = Date.parse(String(value));
+export function readLastUsed(dto: StationMetaDto): number | null {
+  if (!dto.lastUsedDateTime) return null;
+  const ms = Date.parse(dto.lastUsedDateTime);
   return Number.isFinite(ms) ? ms : null;
-}
-
-function toFlag(value: unknown): boolean | null {
-  if (typeof value === 'boolean') return value;
-  if (value === 1 || value === '1' || value === 'true') return true;
-  if (value === 0 || value === '0' || value === 'false') return false;
-  return null;
 }
 
 const hhmm = (value: string | null | undefined) => value?.trim().slice(0, 5) ?? '';
 
-// Under any of the names the backend might use.
-export function readLastUsed(dto: StationMetaDto): number | null {
-  for (const key of LAST_USED_KEYS) {
-    const ms = toTimestamp(dto[key]);
-    if (ms !== null) return ms;
-  }
-  return null;
-}
-
-// Midnight to midnight (or 23:59) also means 24/7.
+// Without the flag, midnight to midnight (or 23:59) also means 24/7.
 export function readOpen24x7(dto: StationMetaDto): boolean | null {
-  for (const key of ALWAYS_OPEN_KEYS) {
-    const flag = toFlag(dto[key]);
-    if (flag !== null) return flag;
-  }
+  if (typeof dto.isOpen24x7 === 'boolean') return dto.isOpen24x7;
 
-  const open = hhmm(dto.openingTime ?? dto.openTime);
-  const close = hhmm(dto.closingTime ?? dto.closeTime);
+  const open = hhmm(dto.openingTime);
+  const close = hhmm(dto.closingTime);
   if (!open || !close) return null;
-  return MIDNIGHT.has(open) && DAY_END.has(close);
-}
-
-// Stable per station so cards don't jump on refresh.
-export function previewMeta(
-  station: Pick<NearbyStation, 'id' | 'lastUsedAt' | 'open24x7'>,
-  now: number,
-): Pick<NearbyStation, 'lastUsedAt' | 'open24x7'> {
-  const seed = [...station.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return {
-    lastUsedAt: station.lastUsedAt ?? now - ((seed % 50) + 2) * MINUTE,
-    open24x7: station.open24x7 ?? seed % 3 !== 0,
-  };
+  return MIDNIGHT.includes(open) && DAY_END.includes(close);
 }

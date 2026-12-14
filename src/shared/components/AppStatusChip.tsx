@@ -12,9 +12,11 @@ export type AppStatusChipProps = {
   label: string;
   tone?: StatusTone;
   connector?: ConnectorStatus;
+  // Any dot colour, tinted the same way as a connector colour.
+  color?: string;
 };
 
-const AppStatusChip = ({ label, tone = 'neutral', connector }: AppStatusChipProps) => {
+const AppStatusChip = ({ label, tone = 'neutral', connector, color }: AppStatusChipProps) => {
   const t = useTheme();
   const c = t.colors;
   const tones = {
@@ -25,9 +27,10 @@ const AppStatusChip = ({ label, tone = 'neutral', connector }: AppStatusChipProp
     neutral: { bg: c.surfaceSunken, dot: c.textTertiary, fg: c.textSecondary },
   };
   const toneColors = tones[tone];
-  const dot = connector ? c.connector[connector] : toneColors.dot;
-  const bg = connector ? withAlpha(dot, t.scheme === 'light' ? 0.12 : 0.22) : toneColors.bg;
-  const fg = connector ? c.textPrimary : toneColors.fg;
+  const custom = color ?? (connector ? c.connector[connector] : undefined);
+  const dot = custom ?? toneColors.dot;
+  const bg = custom ? withAlpha(dot, t.scheme === 'light' ? 0.12 : 0.22) : toneColors.bg;
+  const fg = custom ? c.textPrimary : toneColors.fg;
 
   return (
     <View accessibilityLabel={label} style={[styles.chip, { backgroundColor: bg }]}>

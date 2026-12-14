@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import Animated, {
@@ -13,7 +13,13 @@ import AppText from './AppText';
 
 import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
-export type Segment<T extends string> = { value: T; label: string; badge?: string };
+export type Segment<T extends string> = {
+  value: T;
+  label: string;
+  badge?: string;
+  // Shown before the label.
+  icon?: ReactNode;
+};
 
 export type AppSegmentedControlProps<T extends string> = {
   segments: Segment<T>[];
@@ -84,6 +90,7 @@ const AppSegmentedControl = <T extends string>({
             feedback="opacity"
             style={styles.segment}
           >
+            {s.icon}
             <AppText
               variant="subhead"
               numberOfLines={1}

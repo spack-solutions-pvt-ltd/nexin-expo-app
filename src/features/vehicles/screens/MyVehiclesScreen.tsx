@@ -13,7 +13,6 @@ import { layout, space, useTheme } from '@/shared/theme';
 import { VEHICLES_COPY, VEHICLES_HREF } from '../constants/vehicles.constants';
 import { useMyVehicles } from '../hooks/useMyVehicles';
 
-// My Vehicles (BLUEPRINT E3).
 const MyVehiclesScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

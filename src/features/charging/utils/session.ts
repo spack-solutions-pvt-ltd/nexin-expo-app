@@ -31,7 +31,7 @@ export function clockTime(ms: number | null, locale: string): string | null {
   return new Date(ms).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 }
 
-// A battery of 0 can't be told apart from "not sent" (#39), so it is hidden.
+// A battery of 0 can't be told apart from "not sent", so it is hidden.
 export function shownBattery(percent: number | null): number | null {
   return percent && percent > 0 ? percent : null;
 }
@@ -117,7 +117,7 @@ export function ringCenter(
   return { value: formatKwh(session.kwh), caption: SESSION_COPY.energyDelivered, progress: 0 };
 }
 
-// Only when both readings are real (#39).
+// Only when both readings are real.
 export function batteryRange(
   session: Pick<ActiveSession, 'startSoc' | 'stopSoc' | 'batteryPercent'>,
 ): { start: number; end: number } | null {

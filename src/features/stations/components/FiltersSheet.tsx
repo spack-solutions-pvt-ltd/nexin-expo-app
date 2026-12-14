@@ -12,6 +12,8 @@ import {
   type ConnectorType,
 } from '@/shared/components';
 
+import AccessBadge from './AccessBadge';
+
 import { radius, space, useTheme } from '@/shared/theme';
 
 import {
@@ -34,6 +36,11 @@ const POWER_SEGMENTS = [
   { value: 'any', label: FILTERS_COPY.anyPower },
   ...POWER_OPTIONS_KW.map(kw => ({ value: String(kw), label: `${kw}+ kW` })),
 ];
+
+const ACCESS_SEGMENTS = ACCESS_OPTIONS.map(option => ({
+  ...option,
+  icon: option.value === 'any' ? null : <AccessBadge access={option.value} compact />,
+}));
 
 const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheetProps) => {
   const t = useTheme();
@@ -81,7 +88,7 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
         </AppText>
         <AppSegmentedControl
           accessibilityLabel={FILTERS_COPY.access}
-          segments={ACCESS_OPTIONS}
+          segments={ACCESS_SEGMENTS}
           value={draft.access}
           onChange={access => setDraft({ ...draft, access })}
         />

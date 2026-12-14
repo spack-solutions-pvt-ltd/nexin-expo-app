@@ -15,7 +15,6 @@ import MapUnavailable from '../components/MapUnavailable';
 import NearbySheet, { NEARBY_SHEET_PEEK } from '../components/NearbySheet';
 import StationCard from '../components/StationCard';
 import type { StationMapProps } from '../components/StationMap';
-import StationPeekCard from '../components/StationPeekCard';
 import StatusInfoSheet from '../components/StatusInfoSheet';
 
 import { radius, space, useTheme } from '@/shared/theme';
@@ -118,11 +117,6 @@ const MapScreen = () => {
               onDirections={map.openDirections}
             />
           </Animated.View>
-        ) : null}
-        {map.peekPin ? (
-          <View style={styles.inset}>
-            <StationPeekCard key={map.peekPin.id} pin={map.peekPin} onPress={map.openStation} />
-          </View>
         ) : null}
       </Animated.View>
 

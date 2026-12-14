@@ -9,14 +9,14 @@ export type EnvConfig = {
 
 const ENVIRONMENTS: Record<AppEnv, EnvConfig> = {
   development: {
-    apiHost: 'https://testapi.evechos.com',
-    socketUrl: 'https://testapi.evechos.com',
-    clientToken: 'c10204ae-4300-4c58-a3a6-b9cfbdde10fc',
+    apiHost: 'https://s2k4dc9t-8080.inc1.devtunnels.ms',
+    socketUrl: 'https://s2k4dc9t-8080.inc1.devtunnels.ms',
+    clientToken: '49915630-b0ff-460b-b8ed-7ab4342066c2',
   },
   staging: {
     apiHost: 'https://testapi.evechos.com',
     socketUrl: 'https://testapi.evechos.com',
-    clientToken: '2a3a11a1-cf5a-43f7-8dfb-c5f79bd4a331',
+    clientToken: 'c10204ae-4300-4c58-a3a6-b9cfbdde10fc',
   },
   production: {
     apiHost: 'https://api.nexinev.com',

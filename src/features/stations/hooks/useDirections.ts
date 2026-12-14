@@ -18,7 +18,7 @@ export const openStationDirections = (point: Coordinates) => {
   void openWithFallback(app, web);
 };
 
-// iOS asks Apple Maps or Google Maps (BLUEPRINT B3); Android goes to Google Maps.
+// iOS asks Apple Maps or Google Maps; Android goes straight to Google Maps.
 export const useDirections = () => {
   const [target, setTarget] = useState<Coordinates | null>(null);
 

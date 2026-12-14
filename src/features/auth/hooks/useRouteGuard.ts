@@ -4,7 +4,6 @@ import { useSegments } from 'expo-router';
 
 import { useClientConfig } from '@/features/client-config';
 
-import { log } from '@/core/log';
 import { sessionStore, useSession } from '@/core/session';
 
 import { useAuth } from './useAuth';
@@ -25,7 +24,6 @@ export const useRouteGuard = (group: RouteGroup): GuardDecision => {
 
   useEffect(() => {
     if (decision !== 'end-session') return;
-    log.info('fleet feature is off; ending the fleet session');
     void sessionStore.getState().signOut();
   }, [decision]);
 

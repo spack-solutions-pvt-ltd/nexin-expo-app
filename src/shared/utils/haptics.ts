@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
-import { log } from '@/core/log';
-
 function safe(run: () => Promise<void>) {
-  run().catch((e: unknown) => log.debug('haptics unavailable', { e: String(e) }));
+  // Some devices have no haptics; nothing to do then.
+  run().catch(() => undefined);
 }
 
 export const haptics = {
