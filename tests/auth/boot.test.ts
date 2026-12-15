@@ -120,11 +120,7 @@ describe('checkSession', () => {
     const client = createApiClient({
       baseURL: 'https://api.test/v1',
       clientToken: 't',
-      getAccessToken: () => store.getState().tokens?.accessToken ?? null,
-      getRefreshToken: () => store.getState().tokens?.refreshToken ?? null,
-      getSessionId: () => store.getState().sessionId,
-      saveTokens: tokens => store.getState().updateTokens(tokens),
-      onSessionExpired: () => store.getState().signOut(),
+      session: store,
       refreshClient: createAxios({
         adapter: async config => {
           throw httpErrorFor(config, 503);

@@ -1,6 +1,7 @@
-import { api, unwrap, type Envelope, type Tokens } from '@/core/api';
+import { api, unwrap, type Envelope } from '@/core/api';
 import { brand } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
+import type { Tokens } from '@/core/session';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import { LOGOUT_TIMEOUT_MS } from '../constants/auth.constants';

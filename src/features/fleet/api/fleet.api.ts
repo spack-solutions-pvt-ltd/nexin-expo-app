@@ -1,5 +1,6 @@
-import { api, readTokens, unwrap, type Envelope, type Tokens } from '@/core/api';
+import { api, readTokens, unwrap, type Envelope } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
+import type { Tokens } from '@/core/session';
 
 import { FLEET_LOGOUT_TIMEOUT_MS } from '../constants/fleet.constants';
 import type { FleetLoginDto, FleetUser, FleetUserDto } from '../types/fleet.types';

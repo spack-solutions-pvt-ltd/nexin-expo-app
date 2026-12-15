@@ -1,6 +1,5 @@
 import { createStore, useStore, type StoreApi } from 'zustand';
 
-import type { Tokens } from '@/core/api';
 import { log } from '@/core/log';
 import {
   KV_KEYS,
@@ -10,6 +9,8 @@ import {
   type SecureKey,
   type SecureStorage,
 } from '@/core/storage';
+
+export type Tokens = { accessToken: string; refreshToken: string };
 
 export type SessionMode = 'none' | 'consumer' | 'fleet';
 type SignedInMode = Exclude<SessionMode, 'none'>;

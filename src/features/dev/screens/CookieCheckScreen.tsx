@@ -8,17 +8,15 @@ import { useTheme } from '@/shared/theme';
 import { api, createApiClient, getErrorMessage, statusOf } from '@/core/api';
 import { brand, CLIENT_TOKEN } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
+import { createSessionStore } from '@/core/session';
 
 const LOCAL_BASE_URL = 'http://localhost:8787';
 
 const local = createApiClient({
   baseURL: LOCAL_BASE_URL,
   clientToken: CLIENT_TOKEN,
-  getAccessToken: () => null,
-  getRefreshToken: () => null,
-  getSessionId: () => 0,
-  saveTokens: async () => undefined,
-  onSessionExpired: async () => undefined,
+  // Its own empty session: these checks never send the user's tokens to a local server.
+  session: createSessionStore(),
 });
 
 type Line = { label: string; ok: boolean | null; detail: string };
