@@ -109,9 +109,10 @@ export function toPage<T>(res: AxiosResponse<Envelope<T[] | null | undefined>>):
 // Authorization: Bearer <access token> (which user). When the server answers 401 (access token
 // expired), the client gets new tokens from /auth/refresh once and sends the request again.
 
+// Adds an `authToken` option to axios calls. Logout uses it to send a fixed token, which is
+// never refreshed.
 declare module 'axios' {
   interface AxiosRequestConfig {
-    // Sent as-is and never refreshed on a 401; logout uses it after the session is cleared.
     authToken?: string | null;
   }
 }
@@ -141,22 +142,18 @@ export function createApiClient({
   refreshClient = createAxios({ timeout: API_TIMEOUT_MS, withCredentials: true }),
 }: ApiClientOptions): AxiosInstance {
   const client = createAxios({ baseURL, timeout: API_TIMEOUT_MS, withCredentials: true });
-  const refreshUrl = `${baseURL}${ENDPOINTS.AUTH.REFRESH}`;
 
-  // sessionId changes on every sign-in and sign-out, so it tells us "is this still the same
-  // user who sent the request?"
-  const currentSessionId = () => session.getState().sessionId;
+  // sessionId changes on every sign-in and sign-out. Same id = the same user is still signed in.
+  const stillSameUser = (sessionId?: number) => session.getState().sessionId === sessionId;
 
   // 1. Before every request: add the headers and note who sent it.
   client.interceptors.request.use((request: TrackedRequest) => {
-    const { tokens, sessionId } = session.getState();
-
     // Safety: a retried request must never go out with another user's token.
-    if (request.retried && request.sentSessionId !== sessionId) {
+    if (request.retried && !stillSameUser(request.sentSessionId)) {
       throw apiError('Your session has ended. Please sign in again.', 'http', 401);
     }
 
-    // Logout passes its own token; every other request uses the signed-in user's token.
+    const { tokens, sessionId } = session.getState();
     const token =
       request.authToken !== undefined ? request.authToken : (tokens?.accessToken ?? null);
 
@@ -169,28 +166,25 @@ export function createApiClient({
     return request;
   });
 
-  // 2. After a failed request: on a 401, refresh and send it again. Any other error becomes an
-  // ApiError.
+  // 2. After a failed request: on a 401, refresh and send it again.
   client.interceptors.response.use(undefined, async (error: AxiosError) => {
     const request = error.config as TrackedRequest | undefined;
     if (!request || !shouldRefresh(error, request)) throw toApiError(error);
 
     request.retried = true;
-    const sessionId = currentSessionId();
+    const sessionId = request.sentSessionId;
 
     try {
-      await refreshOnce(sessionId, request.sentToken ?? null);
+      await refreshOnce(request);
     } catch (refreshError) {
-      // Network error, timeout or 5xx: the user stays signed in, so show that error to retry.
-      if (currentSessionId() === sessionId && !endsSession(refreshError)) throw refreshError;
-      // The session is over (refresh said no, or the user signed out): report the 401.
-      throw toApiError(error);
+      // No internet or server down: the user is still signed in, so show that error to retry.
+      if (stillSameUser(sessionId) && !endsSession(refreshError)) throw refreshError;
     }
 
-    // The user may have signed out or switched account while we waited.
-    if (currentSessionId() !== sessionId) throw toApiError(error);
+    // Signed out (the refresh was refused, or the user logged out meanwhile): report the 401.
+    if (!stillSameUser(sessionId)) throw toApiError(error);
 
-    // Same request again; the request interceptor puts in the new token.
+    // Same request again; step 1 puts in the new token.
     return client.request(request);
   });
 
@@ -200,55 +194,51 @@ export function createApiClient({
     if (request.retried) return false;
     // Logout sends a fixed token and must never refresh.
     if (request.authToken !== undefined) return false;
-    // Sent by a user who has since signed out: never refresh it with another login.
-    if (request.sentSessionId !== currentSessionId()) return false;
+    // Sent by a user who has since signed out.
+    if (!stillSameUser(request.sentSessionId)) return false;
     return Boolean(session.getState().tokens?.refreshToken);
   }
 
   // Many requests can get a 401 at the same moment. They all wait for one refresh.
   let refreshing: { sessionId: number; promise: Promise<void> } | null = null;
 
-  function refreshOnce(sessionId: number, sentToken: string | null): Promise<void> {
+  function refreshOnce(request: TrackedRequest): Promise<void> {
+    const sessionId = session.getState().sessionId;
+
     // A refresh for this user is already running: wait for it.
     if (refreshing?.sessionId === sessionId) return refreshing.promise;
 
     // Another request already refreshed after this one was sent: the new token is ready.
-    if (session.getState().tokens?.accessToken !== sentToken) return Promise.resolve();
+    if (session.getState().tokens?.accessToken !== request.sentToken) return Promise.resolve();
 
     const promise = refreshTokens(sessionId).finally(() => {
-      // Done: let the next 401 start a new refresh (unless a newer one already took the slot).
+      // Done: the next 401 may start a new refresh.
       if (refreshing?.promise === promise) refreshing = null;
     });
     refreshing = { sessionId, promise };
     return promise;
   }
 
-  // Calls /auth/refresh and saves the new tokens. A 4xx signs the user out.
+  // Calls /auth/refresh and saves the new tokens. If the server refuses (4xx), signs out.
   async function refreshTokens(sessionId: number): Promise<void> {
-    const refreshToken = session.getState().tokens?.refreshToken;
-    if (!refreshToken) throw new Error('No refresh token');
-
-    // An answer that arrives after a sign-out or a new sign-in belongs to the old user: drop it.
-    const stillSameUser = () => currentSessionId() === sessionId;
-
     try {
       const res = await refreshClient.post(
-        refreshUrl,
-        { refreshToken },
+        `${baseURL}${ENDPOINTS.AUTH.REFRESH}`,
+        { refreshToken: session.getState().tokens?.refreshToken },
         { headers: { 'x-client-token': clientToken } },
       );
       const tokens = readTokens(res.data);
       if (!tokens) throw new Error('Refresh response had no tokens');
-      if (stillSameUser()) await session.getState().updateTokens(tokens);
+
+      // An answer for a user who has since signed out is dropped.
+      if (stillSameUser(sessionId)) await session.getState().updateTokens(tokens);
     } catch (error) {
       const status = statusOf(error);
-      if (!stillSameUser()) {
-        log.warn('refresh finished after the session changed; ignored', { status });
-      } else if (endsSession(error)) {
-        log.warn('refresh rejected; ending session', { status });
+      if (stillSameUser(sessionId) && endsSession(error)) {
+        log.warn('refresh refused; signing out', { status });
         await session.getState().signOut();
       } else {
-        log.warn('refresh failed; keeping session', { status });
+        log.warn('refresh failed', { status });
       }
       throw toApiError(error);
     }
@@ -257,24 +247,21 @@ export function createApiClient({
   return client;
 }
 
-// Login, fleet login and refresh all send this pair, at the top level or under data.
+// Login, fleet login and refresh all send the two tokens, at the top level or under `data`.
+// The user* names win when both are sent (BLUEPRINT "auth/app/verify"); a blank one is missing.
 export function readTokens(body: unknown): Tokens | null {
-  return tokensIn(body) ?? tokensIn((body as { data?: unknown } | null)?.data);
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+  for (const source of [body, (body as { data?: unknown } | null)?.data]) {
+    if (!source || typeof source !== 'object') continue;
+
+    const fields = source as Record<string, unknown>;
+    const accessToken = text(fields.userAccessToken) || text(fields.accessToken);
+    const refreshToken = text(fields.userRefreshToken) || text(fields.refreshToken);
+    if (accessToken && refreshToken) return { accessToken, refreshToken };
+  }
+  return null;
 }
-
-// The user* names win when both are sent (BLUEPRINT "auth/app/verify"); a blank token counts as
-// missing.
-function tokensIn(value: unknown): Tokens | null {
-  if (!value || typeof value !== 'object') return null;
-
-  const fields = value as Record<string, unknown>;
-  const accessToken = cleanToken(fields.userAccessToken) ?? cleanToken(fields.accessToken);
-  const refreshToken = cleanToken(fields.userRefreshToken) ?? cleanToken(fields.refreshToken);
-  return accessToken && refreshToken ? { accessToken, refreshToken } : null;
-}
-
-const cleanToken = (value: unknown) =>
-  typeof value === 'string' && value.trim() ? value.trim() : null;
 
 // ---- App client ----
 
