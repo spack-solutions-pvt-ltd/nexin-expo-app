@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Clock, History } from 'lucide-react-native';
 
-import { AppChevron, AppGlass, AppPressable, AppStatusDot, AppText } from '@/shared/components';
+import { AppChevron, AppGlass, AppPressable, AppText } from '@/shared/components';
 
 import AccessBadge from './AccessBadge';
 import ChargerArt from './ChargerArt';
@@ -62,15 +62,15 @@ const StationCard = ({ station, width, onPress }: StationCardProps) => {
             ) : null}
 
             <View style={[styles.row, styles.pills]}>
-              <View style={[styles.row, styles.status]}>
-                <AppStatusDot color={status.fill} />
-                <AppText
-                  variant="caption"
-                  style={{ fontFamily: t.type.headline.fontFamily, color: status.ink }}
-                >
-                  {STATUS_LABEL[station.status]}
-                </AppText>
-              </View>
+              <AppText
+                variant="caption"
+                style={[
+                  styles.status,
+                  { fontFamily: t.type.headline.fontFamily, color: status.ink },
+                ]}
+              >
+                {STATUS_LABEL[station.status]}
+              </AppText>
               <AccessBadge access={station.access} compact />
               {meta?.open24x7 ? (
                 <View
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   tight: { gap: space[1] },
-  status: { gap: space[1] + space.half, marginRight: space[1] },
+  status: { marginRight: space[1] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
