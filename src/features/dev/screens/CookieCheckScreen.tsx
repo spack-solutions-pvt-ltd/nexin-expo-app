@@ -16,6 +16,7 @@ const local = createApiClient({
   clientToken: CLIENT_TOKEN,
   getAccessToken: () => null,
   getRefreshToken: () => null,
+  getSessionId: () => 0,
   saveTokens: async () => undefined,
   onSessionExpired: async () => undefined,
 });

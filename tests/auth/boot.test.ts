@@ -122,6 +122,7 @@ describe('checkSession', () => {
       clientToken: 't',
       getAccessToken: () => store.getState().tokens?.accessToken ?? null,
       getRefreshToken: () => store.getState().tokens?.refreshToken ?? null,
+      getSessionId: () => store.getState().sessionId,
       saveTokens: tokens => store.getState().updateTokens(tokens),
       onSessionExpired: () => store.getState().signOut(),
       refreshClient: createAxios({

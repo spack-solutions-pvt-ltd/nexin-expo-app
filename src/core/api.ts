@@ -113,11 +113,15 @@ declare module 'axios' {
   }
 }
 
+export const API_TIMEOUT_MS = 20_000;
+
 export type AuthDeps = {
   clientToken: string;
   refreshUrl: string;
   getAccessToken: () => string | null;
   getRefreshToken: () => string | null;
+  // Changes on every sign-in and sign-out, never on a token refresh.
+  getSessionId: () => number;
   saveTokens: (tokens: Tokens) => void | Promise<void>;
   onSessionExpired: () => void | Promise<void>;
   refreshClient?: AxiosInstance;
@@ -126,6 +130,7 @@ export type AuthDeps = {
 type RetryConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
   _sentToken?: string | null;
+  _sessionId?: number;
 };
 
 export function readTokens(body: unknown): Tokens | null {
@@ -150,12 +155,14 @@ function setAuthHeader(config: InternalAxiosRequestConfig, token: string | null)
 
 export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
   const refreshClient =
-    deps.refreshClient ?? createAxios({ timeout: 20_000, withCredentials: true });
-  let refreshing: Promise<string> | null = null;
+    deps.refreshClient ?? createAxios({ timeout: API_TIMEOUT_MS, withCredentials: true });
+  let refreshing: { sessionId: number; promise: Promise<void> } | null = null;
 
-  async function refresh(): Promise<string> {
+  // A result that lands after a sign-out or a new sign-in belongs to the old session: drop it.
+  async function refresh(sessionId: number): Promise<void> {
     const refreshToken = deps.getRefreshToken();
     if (!refreshToken) throw new Error('No refresh token');
+    const current = () => deps.getSessionId() === sessionId;
     try {
       const res = await refreshClient.post(
         deps.refreshUrl,
@@ -164,11 +171,12 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
       );
       const tokens = readTokens(res.data);
       if (!tokens) throw new Error('Refresh response had no tokens');
-      await deps.saveTokens(tokens);
-      return tokens.accessToken;
+      if (current()) await deps.saveTokens(tokens);
     } catch (error) {
       const status = statusOf(error);
-      if (endsSession(error)) {
+      if (!current()) {
+        log.warn('refresh finished after the session changed; ignored', { status });
+      } else if (endsSession(error)) {
         log.warn('refresh rejected; ending session', { status });
         await deps.onSessionExpired();
       } else {
@@ -181,6 +189,7 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
   client.interceptors.request.use((config: RetryConfig) => {
     const token = config.authToken !== undefined ? config.authToken : deps.getAccessToken();
     config._sentToken = token;
+    config._sessionId = deps.getSessionId();
     setAuthHeader(config, token);
     const headers = AxiosHeaders.from(config.headers);
     headers.set('x-client-token', deps.clientToken);
@@ -190,11 +199,14 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
 
   client.interceptors.response.use(undefined, async (error: AxiosError) => {
     const config = error.config as RetryConfig | undefined;
+    const sessionId = deps.getSessionId();
     if (
       !config ||
       error.response?.status !== 401 ||
       config._retry ||
       config.authToken !== undefined ||
+      // Sent by a session that has since ended: never refresh or replay it with another login.
+      config._sessionId !== sessionId ||
       !deps.getRefreshToken()
     ) {
       throw toApiError(error);
@@ -203,26 +215,27 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
 
     // Another request already refreshed after this one was sent: just replay.
     const current = deps.getAccessToken();
-    if (current && current !== config._sentToken && !refreshing) {
+    if (current && current !== config._sentToken && refreshing?.sessionId !== sessionId) {
       return client.request(config);
     }
 
-    if (!refreshing) {
-      refreshing = refresh().finally(() => {
-        refreshing = null;
+    if (refreshing?.sessionId !== sessionId) {
+      const promise: Promise<void> = refresh(sessionId).finally(() => {
+        if (refreshing?.promise === promise) refreshing = null;
       });
+      refreshing = { sessionId, promise };
     }
     try {
-      await refreshing;
+      await refreshing.promise;
     } catch (refreshError) {
       // A temporary refresh failure surfaces as itself, so callers retry instead of signing out.
-      throw endsSession(refreshError) ? toApiError(error) : refreshError;
+      if (deps.getSessionId() !== sessionId || endsSession(refreshError)) throw toApiError(error);
+      throw refreshError;
     }
+    if (deps.getSessionId() !== sessionId) throw toApiError(error);
     return client.request(config);
   });
 }
-
-export const API_TIMEOUT_MS = 20_000;
 
 export type ApiClientOptions = Omit<AuthDeps, 'refreshUrl'> & {
   baseURL: string;
@@ -244,6 +257,7 @@ export const api = createApiClient({
   clientToken: env.CLIENT_TOKEN,
   getAccessToken: () => sessionStore.getState().tokens?.accessToken ?? null,
   getRefreshToken: () => sessionStore.getState().tokens?.refreshToken ?? null,
+  getSessionId: () => sessionStore.getState().sessionId,
   saveTokens: tokens => sessionStore.getState().updateTokens(tokens),
   onSessionExpired: () => sessionStore.getState().signOut(),
 });

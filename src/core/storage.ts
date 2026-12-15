@@ -25,6 +25,8 @@ export const KV_KEYS = {
   setupDoneFor: 'setup_done_for',
   setupProgress: 'setup_progress',
   sessionLimits: 'session_limits',
+  // Set when a token write or delete failed; the next launch wipes the stored login.
+  tokensUnsafe: 'tokens_unsafe',
 } as const;
 export type KvKey = (typeof KV_KEYS)[keyof typeof KV_KEYS];
 

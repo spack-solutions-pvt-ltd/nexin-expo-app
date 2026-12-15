@@ -36,6 +36,7 @@ function setup(opts: {
 }) {
   let access: string | null = 'old-access';
   let refreshToken: string | null = 'old-refresh';
+  let sessionId = 1;
   const seen: { url?: string; auth?: string; clientToken?: string }[] = [];
   const onSessionExpired = jest.fn(() => {
     access = null;
@@ -47,6 +48,7 @@ function setup(opts: {
     clientToken: 'tenant-1',
     getAccessToken: () => access,
     getRefreshToken: () => refreshToken,
+    getSessionId: () => sessionId,
     saveTokens: t => {
       access = t.accessToken;
       refreshToken = t.refreshToken;
@@ -63,7 +65,20 @@ function setup(opts: {
     return response(config, 200, { data: { url: config.url } });
   };
 
-  return { client, seen, onSessionExpired, tokens: () => ({ access, refreshToken }) };
+  // What signOut and signIn do to the store: new tokens (or none) under a new session id.
+  const switchSession = (next: { access: string; refreshToken: string } | null) => {
+    access = next?.access ?? null;
+    refreshToken = next?.refreshToken ?? null;
+    sessionId++;
+  };
+
+  return {
+    client,
+    seen,
+    onSessionExpired,
+    switchSession,
+    tokens: () => ({ access, refreshToken }),
+  };
 }
 
 describe('401 refresh queue', () => {
@@ -111,6 +126,104 @@ describe('401 refresh queue', () => {
     lateB.resolve();
     await b;
     expect(refreshAdapter).toHaveBeenCalledTimes(1);
+  });
+
+  it('logout during a refresh: the new tokens are dropped and nothing is replayed', async () => {
+    const gate = deferred();
+    const refreshAdapter: AxiosAdapter = async config => {
+      await gate.promise;
+      return response(config, 200, { accessToken: 'new-access', refreshToken: 'new-refresh' });
+    };
+    const { client, seen, switchSession, tokens, onSessionExpired } = setup({ refreshAdapter });
+
+    const call = client.get('/a');
+    await new Promise(r => setTimeout(r, 10));
+    switchSession(null);
+    gate.resolve();
+
+    await expect(call).rejects.toMatchObject({ kind: 'http', status: 401 });
+    expect(tokens()).toEqual({ access: null, refreshToken: null });
+    expect(seen).toHaveLength(1);
+    expect(onSessionExpired).not.toHaveBeenCalled();
+  });
+
+  it("new login during a refresh: the old refresh never overwrites the new user's tokens", async () => {
+    const gate = deferred();
+    const refreshAdapter: AxiosAdapter = async config => {
+      await gate.promise;
+      return response(config, 200, { accessToken: 'new-access', refreshToken: 'new-refresh' });
+    };
+    const { client, seen, switchSession, tokens } = setup({ refreshAdapter });
+
+    const call = client.get('/a');
+    await new Promise(r => setTimeout(r, 10));
+    switchSession({ access: 'user2-access', refreshToken: 'user2-refresh' });
+    gate.resolve();
+
+    await expect(call).rejects.toMatchObject({ status: 401 });
+    expect(tokens()).toEqual({ access: 'user2-access', refreshToken: 'user2-refresh' });
+    // The old request was not replayed with the new user's token.
+    expect(seen.map(s => s.auth)).toEqual(['Bearer old-access']);
+  });
+
+  it('a refresh 401 that lands after a new login does not sign the new user out', async () => {
+    const gate = deferred();
+    const refreshAdapter: AxiosAdapter = async config => {
+      await gate.promise;
+      return fail(config, 401);
+    };
+    const { client, switchSession, onSessionExpired, tokens } = setup({ refreshAdapter });
+
+    const call = client.get('/a');
+    await new Promise(r => setTimeout(r, 10));
+    switchSession({ access: 'user2-access', refreshToken: 'user2-refresh' });
+    gate.resolve();
+
+    await expect(call).rejects.toMatchObject({ status: 401 });
+    expect(onSessionExpired).not.toHaveBeenCalled();
+    expect(tokens().access).toBe('user2-access');
+  });
+
+  it('a 401 sent by an earlier session never refreshes or replays', async () => {
+    const late = deferred();
+    const refreshAdapter = jest.fn<ReturnType<AxiosAdapter>, Parameters<AxiosAdapter>>();
+    const { client, seen, switchSession } = setup({
+      refreshAdapter,
+      serverDelay: async url => {
+        if (url === '/a') await late.promise;
+      },
+    });
+
+    const call = client.get('/a');
+    await new Promise(r => setTimeout(r, 10));
+    switchSession({ access: 'user2-access', refreshToken: 'user2-refresh' });
+    late.resolve();
+
+    await expect(call).rejects.toMatchObject({ status: 401 });
+    expect(refreshAdapter).not.toHaveBeenCalled();
+    expect(seen).toHaveLength(1);
+  });
+
+  it("a second session gets its own refresh, not the first session's", async () => {
+    const first = deferred();
+    let calls = 0;
+    const refreshAdapter: AxiosAdapter = async config => {
+      calls++;
+      if (calls === 1) await first.promise;
+      return response(config, 200, { accessToken: 'new-access', refreshToken: 'new-refresh' });
+    };
+    const { client, switchSession } = setup({ refreshAdapter });
+
+    const old = client.get('/old');
+    await new Promise(r => setTimeout(r, 10));
+    switchSession({ access: 'user2-access', refreshToken: 'user2-refresh' });
+
+    const res = await client.get('/b');
+    expect(res.data.data.url).toBe('/b');
+    expect(calls).toBe(2);
+
+    first.resolve();
+    await expect(old).rejects.toMatchObject({ status: 401 });
   });
 
   it('a request that never reaches the server rejects as a network error', async () => {
