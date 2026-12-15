@@ -119,10 +119,8 @@ export const CONNECTOR_MEANING = {
   suspendedEvse: 'Charging is paused by the charging station.',
   finishing: 'Session has ended, but the connector is not yet available.',
   reserved: 'Connector is reserved for another user.',
-  engaged: 'Connector is in use by another vehicle.',
   unavailable: 'Connector is temporarily disabled or under maintenance.',
   faulted: 'Connector has a technical fault.',
-  powerLoss: 'Connector has lost its power supply.',
   offline: 'Connector is offline and not reporting.',
   unknown: "Connector status isn't known right now.",
 } as const satisfies Record<ConnectorState, string>;
@@ -135,10 +133,8 @@ export const CONNECTOR_LEGEND = [
   { status: 'SuspendedEV', description: 'Paused by vehicle' },
   { status: 'SuspendedEVSE', description: 'Paused by charger' },
   { status: 'Finishing', description: 'Ending, not free yet' },
-  { status: 'Engaged', description: 'In use' },
   { status: 'Unavailable', description: 'Disabled for now' },
   { status: 'Faulted', description: 'Technical fault' },
-  { status: 'PowerLoss', description: 'No power supply' },
 ] as const;
 
 export const STATION_LEGEND = [
@@ -151,7 +147,7 @@ export const STATION_LEGEND = [
 // How to read the connector count on station cards.
 export const COUNT_LEGEND = [
   { title: '2/4 Free', description: '2 of 4 connectors free', tone: 'free' },
-  { title: '4/4 Engaged', description: 'All 4 connectors in use', tone: 'engaged' },
+  { title: '0/4 Free', description: 'All 4 connectors in use', tone: 'none' },
 ] as const;
 
 export const ACCESS_LEGEND = {

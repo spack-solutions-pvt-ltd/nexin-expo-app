@@ -86,7 +86,7 @@ const StatusInfoSheet = ({ open, onClose }: StatusInfoSheetProps) => {
                 <LegendRow
                   title={item.title}
                   body={item.description}
-                  titleColor={item.tone === 'free' ? t.colors.successText : t.colors.accentText}
+                  titleColor={item.tone === 'free' ? t.colors.successText : t.colors.textSecondary}
                 />
               </View>
             ))

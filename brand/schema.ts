@@ -55,10 +55,8 @@ export const CONNECTOR_STATES = [
   'suspendedEvse',
   'finishing',
   'reserved',
-  'engaged',
   'unavailable',
   'faulted',
-  'powerLoss',
   'offline',
   'unknown',
 ] as const;
@@ -75,10 +73,8 @@ const DEFAULT_CONNECTOR_STATUS_COLORS: Record<ConnectorState, { main: string; ti
   suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
   finishing: { main: '#16A34A', tint: '#22C55E' },
   reserved: { main: '#F59E0B', tint: '#F59E0B' },
-  engaged: { main: '#2563EB', tint: '#3B82F6' },
   unavailable: { main: '#9CA3AF', tint: '#9CA3AF' },
   faulted: { main: '#9CA3AF', tint: '#9CA3AF' },
-  powerLoss: { main: '#EAB308', tint: '#FACC15' },
   offline: { main: '#D32F2F', tint: '#D32F2F' },
   unknown: { main: '#9CA3AF', tint: '#9CA3AF' },
 };

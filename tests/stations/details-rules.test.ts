@@ -25,11 +25,9 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#EAB308', '#FACC15'],
     ['Finishing', 'finishing', 'Finishing', '#16A34A', '#22C55E'],
     ['Reserved', 'reserved', 'Reserved', '#F59E0B', '#F59E0B'],
-    ['Engaged', 'engaged', 'Engaged', '#2563EB', '#3B82F6'],
     ['Unavailable', 'unavailable', 'Unavailable', '#9CA3AF', '#9CA3AF'],
     ['Faulted', 'faulted', 'Faulted', '#9CA3AF', '#9CA3AF'],
     ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#9CA3AF', '#9CA3AF'],
-    ['PowerLoss', 'powerLoss', 'Power Loss', '#EAB308', '#FACC15'],
     ['Offline', 'offline', 'Offline', '#D32F2F', '#D32F2F'],
   ])('%s -> %s "%s"', (raw, state, label, main, tint) => {
     const status = toConnectorStatus(raw);
@@ -53,9 +51,8 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     expect(statusInk('available')).toBe('successText');
     expect(statusInk('charging')).toBe('accentText');
     expect(statusInk('finishing')).toBe('successText');
-    expect(statusInk('engaged')).toBe('accentText');
     expect(statusInk('preparing')).toBe('accentText');
-    for (const s of ['suspendedEv', 'suspendedEvse', 'powerLoss'] as const) {
+    for (const s of ['suspendedEv', 'suspendedEvse'] as const) {
       expect(statusInk(s)).toBe('caution');
     }
     expect(statusInk('reserved')).toBe('warningText');
@@ -71,6 +68,9 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 
   it('unknown codes show their raw text in the unknown grey, never crash', () => {
     expect(toConnectorStatus('Exploded')).toEqual({ state: 'unknown', label: 'Exploded' });
+    // Engaged and Power Loss are no longer app states.
+    expect(toConnectorStatus('Engaged')).toEqual({ state: 'unknown', label: 'Engaged' });
+    expect(toConnectorStatus('PowerLoss')).toEqual({ state: 'unknown', label: 'PowerLoss' });
     expect(toConnectorStatus(null)).toEqual({ state: 'unknown', label: 'Unknown' });
     expect(colors.status.connector.unknown).toEqual({ main: '#9CA3AF', tint: '#9CA3AF' });
   });

@@ -15,10 +15,8 @@ const OCPP: Record<string, ConnectorStatus> = {
   suspendedevse: { state: 'suspendedEvse', label: 'Suspended EVSE' },
   finishing: { state: 'finishing', label: 'Finishing' },
   reserved: { state: 'reserved', label: 'Reserved' },
-  engaged: { state: 'engaged', label: 'Engaged' },
   unavailable: { state: 'unavailable', label: 'Unavailable' },
   faulted: { state: 'faulted', label: 'Faulted' },
-  powerloss: { state: 'powerLoss', label: 'Power Loss' },
 };
 
 // No heartbeat; the old app showed "Unavailable" here.
@@ -56,14 +54,12 @@ const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
   charging: 'accentText',
   finishing: 'successText',
-  engaged: 'accentText',
   preparing: 'accentText',
   suspendedEv: 'caution',
   suspendedEvse: 'caution',
   reserved: 'warningText',
   unavailable: 'textSecondary',
   faulted: 'textSecondary',
-  powerLoss: 'caution',
   offline: 'dangerText',
   unknown: 'textSecondary',
 };
@@ -73,14 +69,12 @@ export function statusInk(state: ConnectorState): StatusInk {
 }
 
 export function isOutOfService(state: ConnectorState): boolean {
-  return (
-    state === 'unavailable' || state === 'faulted' || state === 'powerLoss' || state === 'offline'
-  );
+  return state === 'unavailable' || state === 'faulted' || state === 'offline';
 }
 
 // Shown solid (not faded) in the "Connectors free" grid, so a broken connector stands out.
 export function solidInGrid(state: ConnectorState): boolean {
-  return state === 'unavailable' || state === 'faulted' || state === 'powerLoss';
+  return state === 'unavailable' || state === 'faulted';
 }
 
 // Same rule as the old app.

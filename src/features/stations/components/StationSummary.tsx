@@ -127,7 +127,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             ]}
           >
             {connectors.map(connector => {
-              // Unavailable (grey), Faulted and Power Loss (yellow) show solid, like their cards.
+              // Unavailable and Faulted (grey) show solid, like their cards.
               const color = t.colors.status.connector[connector.state].main;
               const lit =
                 solidInGrid(connector.state) ||

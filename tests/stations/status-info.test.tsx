@@ -23,15 +23,15 @@ describe('StatusInfoSheet', () => {
       'Suspended EV',
       'Suspended EVSE',
       'Finishing',
-      'Engaged',
       'Unavailable',
       'Faulted',
-      'Power Loss',
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    expect(screen.queryByText('Reserved')).toBeNull();
-    expect(screen.getByLabelText('Power Loss. No power supply')).toBeTruthy();
+    for (const label of ['Engaged', 'Power Loss', 'Reserved']) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
+    expect(screen.getByLabelText('Faulted. Technical fault')).toBeTruthy();
   });
 
   it('the Station tab lists the station statuses', async () => {
@@ -42,7 +42,7 @@ describe('StatusInfoSheet', () => {
       expect(await screen.findByText(label)).toBeTruthy();
     }
     expect(screen.getByLabelText('2/4 Free. 2 of 4 connectors free')).toBeTruthy();
-    expect(screen.getByLabelText('4/4 Engaged. All 4 connectors in use')).toBeTruthy();
+    expect(screen.getByLabelText('0/4 Free. All 4 connectors in use')).toBeTruthy();
     expect(screen.queryByText('Reserved')).toBeNull();
     expect(screen.queryByText('Out of Service')).toBeNull();
   });
