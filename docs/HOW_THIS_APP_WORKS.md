@@ -46,7 +46,7 @@ features/<name>/
   types/<name>.types.ts       types for API data (DTOs) and for the app (models)
   constants/<name>.constants.ts   copy, timeouts, lengths, route hrefs
   utils/<topic>.ts            pure rules with no React, e.g. auth/utils/contact.ts
-  screens/XScreen.tsx         UI only. Calls a hook, renders
+  screens/XScreen.tsx         UI; data and logic come from a hook, simple UI state may stay
   components/X.tsx            UI pieces used only by this feature
   index.ts                    the only file other folders may import from
 ```

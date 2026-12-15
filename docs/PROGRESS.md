@@ -1122,3 +1122,52 @@ session top bar and footer, resume bar (one and several sessions); wallet balanc
 cards, wallet history grouped rows; history session cards and invoice rows; profile rows;
 vehicle cards and the add-vehicle option grid; login/OTP art, onboarding progress; setup
 stepper, permission cards, terms checkbox; notification cards and filter chips.
+
+## Simplify audit, phases 0-2 (branch `feature/fixes`, 2026-12-15)
+
+An audit of the whole codebase found the screens already small (largest real screen 235 lines)
+and most hooks doing real work. The fixes below are the ones with a clear maintainability gain;
+nothing the user sees or any API call changed. Charging session, sockets, polling, auth,
+payments and `useRequest` were left alone on purpose.
+
+**Phase 0, baseline**
+
+- 4687c6e: the uncommitted UI work (compact cards, square status dots, keyboard handling,
+  Charging Summary redesign) kept as its own commit.
+- 08a2b04: `tests/core/api-url.test.ts` failed twice since 5f3c163 moved `development` to a
+  devtunnel host. The test now reads the host from `brand/env.ts` and checks only the `/v1`
+  rule. OPEN_QUESTIONS #3 note updated.
+
+**Phase 1, cleanup**
+
+- cbacca6: removed the `console.log` of the locations response (it broke lint).
+- e6fa891: the OTP screen's "your number / your email" fallback moved into `OTP_COPY`.
+- 09504bc: `usePinCard` called no hooks, so it became a plain helper in `useMapScreen.ts`, its
+  only caller. Removed the pin-press debug log, the unused `ACCESS_INK` and the unused
+  `SOCKET_EVENTS` re-export.
+
+**Phase 2, duplication**
+
+- 6b76e46: `useRefresh` in `src/core/request.ts` replaces the pull-to-refresh state copied into
+  seven hooks (stations list, favourites, station details, profile, history, wallet, my
+  vehicles). Four of the copies left the spinner on if the reload threw. Test:
+  `tests/core/pull-refresh.test.ts`.
+- 1ffdda0: Edit Profile and Add Money used `AppPageHeader` instead of a hand-built copy; a
+  `large` prop keeps their bigger title.
+- 233287a and the rules commit: AGENTS.md updated (hooks only when they earn it, single-use
+  helpers stay with their caller, kit components only for a shared need, no client values in
+  tests, a "Keep it simple" section, memo guidance with React Compiler on).
+
+**Deviations / not done**: the `loading / failed / errorMessage` lines are still repeated in
+about ten hooks, because two of the copies sit in charging session hooks we may not touch.
+ReceiptRow, BreakdownRow and the EstimateCard rows look alike but differ in font, badge and
+ellipsis, so they were not merged. About 60 exports are used only in their own file; left as is.
+
+**Next (not started)**: Phase 3, verify which files React Compiler compiles, then remove the
+memo it makes redundant; Phase 4, `useRequest` loader API and the charging session hooks,
+only after more tests.
+
+**Verified**: tsc, expo lint (0 problems), jest (98 suites, 883 tests) after each phase. The
+iOS simulator showed Charging Summary, Edit Profile and Add Money unchanged.
+To test on a device: map pin card; pull-to-refresh on Stations, Favourites, Station Details,
+Profile, History, Wallet and My Vehicles.
