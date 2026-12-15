@@ -67,6 +67,13 @@ export function statusOf(error: unknown): number | undefined {
   return undefined;
 }
 
+// A 4xx means the session is invalid or revoked (BLUEPRINT "401 refresh"). Network errors,
+// timeouts, 5xx, 408 and 429 are temporary, so the session stays.
+export const endsSession = (error: unknown): boolean => {
+  const status = statusOf(error);
+  return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+};
+
 export type Envelope<T> = {
   success?: boolean;
   message?: string;
@@ -160,14 +167,14 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
       await deps.saveTokens(tokens);
       return tokens.accessToken;
     } catch (error) {
-      const status = (error as AxiosError).response?.status;
-      if (status !== undefined && status >= 400 && status < 500) {
+      const status = statusOf(error);
+      if (endsSession(error)) {
         log.warn('refresh rejected; ending session', { status });
         await deps.onSessionExpired();
       } else {
         log.warn('refresh failed; keeping session', { status });
       }
-      throw error;
+      throw toApiError(error);
     }
   }
 
@@ -207,8 +214,9 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
     }
     try {
       await refreshing;
-    } catch {
-      throw toApiError(error);
+    } catch (refreshError) {
+      // A temporary refresh failure surfaces as itself, so callers retry instead of signing out.
+      throw endsSession(refreshError) ? toApiError(error) : refreshError;
     }
     return client.request(config);
   });

@@ -5,7 +5,7 @@ import type { StoreApi } from 'zustand';
 
 import { fleetApi } from '@/features/fleet';
 
-import { statusOf } from '@/core/api';
+import { endsSession } from '@/core/api';
 import { APP_ENV } from '@/core/config';
 import { log } from '@/core/log';
 import { checkPermission } from '@/core/permissions';
@@ -141,11 +141,7 @@ export async function restoreSession(): Promise<void> {
 }
 
 export function classifySessionError(error: unknown): 'expired' | 'retryable' {
-  const status = statusOf(error);
-  if (status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429) {
-    return 'expired';
-  }
-  return 'retryable';
+  return endsSession(error) ? 'expired' : 'retryable';
 }
 
 export const bootTimeoutError = (): Error =>

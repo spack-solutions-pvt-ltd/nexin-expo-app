@@ -128,10 +128,33 @@ describe('401 refresh queue', () => {
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
   });
 
-  it('refresh 5xx or network failure keeps the session', async () => {
-    const refreshAdapter: AxiosAdapter = async config => fail(config, 503);
-    const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
+  it.each([403, 404, 422])('refresh %i also ends the session', async status => {
+    const refreshAdapter: AxiosAdapter = async config => fail(config, status);
+    const { client, onSessionExpired } = setup({ refreshAdapter });
     await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status: 401 });
+    expect(onSessionExpired).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([500, 503, 408, 429])(
+    'refresh %i keeps the session and rejects with the refresh error, not the 401',
+    async status => {
+      const refreshAdapter: AxiosAdapter = async config => fail(config, status);
+      const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
+      await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status });
+      expect(onSessionExpired).not.toHaveBeenCalled();
+      expect(tokens().refreshToken).toBe('old-refresh');
+    },
+  );
+
+  it.each([
+    ['ERR_NETWORK', 'network'],
+    ['ECONNABORTED', 'timeout'],
+  ])('refresh %s keeps the session and rejects as %s', async (code, kind) => {
+    const refreshAdapter: AxiosAdapter = async config => {
+      throw new AxiosError('no answer', code, config);
+    };
+    const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
+    await expect(client.get('/a')).rejects.toMatchObject({ kind });
     expect(onSessionExpired).not.toHaveBeenCalled();
     expect(tokens().refreshToken).toBe('old-refresh');
   });

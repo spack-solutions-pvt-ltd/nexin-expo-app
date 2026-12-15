@@ -1,4 +1,11 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import {
+  AxiosError,
+  AxiosHeaders,
+  create as createAxios,
+  type InternalAxiosRequestConfig,
+} from 'axios';
+
+import { createApiClient } from '@/core/api';
 
 import { createSessionStore } from '@/core/session';
 import type { SecureStorage } from '@/core/storage';
@@ -19,6 +26,16 @@ function httpError(status: number) {
     statusText: '',
     headers: {},
     config: { headers },
+    data: {},
+  });
+}
+
+function httpErrorFor(config: InternalAxiosRequestConfig, status: number) {
+  return new AxiosError('http', 'ERR', config, undefined, {
+    status,
+    statusText: '',
+    headers: {},
+    config,
     data: {},
   });
 }
@@ -94,6 +111,31 @@ describe('checkSession', () => {
     const l = loaders();
     l.loadUser.mockRejectedValue(httpError(500));
     const store = await storeIn('consumer');
+    await expect(checkSession(l, 1000, store)).resolves.toBe('error');
+    expect(store.getState().mode).toBe('consumer');
+  });
+
+  it('an expired access token whose refresh hits a 503 -> error, session kept', async () => {
+    const store = await storeIn('consumer');
+    const client = createApiClient({
+      baseURL: 'https://api.test/v1',
+      clientToken: 't',
+      getAccessToken: () => store.getState().tokens?.accessToken ?? null,
+      getRefreshToken: () => store.getState().tokens?.refreshToken ?? null,
+      saveTokens: tokens => store.getState().updateTokens(tokens),
+      onSessionExpired: () => store.getState().signOut(),
+      refreshClient: createAxios({
+        adapter: async config => {
+          throw httpErrorFor(config, 503);
+        },
+      }),
+    });
+    client.defaults.adapter = async config => {
+      throw httpErrorFor(config, 401);
+    };
+    const l = loaders();
+    l.loadUser.mockImplementation(() => client.get('/auth/user-by-token'));
+
     await expect(checkSession(l, 1000, store)).resolves.toBe('error');
     expect(store.getState().mode).toBe('consumer');
   });
