@@ -1171,3 +1171,36 @@ only after more tests.
 iOS simulator showed Charging Summary, Edit Profile and Add Money unchanged.
 To test on a device: map pin card; pull-to-refresh on Stations, Favourites, Station Details,
 Profile, History, Wallet and My Vehicles.
+
+## Auth hardening, steps A, B and D (branch `feature/fixes`, 2026-12-15)
+
+From the auth audit. API contracts, UI and the consumer and fleet flows are unchanged.
+
+- 53ebc2c (A): a refresh that failed with a network error, timeout, 5xx, 408 or 429 rejected
+  with the original 401, so boot and the start route signed the user out. The interceptor now
+  rejects with the refresh error. One `endsSession` rule in `src/core/api.ts` serves the
+  interceptor and `classifySessionError`; refresh 408/429 no longer end the session.
+- def76ea (B): `sessionId` in the session store changes on sign-in and sign-out. A refresh
+  result, a refresh 4xx and any replay apply only to the session that started them; each
+  session gets its own refresh. Token writes run in call order. A failed SecureStore write or
+  delete sets `tokens_unsafe` in kv and the next launch wipes the stored login; half a stored
+  pair is removed. The refresh client uses `API_TIMEOUT_MS`.
+- 7ce1240 (D): `OTP_ERROR_COPY` for a wrong code, too many attempts, no connection and other
+  failures. Only a wrong code clears the boxes.
+- 42024ec (D): the boot error screen stays, with a spinner, while a retry runs, and extra taps
+  are ignored. Removed the dead catch in `useLogoutConfirm`.
+- Docs: OPEN_QUESTIONS #8 path fixed; #53 cookies, #54 refresh-token revocation on logout, #55
+  push token on logout.
+
+**Not done (step C, waiting on a decision)**: the iOS Keychain keeps tokens after an uninstall,
+while MMKV (and so `tokens_unsafe`) does not, so a reinstall signs straight back in. Android
+has `allowBackup="true"` and no SecureStore backup rules.
+
+**Verified**: tsc, expo lint (0 problems) and jest after each step; 914 tests at the end.
+New tests: `tests/core/refresh.test.ts` (temporary refresh failures, logout or new login during
+a refresh, an old session's 401, a second session's own refresh), `tests/core/session.test.ts`
+(session id, write order, failed deletes and saves, half pairs), `tests/auth/boot.test.ts`
+(boot with a refresh 503), `tests/auth/otp-code.test.ts`, `tests/auth/boot-error.test.tsx`.
+To test on a device: sign in, expire the access token on the server, open the app offline and
+online; log out while a screen is loading; OTP with a wrong code, airplane mode and repeated
+attempts; boot with the backend down, then Try Again.
