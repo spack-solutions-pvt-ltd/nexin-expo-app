@@ -5,20 +5,19 @@ import type MapView from 'react-native-maps';
 import type { MapPressEvent } from 'react-native-maps';
 
 import { brand } from '@/core/config';
-import { log } from '@/core/log';
 import { haptics } from '@/shared/utils/haptics';
 
 import { openStationDirections } from './useDirections';
 import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
-import { usePinCard } from './usePinCard';
 import { useStationFilters } from './useStationFilters';
 import { useUserLocation } from './useUserLocation';
 import { MAP_COPY, MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationFilters, StationPin } from '../types/stations.types';
 import { countActiveFilters } from '../utils/filters';
-import { regionAround } from '../utils/geo';
-import { prefetchStation, toStationSeed } from '../utils/stationCache';
+import { distanceKm, regionAround } from '../utils/geo';
+import { peekStation, prefetchStation, toStationSeed } from '../utils/stationCache';
+import { pinToCard, toStationCard } from '../utils/stationCard';
 
 const { lat, lng, latDelta, lngDelta } = brand.defaultRegion;
 
@@ -32,6 +31,13 @@ export const DEFAULT_REGION: MapRegion = {
 const PAN_DURATION_MS = 350;
 // How long the map waits for a first fix before opening on the brand's region.
 export const LOCATION_WAIT_MS = 4000;
+
+const pinCardFor = (pin: StationPin | null, from: Coordinates | null) => {
+  if (!pin) return null;
+  const distance = from ? distanceKm(from, pin) : null;
+  const cached = peekStation(pin.id);
+  return cached?.full ? toStationCard(cached.station, distance) : pinToCard(pin, distance);
+};
 
 export const useMapScreen = () => {
   const mapRef = useRef<MapView>(null);
@@ -61,7 +67,8 @@ export const useMapScreen = () => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
-  const pinCard = usePinCard(pressedPin, location);
+  // A pin outside the nearby list shows its own data, or cached details; no call on press.
+  const pinCard = pinCardFor(pressedPin, location);
 
   const initialRegion = { ...DEFAULT_REGION, ...location };
 
@@ -90,13 +97,6 @@ export const useMapScreen = () => {
     setSelectedId(pin.id);
     const nearbyCard = stations.nearby.find(station => station.id === pin.id);
     setPressedPin(nearbyCard ? null : pin);
-
-    // TODO(debug): remove before commit.
-    log.debug('[map] pin pressed', {
-      pin,
-      source: nearbyCard ? 'nearby list (no new call)' : 'pin data (no new call)',
-      card: nearbyCard ?? null,
-    });
   };
 
   const onClusterPress = (clusterId: number, coordinate: Coordinates) => {
