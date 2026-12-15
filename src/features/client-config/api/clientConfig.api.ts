@@ -47,7 +47,6 @@ export const toClientConfig = (dto: ClientInfoDto, brand: BrandConfig): ClientCo
   return {
     clientId: id(d.clientId),
     brandName: text(d.brandName) ?? fb.brandName,
-    // Inline base64 first: media.url is a signed link that expires.
     logoUri:
       (base64?.startsWith('data:image/') ? base64 : null) ??
       webUrl(dto.media?.url) ??

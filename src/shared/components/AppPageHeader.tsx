@@ -17,11 +17,20 @@ export type AppPageHeaderProps = {
   fallbackHref: Href;
   // Replaces plain back, e.g. stepping back through the wizard.
   onBack?: () => void;
+  // A bigger title for form screens that open on their own.
+  large?: boolean;
 };
 
-const AppPageHeader = ({ title, subtitle, eyebrow, fallbackHref, onBack }: AppPageHeaderProps) => {
+const AppPageHeader = ({
+  title,
+  subtitle,
+  eyebrow,
+  fallbackHref,
+  onBack,
+  large = false,
+}: AppPageHeaderProps) => {
   return (
-    <Animated.View entering={riseIn(0)} style={styles.header}>
+    <Animated.View entering={riseIn(0)} style={large ? styles.large : styles.header}>
       <View style={styles.row}>
         <AppBackButton fallbackHref={fallbackHref} onPress={onBack} hardwareBack={!!onBack} />
       </View>
@@ -31,7 +40,7 @@ const AppPageHeader = ({ title, subtitle, eyebrow, fallbackHref, onBack }: AppPa
             {eyebrow}
           </AppText>
         ) : null}
-        <AppText variant="title3" accessibilityRole="header">
+        <AppText variant={large ? 'title2' : 'title3'} accessibilityRole="header">
           {title}
         </AppText>
         {subtitle ? (
@@ -48,6 +57,7 @@ export default AppPageHeader;
 
 const styles = StyleSheet.create({
   header: { gap: space[3] },
+  large: { gap: space[4] },
   titles: { gap: space.half },
   row: {
     flexDirection: 'row',

@@ -1,16 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { FileText, Mail, Phone, Save, User } from 'lucide-react-native';
-import Animated from 'react-native-reanimated';
 
-import {
-  AppBackButton,
-  AppButton,
-  AppDialog,
-  AppFormInput,
-  AppScreen,
-  AppText,
-} from '@/shared/components';
+import { AppButton, AppDialog, AppFormInput, AppPageHeader, AppScreen } from '@/shared/components';
 
 import ContactAction from '../components/ContactAction';
 import EditSection from '../components/EditSection';
@@ -18,8 +10,6 @@ import OtpSheet from '../components/OtpSheet';
 import SaveStatus from '../components/SaveStatus';
 
 import { space } from '@/shared/theme';
-
-import { riseIn } from '@/shared/utils/motion';
 
 import { EDIT_COPY, PROFILE_HREF } from '../constants/profile.constants';
 import { useEditProfile } from '../hooks/useEditProfile';
@@ -46,19 +36,12 @@ const EditProfileScreen = () => {
           </View>
         }
       >
-        <Animated.View entering={riseIn(0)} style={styles.header}>
-          <View style={styles.row}>
-            <AppBackButton fallbackHref={PROFILE_HREF.tab} />
-          </View>
-          <View style={styles.titles}>
-            <AppText variant="title2" accessibilityRole="header">
-              {EDIT_COPY.title}
-            </AppText>
-            <AppText variant="caption" tone="secondary">
-              {EDIT_COPY.subtitle}
-            </AppText>
-          </View>
-        </Animated.View>
+        <AppPageHeader
+          title={EDIT_COPY.title}
+          subtitle={EDIT_COPY.subtitle}
+          fallbackHref={PROFILE_HREF.tab}
+          large
+        />
 
         <EditSection title={EDIT_COPY.personal} step={1}>
           <AppFormInput
@@ -171,7 +154,4 @@ export default EditProfileScreen;
 const styles = StyleSheet.create({
   content: { gap: space[5], paddingTop: space[2] },
   footer: { gap: space[2] },
-  header: { gap: space[4] },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  titles: { gap: space.half },
 });

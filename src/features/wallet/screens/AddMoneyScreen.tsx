@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Lock } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import { AppBackButton, AppButton, AppScreen, AppText } from '@/shared/components';
+import { AppButton, AppPageHeader, AppScreen, AppText } from '@/shared/components';
 
 import AmountHero from '../components/AmountHero';
 import CouponBreakdown from '../components/CouponBreakdown';
@@ -49,19 +49,12 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
           />
         }
       >
-        <Animated.View entering={riseIn(0)} style={styles.top}>
-          <View style={styles.row}>
-            <AppBackButton fallbackHref={WALLET_HREF.tab} />
-          </View>
-          <View style={styles.titles}>
-            <AppText variant="title2" accessibilityRole="header">
-              {ADD_MONEY_COPY.title}
-            </AppText>
-            <AppText variant="caption" tone="secondary">
-              {ADD_MONEY_COPY.subtitle}
-            </AppText>
-          </View>
-        </Animated.View>
+        <AppPageHeader
+          title={ADD_MONEY_COPY.title}
+          subtitle={ADD_MONEY_COPY.subtitle}
+          fallbackHref={WALLET_HREF.tab}
+          large
+        />
 
         <Animated.View entering={riseIn(1)}>
           <AmountHero
@@ -126,17 +119,11 @@ const AddMoneyScreen = ({ initialAmount }: AddMoneyScreenProps) => {
 export default AddMoneyScreen;
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   overline: {
     textTransform: 'uppercase',
     letterSpacing: 1,
     paddingHorizontal: space[1],
   },
   content: { gap: space[5], paddingTop: space[2] },
-  top: { gap: space[4] },
-  titles: { gap: space.half },
   section: { gap: space[3] },
 });
