@@ -29,57 +29,83 @@ export type SessionState = {
 
 export type ServerLogout = (mode: SignedInMode, accessToken: string | null) => Promise<void>;
 
-const CONSUMER_KEYS: SecureKey[] = [SECURE_KEYS.accessToken, SECURE_KEYS.refreshToken];
-const FLEET_KEYS: SecureKey[] = [SECURE_KEYS.fleetToken, SECURE_KEYS.fleetRefreshToken];
-const ALL_KEYS: SecureKey[] = [...CONSUMER_KEYS, ...FLEET_KEYS];
+// Where each login's tokens live in SecureStore: [access token key, refresh token key].
+const TOKEN_KEYS: Record<SignedInMode, SecureKey[]> = {
+  consumer: [SECURE_KEYS.accessToken, SECURE_KEYS.refreshToken],
+  fleet: [SECURE_KEYS.fleetToken, SECURE_KEYS.fleetRefreshToken],
+};
+const ALL_TOKEN_KEYS = [...TOKEN_KEYS.consumer, ...TOKEN_KEYS.fleet];
 
-const keysFor = (mode: SignedInMode) => (mode === 'consumer' ? CONSUMER_KEYS : FLEET_KEYS);
-
-const signedOut = { status: 'ready', mode: 'none', tokens: null } as const;
-
-// The session in memory stays usable; the next launch starts signed out instead of
-// restoring a half-saved or signed-out login.
-const markTokensUnsafe = (reason: string, error?: unknown) => {
+// A SecureStore save or delete failed, so the phone may hold wrong tokens. The app keeps
+// working now; the next app start deletes them and starts signed out.
+const wipeOnNextStart = (reason: string, error?: unknown) => {
   kv.setBoolean(KV_KEYS.tokensUnsafe, true);
-  log.warn(
-    `stored tokens are unsafe: ${reason}`,
-    error === undefined ? undefined : { error: String(error) },
-  );
+  log.warn('stored tokens are unsafe', { reason, error: error && String(error) });
 };
 
-const removeTokens = async (storage: SecureStorage, keys: SecureKey[]): Promise<boolean> => {
+// Tries every key even if one fails. Returns true only if all were deleted.
+const deleteKeys = async (storage: SecureStorage, keys: SecureKey[]): Promise<boolean> => {
   const results = await Promise.allSettled(keys.map(key => storage.remove(key)));
   return results.every(result => result.status === 'fulfilled');
 };
 
 const saveTokens = async (storage: SecureStorage, mode: SignedInMode, tokens: Tokens) => {
-  const [accessKey, refreshKey] = keysFor(mode);
+  const [accessKey, refreshKey] = TOKEN_KEYS[mode];
   try {
     await storage.set(accessKey, tokens.accessToken);
     await storage.set(refreshKey, tokens.refreshToken);
   } catch (error) {
-    markTokensUnsafe('save failed', error);
-    await removeTokens(storage, keysFor(mode));
+    wipeOnNextStart('save failed', error);
+    await deleteKeys(storage, TOKEN_KEYS[mode]);
   }
 };
 
-const readTokens = async (storage: SecureStorage, mode: SignedInMode) => {
-  const [accessKey, refreshKey] = keysFor(mode);
+// Both tokens of a saved login, or null. Half a pair can't sign in, so it is deleted.
+const readSavedTokens = async (storage: SecureStorage, mode: SignedInMode) => {
+  const [accessKey, refreshKey] = TOKEN_KEYS[mode];
   const accessToken = await storage.get(accessKey);
   const refreshToken = await storage.get(refreshKey);
 
   if (accessToken && refreshToken) return { accessToken, refreshToken };
-  // Half a pair can't sign in; don't leave it behind.
-  if (accessToken || refreshToken) await removeTokens(storage, keysFor(mode));
+  if (accessToken || refreshToken) await deleteKeys(storage, TOKEN_KEYS[mode]);
   return null;
 };
 
+type SavedLogin = { mode: SessionMode; tokens: Tokens | null };
+const SIGNED_OUT: SavedLogin = { mode: 'none', tokens: null };
+
+// What the app starts with: the saved login, or signed out.
+const loadSavedLogin = async (storage: SecureStorage): Promise<SavedLogin> => {
+  try {
+    // A save or delete failed last time: delete everything and start signed out.
+    if (kv.getBoolean(KV_KEYS.tokensUnsafe)) {
+      if (await deleteKeys(storage, ALL_TOKEN_KEYS)) kv.remove(KV_KEYS.tokensUnsafe);
+      return SIGNED_OUT;
+    }
+
+    const consumerTokens = await readSavedTokens(storage, 'consumer');
+    const fleetTokens = await readSavedTokens(storage, 'fleet');
+
+    if (consumerTokens) {
+      // Both saved: keep the consumer login, delete the fleet one.
+      await deleteKeys(storage, TOKEN_KEYS.fleet);
+      return { mode: 'consumer', tokens: consumerTokens };
+    }
+    if (fleetTokens) return { mode: 'fleet', tokens: fleetTokens };
+    return SIGNED_OUT;
+  } catch (error) {
+    log.warn('session hydrate failed; starting signed out', { error: String(error) });
+    return SIGNED_OUT;
+  }
+};
+
 export const createSessionStore = (storage: SecureStorage = secure) => {
-  // Writes run one at a time in call order, so a late save never lands after a sign-out.
-  let writes = Promise.resolve();
-  const queue = (task: () => Promise<void>): Promise<void> => {
-    writes = writes.then(task, task);
-    return writes;
+  // SecureStore writes run one after another, in the order they were asked for. Otherwise a slow
+  // save from before a sign-out could finish after it and bring the tokens back.
+  let lastWrite = Promise.resolve();
+  const inOrder = (write: () => Promise<void>): Promise<void> => {
+    lastWrite = lastWrite.then(write, write); // runs even if the previous write failed
+    return lastWrite;
   };
 
   return createStore<SessionState>()((set, get) => ({
@@ -88,62 +114,40 @@ export const createSessionStore = (storage: SecureStorage = secure) => {
     tokens: null,
     sessionId: 0,
 
+    // App start: load the saved login.
     hydrate: () =>
-      queue(async () => {
+      inOrder(async () => {
         const sessionId = get().sessionId + 1;
-        try {
-          if (kv.getBoolean(KV_KEYS.tokensUnsafe)) {
-            if (await removeTokens(storage, ALL_KEYS)) kv.remove(KV_KEYS.tokensUnsafe);
-            set({ ...signedOut, sessionId });
-            return;
-          }
-
-          const consumerTokens = await readTokens(storage, 'consumer');
-          const fleetTokens = await readTokens(storage, 'fleet');
-
-          if (consumerTokens) {
-            // Both sessions stored: keep the consumer one, drop the fleet one.
-            await removeTokens(storage, FLEET_KEYS);
-            set({ status: 'ready', mode: 'consumer', tokens: consumerTokens, sessionId });
-            return;
-          }
-
-          if (fleetTokens) {
-            set({ status: 'ready', mode: 'fleet', tokens: fleetTokens, sessionId });
-            return;
-          }
-
-          set({ ...signedOut, sessionId });
-        } catch (error) {
-          log.warn('session hydrate failed; starting signed out', { error: String(error) });
-          set({ ...signedOut, sessionId });
-        }
+        const { mode, tokens } = await loadSavedLogin(storage);
+        set({ status: 'ready', mode, tokens, sessionId });
       }),
 
+    // The app switches at once; the phone keeps one login, so the other one is deleted.
     signIn: (mode, tokens) => {
       set({ status: 'ready', mode, tokens, sessionId: get().sessionId + 1 });
 
       const otherMode = mode === 'consumer' ? 'fleet' : 'consumer';
-      return queue(async () => {
-        if (!(await removeTokens(storage, keysFor(otherMode)))) {
-          markTokensUnsafe('could not delete the other mode');
-        }
+      return inOrder(async () => {
+        const deleted = await deleteKeys(storage, TOKEN_KEYS[otherMode]);
+        if (!deleted) wipeOnNextStart('could not delete the other login');
         await saveTokens(storage, mode, tokens);
       });
     },
 
+    // After a token refresh. Same user, so sessionId stays.
     updateTokens: tokens => {
       const { mode } = get();
       if (mode === 'none') return Promise.resolve();
 
       set({ tokens });
-      return queue(() => saveTokens(storage, mode, tokens));
+      return inOrder(() => saveTokens(storage, mode, tokens));
     },
 
     signOut: () => {
-      set({ ...signedOut, sessionId: get().sessionId + 1 });
-      return queue(async () => {
-        if (!(await removeTokens(storage, ALL_KEYS))) markTokensUnsafe('delete failed');
+      set({ status: 'ready', mode: 'none', tokens: null, sessionId: get().sessionId + 1 });
+      return inOrder(async () => {
+        const deleted = await deleteKeys(storage, ALL_TOKEN_KEYS);
+        if (!deleted) wipeOnNextStart('delete failed');
       });
     },
   }));
