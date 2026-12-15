@@ -121,7 +121,6 @@ type RetryConfig = InternalAxiosRequestConfig & {
   _sentToken?: string | null;
 };
 
-// Top level or under `data`, as accessToken or userAccessToken.
 export function readTokens(body: unknown): Tokens | null {
   const pick = (o: unknown): Tokens | null => {
     if (!o || typeof o !== 'object') return null;

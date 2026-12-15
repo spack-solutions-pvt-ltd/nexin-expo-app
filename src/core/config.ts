@@ -75,7 +75,6 @@ const pushExtra = z
   .parse(readExtra().push);
 export const pushEnabled = Platform.OS === 'ios' ? pushExtra.ios : pushExtra.enabled;
 
-// Null keeps Sentry off.
 export const sentryDsn = z
   .object({ dsn: z.url().nullable() })
   .catch({ dsn: null })
