@@ -20,6 +20,8 @@ describe('StatusInfoSheet', () => {
       'Available',
       'Preparing',
       'Charging',
+      'Suspended EV',
+      'Suspended EVSE',
       'Finishing',
       'Engaged',
       'Unavailable',
@@ -28,9 +30,7 @@ describe('StatusInfoSheet', () => {
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    for (const label of ['Suspended EV', 'Suspended EVSE', 'Reserved']) {
-      expect(screen.queryByText(label)).toBeNull();
-    }
+    expect(screen.queryByText('Reserved')).toBeNull();
     expect(screen.getByLabelText('Power Loss. No power supply')).toBeTruthy();
   });
 

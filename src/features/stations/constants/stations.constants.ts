@@ -132,6 +132,8 @@ export const CONNECTOR_LEGEND = [
   { status: 'Available', description: 'Free to charge' },
   { status: 'Preparing', description: 'Starting session' },
   { status: 'Charging', description: 'Charging now' },
+  { status: 'SuspendedEV', description: 'Paused by vehicle' },
+  { status: 'SuspendedEVSE', description: 'Paused by charger' },
   { status: 'Finishing', description: 'Ending, not free yet' },
   { status: 'Engaged', description: 'In use' },
   { status: 'Unavailable', description: 'Disabled for now' },
