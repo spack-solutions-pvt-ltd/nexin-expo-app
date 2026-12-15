@@ -159,7 +159,7 @@ export const ACCESS_LEGEND = {
   },
   private: {
     title: 'Private station',
-    body: 'Access may be limited to certain drivers.',
+    body: 'Restricted access. Not open to the public.',
   },
 } as const satisfies Record<StationAccessType, { title: string; body: string }>;
 

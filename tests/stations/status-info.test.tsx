@@ -54,7 +54,7 @@ describe('StatusInfoSheet', () => {
     expect(await screen.findByText('Public station')).toBeTruthy();
     expect(screen.getByText('Private station')).toBeTruthy();
     expect(screen.getByText('Anyone can charge here.')).toBeTruthy();
-    expect(screen.getByText('Access may be limited to certain drivers.')).toBeTruthy();
+    expect(screen.getByText('Restricted access. Not open to the public.')).toBeTruthy();
     expect(screen.getByLabelText('Public')).toBeTruthy();
     expect(screen.getByLabelText('Private')).toBeTruthy();
   });
