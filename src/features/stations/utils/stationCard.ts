@@ -1,9 +1,14 @@
-import { canStartCharging } from './connector';
+import { canStartCharging, countConnectorGroups } from './connector';
 import type { NearbyStation, StationDetails, StationPin } from '../types/stations.types';
 
 type ChargerSummary = Pick<
   NearbyStation,
-  'availableConnectors' | 'totalConnectors' | 'connectorTypes' | 'maxPowerKw' | 'pricePerKwhPaise'
+  | 'availableConnectors'
+  | 'totalConnectors'
+  | 'connectorGroups'
+  | 'connectorTypes'
+  | 'maxPowerKw'
+  | 'pricePerKwhPaise'
 >;
 
 export function chargerSummary(details: StationDetails): ChargerSummary {
@@ -16,6 +21,7 @@ export function chargerSummary(details: StationDetails): ChargerSummary {
   return {
     availableConnectors: connectors.filter(c => canStartCharging(c.state)).length,
     totalConnectors: connectors.length,
+    connectorGroups: countConnectorGroups(connectors.map(c => c.state)),
     connectorTypes: [...new Set(types)],
     maxPowerKw: powers.length ? Math.max(...powers) : null,
     pricePerKwhPaise: prices.length ? Math.min(...prices) : null,
@@ -52,6 +58,7 @@ export function pinToCard(pin: StationPin, distanceKm: number | null): NearbySta
     status: pin.status,
     availableConnectors: pin.availableConnectors,
     totalConnectors: pin.totalConnectors,
+    connectorGroups: null,
     connectorTypes: [],
     maxPowerKw: null,
     pricePerKwhPaise: null,

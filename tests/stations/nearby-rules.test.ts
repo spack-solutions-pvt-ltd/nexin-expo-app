@@ -17,6 +17,7 @@ const station = (over: Partial<NearbyStation>): NearbyStation => ({
   status: 'available',
   lastUsedAt: null,
   open24x7: null,
+  connectorGroups: null,
   ...over,
 });
 

@@ -2,7 +2,7 @@ import { formatRate } from '@/shared/utils/money';
 import type { ConnectorState } from '@brand/schema';
 
 import { CARD_COPY } from '../constants/stations.constants';
-import type { Charger, Connector } from '../types/stations.types';
+import type { Charger, Connector, ConnectorGroups } from '../types/stations.types';
 
 export type ConnectorStatus = { state: ConnectorState; label: string };
 
@@ -75,6 +75,42 @@ export function isOutOfService(state: ConnectorState): boolean {
 // Shown solid (not faded) in the "Connectors free" grid, so a broken connector stands out.
 export function solidInGrid(state: ConnectorState): boolean {
   return state === 'unavailable' || state === 'faulted';
+}
+
+// Card cells run green, blue, yellow, grey; any other state is left out.
+export const CONNECTOR_GROUP_ORDER = [
+  'availableFinish',
+  'chargingPreparing',
+  'suspended',
+  'unavailableFaulted',
+] as const satisfies (keyof ConnectorGroups)[];
+
+// The state whose colour each group's cells take.
+export const CONNECTOR_GROUP_COLOR: Record<keyof ConnectorGroups, ConnectorState> = {
+  availableFinish: 'available',
+  chargingPreparing: 'charging',
+  suspended: 'suspendedEv',
+  unavailableFaulted: 'unavailable',
+};
+
+const GROUP_OF: Partial<Record<ConnectorState, keyof ConnectorGroups>> = {
+  available: 'availableFinish',
+  finishing: 'availableFinish',
+  preparing: 'chargingPreparing',
+  charging: 'chargingPreparing',
+  suspendedEv: 'suspended',
+  suspendedEvse: 'suspended',
+  unavailable: 'unavailableFaulted',
+  faulted: 'unavailableFaulted',
+};
+
+export function countConnectorGroups(states: ConnectorState[]): ConnectorGroups {
+  const groups = { availableFinish: 0, chargingPreparing: 0, suspended: 0, unavailableFaulted: 0 };
+  for (const state of states) {
+    const group = GROUP_OF[state];
+    if (group) groups[group]++;
+  }
+  return groups;
 }
 
 // Same rule as the old app.

@@ -15,6 +15,7 @@ import { formatRate } from '@/shared/utils/money';
 import { CARD_COPY, moreCells } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
+import { CONNECTOR_GROUP_COLOR, CONNECTOR_GROUP_ORDER } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 import { initial } from '../utils/nearby';
 import { availabilityOf, type Availability } from '../utils/status';
@@ -104,8 +105,17 @@ const StationListCard = ({
   const cell = compact ? CELL - 2 : CELL;
   const { availableConnectors: free, totalConnectors: total } = station;
   const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
-  // Only free connectors on an open station light their cells.
-  const lit = availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0;
+  const groups = station.connectorGroups;
+  // Green, blue, yellow, grey cells; without the counts only free connectors light up.
+  const cellColors = groups
+    ? CONNECTOR_GROUP_ORDER.flatMap(group =>
+        Array<string>(Math.min(groups[group], cells)).fill(
+          t.colors.status.connector[CONNECTOR_GROUP_COLOR[group]].main,
+        ),
+      )
+    : Array<string>(
+        availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0,
+      ).fill(tone.dot);
   const extra = total !== null && total > MAX_CELLS ? total - MAX_CELLS : 0;
 
   return (
@@ -174,7 +184,7 @@ const StationListCard = ({
           {cells ? (
             <View style={[styles.row, styles.cells]}>
               {Array.from({ length: cells }, (_, index) => {
-                const on = index < lit;
+                const on = cellColors[index];
                 return (
                   <View
                     key={index}
@@ -183,7 +193,7 @@ const StationListCard = ({
                         width: cell,
                         height: cell,
                         borderRadius: CELL_RADIUS,
-                        backgroundColor: on ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
+                        backgroundColor: on ?? withAlpha(t.colors.textPrimary, 0.08),
                       },
                     ]}
                   />

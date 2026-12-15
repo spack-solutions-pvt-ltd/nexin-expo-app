@@ -71,6 +71,7 @@ const nearby = (id: string, name: string, latitude: number, longitude: number) =
   status: 'available' as const,
   lastUsedAt: null,
   open24x7: null,
+  connectorGroups: null,
 });
 
 jest.mock('@/features/stations/api/stations.api', () => ({

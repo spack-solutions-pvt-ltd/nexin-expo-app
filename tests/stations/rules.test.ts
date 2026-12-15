@@ -1,9 +1,18 @@
-import { toNearbyStation, toStationPin } from '@/features/stations/api/stations.api';
+import {
+  toConnectorGroups,
+  toNearbyStation,
+  toStationPin,
+} from '@/features/stations/api/stations.api';
 import {
   clusterExpansionRegion,
   createClusterIndex,
   mapItemsInRegion,
 } from '@/features/stations/utils/clusters';
+import {
+  CONNECTOR_GROUP_COLOR,
+  CONNECTOR_GROUP_ORDER,
+  countConnectorGroups,
+} from '@/features/stations/utils/connector';
 import { directionsUrls } from '@/features/stations/utils/directions';
 import { countActiveFilters, toFilterParams } from '@/features/stations/utils/filters';
 import {
@@ -192,6 +201,7 @@ describe('mappers', () => {
       status: 'upcoming',
       lastUsedAt: null,
       open24x7: null,
+      connectorGroups: null,
     });
 
     const bare = toNearbyStation({ id: 4, stationLocation: { latitude: 1, longitude: 2 } });
@@ -204,6 +214,54 @@ describe('mappers', () => {
       maxPowerKw: null,
       address: '',
     });
+  });
+});
+
+describe('connector groups', () => {
+  const place = { id: 1, stationLocation: { latitude: 1, longitude: 2 } };
+
+  it('reads the four colour counts from /station/nearby', () => {
+    expect(
+      toConnectorGroups({
+        ...place,
+        availableFinishConnectors: 1,
+        chargingPreparingConnectors: '1',
+        suspendedConnectors: 0,
+        unavailableFaultedConnectors: 3,
+      }),
+    ).toEqual({ availableFinish: 1, chargingPreparing: 1, suspended: 0, unavailableFaulted: 3 });
+  });
+
+  it('is null when any count is missing', () => {
+    expect(toConnectorGroups(place)).toBeNull();
+    expect(
+      toConnectorGroups({ ...place, availableFinishConnectors: 1, suspendedConnectors: 0 }),
+    ).toBeNull();
+  });
+
+  it('counts details connectors into the same groups', () => {
+    expect(
+      countConnectorGroups([
+        'available',
+        'finishing',
+        'charging',
+        'preparing',
+        'suspendedEv',
+        'suspendedEvse',
+        'faulted',
+        'unavailable',
+        'reserved',
+      ]),
+    ).toEqual({ availableFinish: 2, chargingPreparing: 2, suspended: 2, unavailableFaulted: 2 });
+  });
+
+  it('paints green, then blue, then yellow, then grey', () => {
+    expect(CONNECTOR_GROUP_ORDER.map(group => CONNECTOR_GROUP_COLOR[group])).toEqual([
+      'available',
+      'charging',
+      'suspendedEv',
+      'unavailable',
+    ]);
   });
 });
 

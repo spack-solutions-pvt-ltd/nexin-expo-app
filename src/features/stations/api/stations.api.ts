@@ -3,6 +3,7 @@ import { ENDPOINTS } from '@/core/endpoints';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import type {
+  ConnectorGroups,
   Charger,
   Connector,
   Coordinates,
@@ -61,6 +62,27 @@ export const toStationPin = (dto: StationPinDto): StationPin | null => {
   };
 };
 
+const toCount = (value: NumberLike) => {
+  const n = toNumber(value);
+  return n === null ? null : Math.max(0, Math.round(n));
+};
+
+export const toConnectorGroups = (dto: NearbyStationDto): ConnectorGroups | null => {
+  const availableFinish = toCount(dto.availableFinishConnectors);
+  const chargingPreparing = toCount(dto.chargingPreparingConnectors);
+  const suspended = toCount(dto.suspendedConnectors);
+  const unavailableFaulted = toCount(dto.unavailableFaultedConnectors);
+  if (
+    availableFinish === null ||
+    chargingPreparing === null ||
+    suspended === null ||
+    unavailableFaulted === null
+  ) {
+    return null;
+  }
+  return { availableFinish, chargingPreparing, suspended, unavailableFaulted };
+};
+
 export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => {
   const location = dto.stationLocation;
   const latitude = toNumber(location?.latitude);
@@ -80,6 +102,7 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     access: toStationAccess(dto.stationType),
     availableConnectors,
     totalConnectors: toNumber(dto.totalConnectors),
+    connectorGroups: toConnectorGroups(dto),
     connectorTypes: splitList(dto.connectorTypes),
     maxPowerKw: toNumber(dto.maxPowerOutput),
     pricePerKwhPaise: price === null ? null : rupeesToPaise(price),

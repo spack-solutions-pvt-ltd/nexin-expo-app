@@ -40,6 +40,10 @@ export type NearbyStationDto = StationMetaDto & {
   distance?: NumberLike;
   totalConnectors?: NumberLike;
   availableConnectors?: NumberLike;
+  availableFinishConnectors?: NumberLike;
+  chargingPreparingConnectors?: NumberLike;
+  suspendedConnectors?: NumberLike;
+  unavailableFaultedConnectors?: NumberLike;
   connectorTypes?: string | null;
   maxPowerOutput?: NumberLike;
   minStartingPrice?: NumberLike;
@@ -65,6 +69,14 @@ export type StationPin = Coordinates & {
   totalConnectors: number | null;
 };
 
+// Connectors per colour: green, blue, yellow, grey.
+export type ConnectorGroups = {
+  availableFinish: number;
+  chargingPreparing: number;
+  suspended: number;
+  unavailableFaulted: number;
+};
+
 export type NearbyStation = Coordinates & {
   id: string;
   name: string;
@@ -73,6 +85,8 @@ export type NearbyStation = Coordinates & {
   access: StationAccessType | null;
   availableConnectors: number | null;
   totalConnectors: number | null;
+  // Null when the server sends no group counts; the card then lights only free connectors.
+  connectorGroups: ConnectorGroups | null;
   connectorTypes: string[];
   maxPowerKw: number | null;
   pricePerKwhPaise: number | null;

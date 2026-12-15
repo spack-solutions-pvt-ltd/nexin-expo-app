@@ -12,6 +12,7 @@ export function toFavouriteCard(
     : {
         availableConnectors: null,
         totalConnectors: null,
+        connectorGroups: null,
         connectorTypes: [],
         maxPowerKw: null,
         pricePerKwhPaise: null,
