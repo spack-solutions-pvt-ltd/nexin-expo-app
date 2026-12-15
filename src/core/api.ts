@@ -8,7 +8,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
-import { env } from '@/core/config';
+import { API_URL, CLIENT_TOKEN } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
 import { log } from '@/core/log';
 import { sessionStore } from '@/core/session';
@@ -253,8 +253,8 @@ export function createApiClient({
 }
 
 export const api = createApiClient({
-  baseURL: env.API_URL,
-  clientToken: env.CLIENT_TOKEN,
+  baseURL: API_URL,
+  clientToken: CLIENT_TOKEN,
   getAccessToken: () => sessionStore.getState().tokens?.accessToken ?? null,
   getRefreshToken: () => sessionStore.getState().tokens?.refreshToken ?? null,
   getSessionId: () => sessionStore.getState().sessionId,

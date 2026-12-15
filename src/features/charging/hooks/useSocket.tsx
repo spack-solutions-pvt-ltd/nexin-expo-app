@@ -13,7 +13,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import { useAuth } from '@/features/auth';
 
-import { env } from '@/core/config';
+import { SOCKET_URL } from '@/core/config';
 import { sessionStore } from '@/core/session';
 import { createSocket, type SocketClient } from '@/core/socket';
 
@@ -40,7 +40,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   const [connected, setConnected] = useState(false);
 
   const socket = useCallback(() => {
-    socketRef.current ??= createSocket(env.SOCKET_URL, getToken);
+    socketRef.current ??= createSocket(SOCKET_URL, getToken);
     return socketRef.current;
   }, []);
 
