@@ -80,6 +80,14 @@ export const FLEET_LOGIN_COPY = {
   sent: 'Verification code sent successfully',
 } as const;
 
+// Server text can be technical, so OTP failures show our own words.
+export const OTP_ERROR_COPY = {
+  invalid: 'Invalid OTP. Please try again.',
+  tooMany: 'Too many attempts. Please wait a moment and try again.',
+  unreachable: "Couldn't reach the server. Check your connection and try again.",
+  failed: 'Something went wrong. Please try again.',
+} as const;
+
 export const OTP_COPY = {
   consumer: {
     title: 'Enter verification code',
