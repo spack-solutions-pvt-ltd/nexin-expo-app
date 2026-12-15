@@ -204,7 +204,6 @@ export const stationsApi = {
     const res = await api.get<Envelope<StationPinDto[] | null>>(ENDPOINTS.STATIONS.LOCATIONS, {
       params: toFilterParams(filters),
     });
-    console.log('getLocations response:', res?.data?.data); // Debugging line
     return (unwrap(res) ?? []).map(toStationPin).filter(isPresent);
   },
 
