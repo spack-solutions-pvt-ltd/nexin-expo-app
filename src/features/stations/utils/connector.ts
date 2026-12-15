@@ -65,7 +65,7 @@ const INK: Record<ConnectorState, StatusInk> = {
   suspendedEv: 'warningText',
   suspendedEvse: 'warningText',
   reserved: 'warningText',
-  unavailable: 'dangerText',
+  unavailable: 'textSecondary',
   faulted: 'caution',
   powerLoss: 'caution',
   offline: 'dangerText',
@@ -82,14 +82,9 @@ export function isOutOfService(state: ConnectorState): boolean {
   );
 }
 
-// Grey in the guide and the connector grid, but a connector card still flags it in red.
-export function alertOnCard(state: ConnectorState): boolean {
-  return state === 'unavailable';
-}
-
 // Shown solid (not faded) in the "Connectors free" grid, so a broken connector stands out.
 export function solidInGrid(state: ConnectorState): boolean {
-  return alertOnCard(state) || state === 'faulted' || state === 'powerLoss';
+  return state === 'unavailable' || state === 'faulted' || state === 'powerLoss';
 }
 
 // Same rule as the old app.

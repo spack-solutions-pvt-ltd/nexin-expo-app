@@ -8,7 +8,7 @@ import { useTheme } from '@/shared/theme';
 
 import { MAP_COPY, MARKER_TRACK_MS } from '../constants/stations.constants';
 import type { StationPin } from '../types/stations.types';
-import { pinConnectorText, STATUS_LABEL, stationColors } from '../utils/status';
+import { STATUS_LABEL, stationColors } from '../utils/status';
 
 type StationMarkerProps = {
   pin: StationPin;
@@ -29,10 +29,9 @@ const connectorsLabel = ({
 const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
   const t = useTheme();
   const { fill, onFill: ink } = stationColors(pin.status, t.colors);
-  const text = pinConnectorText(pin);
 
   // Android redraws custom markers every frame while tracking; stop once painted.
-  const look = `${t.scheme}-${fill}-${selected}-${text}`;
+  const look = `${t.scheme}-${fill}-${selected}`;
   const [paintedLook, setPaintedLook] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,7 +52,7 @@ const StationMarker = ({ pin, selected, onPress }: StationMarkerProps) => {
       onPress={() => onPress(pin)}
       accessibilityLabel={label}
     >
-      <MarkerPin text={text} fill={fill} ink={ink} selected={selected} />
+      <MarkerPin id={pin.id} fill={fill} ink={ink} selected={selected} />
     </Marker>
   );
 };

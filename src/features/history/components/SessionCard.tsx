@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ChevronRight, Zap } from 'lucide-react-native';
+import { Zap } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppChevron, AppPressable, AppStatusDot, AppText } from '@/shared/components';
 
-import { icon, layout, radius, space, type Theme, useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, type Theme, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 import { formatPaise } from '@/shared/utils/money';
@@ -132,12 +132,7 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
           },
         ]}
       >
-        <View
-          style={[
-            styles.dot,
-            { backgroundColor: tone.dot, boxShadow: `0 0 6px 1px ${withAlpha(tone.dot, 0.55)}` },
-          ]}
-        />
+        <AppStatusDot color={tone.dot} />
         <AppText
           variant="caption"
           style={{ fontFamily: t.type.headline.fontFamily, color: tone.ink }}
@@ -150,7 +145,7 @@ const SessionCard = ({ session, onPress }: SessionCardProps) => {
             {when}
           </AppText>
         ) : null}
-        <ChevronRight color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
+        <AppChevron />
       </View>
     </AppPressable>
   );
@@ -190,5 +185,4 @@ const styles = StyleSheet.create({
   },
   tight: { gap: space.half },
   footer: { gap: space[2], paddingTop: space[2] + space.half, borderTopWidth: layout.hairline },
-  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
 });

@@ -1,19 +1,24 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import AppFade from './AppFade';
 
 import { layout, space, useTheme } from '@/shared/theme';
+
+import { keyboardControllerReady } from '@/shared/utils/keyboard';
 
 export type AppScreenProps = {
   children: ReactNode;
@@ -47,18 +52,36 @@ const AppScreen = ({
   const insets = useSafeAreaInsets();
   const bg = t.colors[background];
 
+  // Scrolling screens follow the focused field and keep the footer on the keyboard.
+  const aware = !!scroll && keyboardControllerReady;
+  const [footerHeight, setFooterHeight] = useState(0);
+  const footerPad = Math.max(insets.bottom, space[4]);
+  // The safe-area padding sits behind the keyboard, so the footer keeps a small gap instead.
+  const stickyOpened = footerPad - space[3];
+
   const keyboard = useAnimatedKeyboard();
   const keyboardRoom = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, keyboard.height.value - insets.bottom),
+    paddingBottom: aware ? 0 : Math.max(0, keyboard.height.value - insets.bottom),
   }));
   const padding = padded ? styles.padded : styles.unpadded;
 
+  const onFooterLayout = (event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    if (height !== footerHeight) setFooterHeight(height);
+  };
+
+  const Scroll = aware ? KeyboardAwareScrollView : ScrollView;
+
   const body = scroll ? (
-    <ScrollView
+    <Scroll
       testID="screen-scroll"
+      // The focused field stops this far above the keyboard, clear of the footer.
+      bottomOffset={footer ? footerHeight - stickyOpened + space[3] : space[4]}
       style={styles.flex}
       contentContainerStyle={[padding, styles.scrollContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
+      // Dragging the content puts the keyboard away; iOS follows the finger.
+      keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       showsVerticalScrollIndicator={false}
       refreshControl={
         onRefresh ? (
@@ -73,10 +96,22 @@ const AppScreen = ({
       }
     >
       {children}
-    </ScrollView>
+    </Scroll>
   ) : (
     <View style={[styles.flex, padding, contentStyle]}>{children}</View>
   );
+
+  const footerView = footer ? (
+    <View
+      onLayout={onFooterLayout}
+      style={[
+        styles.footer,
+        { paddingBottom: footerPad, backgroundColor: bg, borderTopColor: t.colors.border },
+      ]}
+    >
+      {footer}
+    </View>
+  ) : null;
 
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: bg }]}>
@@ -88,20 +123,13 @@ const AppScreen = ({
       <Animated.View style={[styles.flex, keyboardRoom]}>
         {header ? <View style={styles.header}>{header}</View> : null}
         {body}
-        {footer ? (
-          <View
-            style={[
-              styles.footer,
-              {
-                paddingBottom: Math.max(insets.bottom, space[4]),
-                backgroundColor: bg,
-                borderTopColor: t.colors.border,
-              },
-            ]}
-          >
-            {footer}
-          </View>
-        ) : null}
+        {footer && aware ? (
+          <KeyboardStickyView offset={{ closed: 0, opened: stickyOpened }}>
+            {footerView}
+          </KeyboardStickyView>
+        ) : (
+          footerView
+        )}
       </Animated.View>
     </SafeAreaView>
   );

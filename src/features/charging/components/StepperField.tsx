@@ -1,8 +1,16 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { useId, useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type LayoutChangeEvent,
+} from 'react-native';
 
 import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppKeyboardDone, AppPressable, AppText } from '@/shared/components';
 
 import { icon, layout, radius, space, TYPE_SCALE, useTheme } from '@/shared/theme';
 
@@ -18,12 +26,14 @@ type StepperFieldProps = {
   error?: string | null;
   decreaseLabel: string;
   increaseLabel: string;
+  // Rupees take whole numbers; kWh needs the decimal point.
+  keyboardType?: Extract<KeyboardTypeOptions, 'number-pad' | 'decimal-pad'>;
+  doneLabel: string;
 };
 
 const ROUND = 40;
-// Tabular digits are ~0.62 em in Inter; the slack covers the point and caret.
-const DIGIT_WIDTH = 0.62;
-const SLACK = 12;
+// First-frame guess before the hidden copy is measured.
+const DIGIT_WIDTH = 0.6;
 
 type StepButtonProps = { icon: LucideIcon; label: string; onPress: () => void };
 
@@ -62,48 +72,74 @@ const StepperField = ({
   error,
   decreaseLabel,
   increaseLabel,
+  keyboardType = 'decimal-pad',
+  doneLabel,
 }: StepperFieldProps) => {
   const t = useTheme();
+  const accessoryId = `stepper-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const typed = value.length > 0;
-  // A TextInput keeps its first width, so typed digits scrolled out of view.
-  const width =
-    Math.max(1, (value || placeholder).length) * TYPE_SCALE.title1.size * DIGIT_WIDTH + SLACK;
+  const shown = value || placeholder;
+  const [measured, setMeasured] = useState<{ text: string; width: number } | null>(null);
+  // The input spans the whole middle so digits never clip; the unit sits beside the
+  // centred text, placed from a hidden copy measured in the same font.
+  const half =
+    (measured?.text === shown
+      ? measured.width
+      : shown.length * TYPE_SCALE.title1.size * DIGIT_WIDTH) /
+      2 +
+    space[1];
+  const onMeasure = (e: LayoutChangeEvent) =>
+    setMeasured({ text: shown, width: e.nativeEvent.layout.width });
+  const textStyle = [t.type.title1, t.tabularNums, { lineHeight: undefined }];
 
   return (
     <View style={styles.gap}>
       <View style={[styles.row, styles.gap]}>
         <StepButton icon={Minus} label={decreaseLabel} onPress={() => onStep(-1)} />
-        <View style={[styles.row, styles.middle, styles.value]}>
-          {prefix ? (
-            <AppText variant="title3" tone={typed ? 'secondary' : 'tertiary'}>
-              {prefix}
-            </AppText>
-          ) : null}
+        <View style={[styles.row, styles.middle, styles.field]}>
+          <Text
+            onLayout={onMeasure}
+            maxFontSizeMultiplier={layout.maxFontScale}
+            numberOfLines={1}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            style={[textStyle, styles.measure]}
+          >
+            {shown}
+          </Text>
           <TextInput
             value={value}
             onChangeText={onChange}
             placeholder={placeholder}
             placeholderTextColor={t.colors.textTertiary}
-            keyboardType="decimal-pad"
+            keyboardType={keyboardType}
             returnKeyType="done"
+            submitBehavior="blurAndSubmit"
+            inputAccessoryViewID={accessoryId}
             selectionColor={t.colors.accent}
             accessibilityLabel={label}
             maxFontSizeMultiplier={layout.maxFontScale}
-            style={[
-              t.type.title1,
-              t.tabularNums,
-              styles.input,
-              { width, lineHeight: undefined, color: t.colors.textPrimary },
-            ]}
+            style={[textStyle, styles.input, { color: t.colors.textPrimary }]}
           />
+          {prefix ? (
+            <View pointerEvents="none" style={[styles.unit, styles.before, { marginRight: half }]}>
+              <AppText variant="title3" tone={typed ? 'secondary' : 'tertiary'}>
+                {prefix}
+              </AppText>
+            </View>
+          ) : null}
           {suffix ? (
-            <AppText variant="subhead" tone="secondary">
-              {suffix}
-            </AppText>
+            <View pointerEvents="none" style={[styles.unit, styles.after, { marginLeft: half }]}>
+              <AppText variant="subhead" tone="secondary">
+                {suffix}
+              </AppText>
+            </View>
           ) : null}
         </View>
         <StepButton icon={Plus} label={increaseLabel} onPress={() => onStep(1)} />
       </View>
+      <AppKeyboardDone id={accessoryId} label={doneLabel} />
       {error || hint ? (
         <AppText
           variant="caption"
@@ -132,9 +168,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
+    flex: 1,
+    alignSelf: 'stretch',
     padding: 0,
     textAlign: 'center',
   },
+  unit: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  before: { right: '50%' },
+  after: { left: '50%' },
+  measure: { position: 'absolute', opacity: 0 },
   round: {
     width: ROUND,
     height: ROUND,
@@ -143,5 +185,6 @@ const styles = StyleSheet.create({
   },
   ring: { borderRadius: radius.pill, borderWidth: layout.hairline },
   gap: { gap: space[2] },
-  value: { gap: space[1] },
+  // Keeps the row the same height while the value grows.
+  field: { minHeight: ROUND },
 });

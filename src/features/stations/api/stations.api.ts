@@ -51,6 +51,7 @@ export const toStationPin = (dto: StationPinDto): StationPin | null => {
   return {
     id: String(dto.id),
     name: dto.name?.trim() || '—',
+    address: joinAddress(dto.stationLocation?.address, dto.stationLocation?.city),
     latitude,
     longitude,
     status: toStationStatus(dto.status ?? dto.stationStatus),
@@ -199,11 +200,11 @@ export const toFavouriteStation = (dto: FavouriteDto): FavouriteStation | null =
 };
 
 export const stationsApi = {
-  // TODO(backend): accept map bounds so we stop loading every station at once.
   getLocations: async (filters: StationFilters): Promise<StationPin[]> => {
     const res = await api.get<Envelope<StationPinDto[] | null>>(ENDPOINTS.STATIONS.LOCATIONS, {
       params: toFilterParams(filters),
     });
+    console.log('getLocations response:', res?.data?.data); // Debugging line
     return (unwrap(res) ?? []).map(toStationPin).filter(isPresent);
   },
 
@@ -267,7 +268,6 @@ export const stationsApi = {
     };
   },
 
-  // The new state, not a toggle (the old app always sent false).
   setFavourite: async (stationId: string, isFavourite: boolean): Promise<void> => {
     await api.post(ENDPOINTS.STATIONS.FAVOURITE(stationId), { isFavourite });
   },

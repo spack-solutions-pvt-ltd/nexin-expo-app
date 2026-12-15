@@ -3,21 +3,24 @@ import { StyleSheet } from 'react-native';
 
 import { Check, Copy } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppPressable } from '@/shared/components';
 
-import { layout, radius, space, useTheme } from '@/shared/theme';
+import { icon, radius, space, useTheme } from '@/shared/theme';
 
 import { chargerIdLabel, DETAILS_COPY } from '../constants/stations.constants';
 
-type ChargerIdChipProps = {
+type CopyIdButtonProps = {
   id: string;
   onCopy: () => void;
 };
 
 const COPIED_MS = 1500;
+// Small beside the id; hitSlop keeps the touch target at 44.
+const SIZE = space[5] + space.half;
+const ICON = icon.meta - 4;
 
-// The id printed on the unit, so a driver can quote it to support.
-const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
+// Copies the id printed on the unit, so a driver can quote it to support.
+const CopyIdButton = ({ id, onCopy }: CopyIdButtonProps) => {
   const t = useTheme();
   const [copied, setCopied] = useState(false);
   const Icon = copied ? Check : Copy;
@@ -41,42 +44,29 @@ const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
       accessibilityRole="button"
       accessibilityLabel={chargerIdLabel(id)}
       accessibilityHint={DETAILS_COPY.copyChargerIdHint}
-      hitSlop={space[2]}
+      hitSlop={(t.layout.minTouch - SIZE) / 2}
       style={[
-        styles.chip,
-        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceSunken },
+        styles.button,
+        { backgroundColor: copied ? t.colors.successSoft : t.colors.surfaceSunken },
       ]}
     >
-      <AppText
-        variant="caption"
-        tabular
-        numberOfLines={1}
-        style={[styles.shrink, { color: t.colors.textSecondary }]}
-      >
-        {id}
-      </AppText>
       <Icon
-        color={copied ? t.colors.successText : t.colors.textTertiary}
-        size={space[3] + space.half}
-        strokeWidth={2}
+        color={copied ? t.colors.successText : t.colors.textSecondary}
+        size={ICON}
+        strokeWidth={t.icon.stroke}
       />
     </AppPressable>
   );
 };
 
-export default ChargerIdChip;
+export default CopyIdButton;
 
 const styles = StyleSheet.create({
-  chip: {
-    flexDirection: 'row',
+  button: {
+    width: SIZE,
+    height: SIZE,
     alignItems: 'center',
-    flexShrink: 1,
-    gap: space[1] + space.half,
-    paddingLeft: space[2],
-    paddingRight: space[2] - space.half,
-    paddingVertical: space.half,
+    justifyContent: 'center',
     borderRadius: radius.pill,
-    borderWidth: layout.hairline,
   },
-  shrink: { flexShrink: 1 },
 });

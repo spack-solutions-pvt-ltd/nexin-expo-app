@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
+import { TurboModuleRegistry } from 'react-native';
 
 import { useAnimatedKeyboard, useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+// react-native-keyboard-controller needs its native module: missing in Expo Go and under Jest.
+export const keyboardControllerReady = TurboModuleRegistry.get('KeyboardController') !== null;
 
 // Taller than the accessory bar a hardware keyboard shows.
 const MIN_KEYBOARD_HEIGHT = 80;

@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppPressable, AppStatusDot, AppText } from '@/shared/components';
 
 import { icon, layout, radius, space, type Theme, useTheme, withAlpha } from '@/shared/theme';
 
@@ -114,17 +114,7 @@ const NotificationCard = ({ item, when, open, onPress }: NotificationCardProps) 
           >
             {item.title}
           </AppText>
-          {item.read ? null : (
-            <View
-              style={[
-                styles.dot,
-                {
-                  backgroundColor: t.colors.accent,
-                  boxShadow: `0 0 6px 1px ${withAlpha(t.colors.accent, 0.55)}`,
-                },
-              ]}
-            />
-          )}
+          {item.read ? null : <AppStatusDot color={t.colors.accent} />}
         </View>
         {item.message ? (
           <AppText variant="caption" tone="secondary" numberOfLines={open ? undefined : LINES}>
@@ -161,5 +151,4 @@ const styles = StyleSheet.create({
   },
   badge: { width: space[10], height: space[10], borderRadius: radius.control },
   tight: { gap: space.half },
-  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
 });

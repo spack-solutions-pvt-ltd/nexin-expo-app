@@ -141,6 +141,7 @@ export const CHARGING_COPY = {
   amountNeeded: 'Amount needed',
   cancel: 'Cancel',
   addMoney: (amount: string) => `Add ${amount}`,
+  done: 'Done',
 } as const;
 
 export const SESSION_COPY = {

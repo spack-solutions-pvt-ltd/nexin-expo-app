@@ -97,10 +97,6 @@ export const MAP_COPY = {
 export const CARD_COPY = {
   price: '/kWh',
   directions: 'Directions to',
-  go: 'Go',
-  distance: 'Distance',
-  drive: 'Drive',
-  perKwh: 'per kWh',
   lastUsed: 'Last used',
   justNow: 'just now',
   open24x7: 'Open 24/7',
@@ -250,7 +246,6 @@ export const DETAILS_COPY = {
 export const DETAILS_TABS = ['chargers', 'info'] as const;
 export type DetailsTab = (typeof DETAILS_TABS)[number];
 
-export const chargerName = (index: number) => `Charger ${String(index + 1).padStart(2, '0')}`;
 export const connectorTitle = (connectorId: string) => `Connector ${connectorId}`;
 export const freeBadge = (free: number, total: number) => `${free}/${total} free`;
 export const chargerIdLabel = (id: string) => `Charger ID ${id}`;

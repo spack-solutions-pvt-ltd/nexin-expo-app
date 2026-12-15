@@ -5,6 +5,7 @@ import type MapView from 'react-native-maps';
 import type { MapPressEvent } from 'react-native-maps';
 
 import { brand } from '@/core/config';
+import { log } from '@/core/log';
 import { haptics } from '@/shared/utils/haptics';
 
 import { openStationDirections } from './useDirections';
@@ -87,7 +88,15 @@ export const useMapScreen = () => {
   const onPinPress = (pin: StationPin) => {
     haptics.selection();
     setSelectedId(pin.id);
-    setPressedPin(stations.nearby.some(station => station.id === pin.id) ? null : pin);
+    const nearbyCard = stations.nearby.find(station => station.id === pin.id);
+    setPressedPin(nearbyCard ? null : pin);
+
+    // TODO(debug): remove before commit.
+    log.debug('[map] pin pressed', {
+      pin,
+      source: nearbyCard ? 'nearby list (no new call)' : 'pin data (no new call)',
+      card: nearbyCard ?? null,
+    });
   };
 
   const onClusterPress = (clusterId: number, coordinate: Coordinates) => {
@@ -164,7 +173,8 @@ export const useMapScreen = () => {
     onApplyFilters,
     onClearFilters,
     openStation: (stationId: string) => {
-      const card = stations.nearby.find(station => station.id === stationId);
+      const nearbyCard = stations.nearby.find(station => station.id === stationId);
+      const card = nearbyCard ?? (pinCard?.id === stationId ? pinCard : undefined);
       prefetchStation(stationId, card ? toStationSeed(card) : null);
       router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } });
     },

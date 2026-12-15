@@ -9,6 +9,7 @@ export {
   type ButtonVariant,
 } from './AppButton';
 export { default as AppCard, type AppCardProps } from './AppCard';
+export { default as AppChevron } from './AppChevron';
 export { default as AppChip, type AppChipProps } from './AppChip';
 export { default as AppContourBackground } from './AppContourBackground';
 export { default as AppDialog, type AppDialogProps } from './AppDialog';
@@ -20,6 +21,8 @@ export { default as AppFormInput, type AppFormInputProps } from './AppFormInput'
 export { default as AppHeader, type AppHeaderProps } from './AppHeader';
 export { default as AppIconButton, type AppIconButtonProps } from './AppIconButton';
 export { default as AppInput, type AppInputProps } from './AppInput';
+export { default as AppKeyboardDone, type AppKeyboardDoneProps } from './AppKeyboardDone';
+export { default as AppKeyboardProvider } from './AppKeyboardProvider';
 export {
   default as AppLargeTitleScroll,
   type AppLargeTitleScrollProps,
@@ -54,6 +57,7 @@ export {
   type AppStatusChipProps,
   type StatusTone,
 } from './AppStatusChip';
+export { default as AppStatusDot, type AppStatusDotProps } from './AppStatusDot';
 export { default as AppText, type AppTextProps, type TextTone } from './AppText';
 export { default as AppTopBar, type AppTopBarProps } from './AppTopBar';
 export {

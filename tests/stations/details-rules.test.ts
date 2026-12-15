@@ -59,8 +59,9 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     for (const s of ['preparing', 'suspendedEv', 'suspendedEvse', 'reserved'] as const) {
       expect(statusInk(s)).toBe('warningText');
     }
+    expect(statusInk('unavailable')).toBe('textSecondary');
+    expect(statusInk('offline')).toBe('dangerText');
     for (const s of ['unavailable', 'offline'] as const) {
-      expect(statusInk(s)).toBe('dangerText');
       expect(isOutOfService(s)).toBe(true);
     }
     expect(isOutOfService('charging')).toBe(false);

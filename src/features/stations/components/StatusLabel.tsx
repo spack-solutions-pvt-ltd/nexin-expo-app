@@ -1,14 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/shared/components';
-
-import StatusDot from './StatusDot';
+import { AppStatusDot, AppText } from '@/shared/components';
 
 import { space, useTheme } from '@/shared/theme';
 
 import type { ConnectorState } from '@brand/schema';
 
-import { alertOnCard, statusInk } from '../utils/connector';
+import { statusInk } from '../utils/connector';
 
 type StatusLabelProps = {
   label: string;
@@ -17,11 +15,11 @@ type StatusLabelProps = {
 
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
-  const main = alertOnCard(state) ? t.colors.danger : t.colors.status.connector[state].main;
+  const main = t.colors.status.connector[state].main;
 
   return (
     <View style={styles.row}>
-      <StatusDot color={main} />
+      <AppStatusDot color={main} />
       <AppText
         variant="caption"
         numberOfLines={1}

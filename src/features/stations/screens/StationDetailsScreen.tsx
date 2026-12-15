@@ -51,7 +51,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const top = topBarSpace(insets.top);
   const [tabsY, setTabsY] = useState<number | null>(null);
   const stickAt = tabsY === null ? NOT_MEASURED : tabsY - top;
-  const header = useHeaderReveal(heroHeight - top + space[12], space[10]);
+  const header = useHeaderReveal(heroHeight - top + space[12]);
   const heroStyle = useHeroParallax(header.scrollY, heroHeight);
   const { tab, selectTab, scrollRef, pinnedStyle } = useStickyTabs<DetailsTab>(
     'chargers',

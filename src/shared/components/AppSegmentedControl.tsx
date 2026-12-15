@@ -26,16 +26,20 @@ export type AppSegmentedControlProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel?: string;
+  // A shorter track for dense cards.
+  compact?: boolean;
 };
 
 const PAD = 4;
 const HEIGHT = 40;
+const COMPACT_HEIGHT = 34;
 
 const AppSegmentedControl = <T extends string>({
   segments,
   value,
   onChange,
   accessibilityLabel,
+  compact = false,
 }: AppSegmentedControlProps<T>) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -63,6 +67,7 @@ const AppSegmentedControl = <T extends string>({
       onLayout={onLayout}
       style={[
         styles.track,
+        compact ? styles.compact : styles.regular,
         { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
@@ -124,11 +129,12 @@ export default AppSegmentedControl;
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    height: HEIGHT,
     padding: PAD,
     borderRadius: radius.pill,
     borderWidth: layout.hairline,
   },
+  regular: { height: HEIGHT },
+  compact: { height: COMPACT_HEIGHT },
   thumb: {
     position: 'absolute',
     top: PAD,

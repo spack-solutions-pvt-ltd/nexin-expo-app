@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppChevron, AppPressable, AppText } from '@/shared/components';
 
 import AccessBadge from './AccessBadge';
 
@@ -46,8 +46,6 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
     case 'success':
       return { dot: t.colors.success, ink: t.colors.successText };
-    case 'danger':
-      return { dot: t.colors.danger, ink: t.colors.dangerText };
     case 'caution':
       return { dot: t.colors.caution, ink: t.colors.caution };
     case 'warning':
@@ -166,6 +164,9 @@ const StationListCard = ({
             </AppText>
           </View>
         )}
+        <View style={[styles.center, styles.chevron]}>
+          <AppChevron />
+        </View>
       </View>
 
       <View style={[styles.row, styles.bottom]}>
@@ -184,7 +185,6 @@ const StationListCard = ({
                         borderRadius: CELL_RADIUS,
                         backgroundColor: on ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
                       },
-                      on ? { boxShadow: `0 0 6px ${withAlpha(tone.dot, 0.6)}` } : null,
                     ]}
                   />
                 );
@@ -275,6 +275,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[2],
     borderRadius: radius.pill,
   },
+  // Centred on the logo slot beside it.
+  chevron: { height: LOGO },
   logo: {
     width: LOGO,
     height: LOGO,

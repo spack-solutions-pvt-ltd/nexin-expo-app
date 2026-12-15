@@ -2,11 +2,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { Gauge, PlugZap, Tag, Zap } from 'lucide-react-native';
 
-import { AppConnectorIcon, AppText } from '@/shared/components';
+import { AppConnectorIcon, AppStatusDot, AppText } from '@/shared/components';
 
 import { CONNECTOR_MEANING, isOutOfService, statusInk } from '@/features/stations';
 
-import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { formatRate } from '@/shared/utils/money';
 
@@ -18,8 +18,8 @@ type ChargerCardProps = {
   startable: boolean;
 };
 
-// The cell icons sit in a 24 pt circle, so they run below the meta size.
-const CELL_ICON = 12;
+// Spec icons sit inline with caption text.
+const CELL_ICON = 14;
 const PLUG_ICON = 14;
 
 const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
@@ -74,14 +74,9 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
         <View
           accessible
           accessibilityLabel={charger.connectorLabel}
-          style={[styles.row, styles.status, { backgroundColor: withAlpha(status, 0.12) }]}
+          style={[styles.row, styles.status]}
         >
-          <View
-            style={[
-              styles.dot,
-              { backgroundColor: status, boxShadow: `0 0 6px 1px ${withAlpha(status, 0.7)}` },
-            ]}
-          />
+          <AppStatusDot color={status} />
           <AppText
             variant="caption"
             numberOfLines={1}
@@ -100,25 +95,21 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
             accessibilityLabel={`${cell.label}, ${cell.value ?? '–'}`}
             style={[styles.grow, styles.cell, { backgroundColor: t.colors.surfaceSunken }]}
           >
-            <View
-              style={[styles.center, styles.cellIcon, { backgroundColor: t.colors.surfaceRaised }]}
-            >
+            <View style={[styles.row, styles.tightRow]}>
               {cell.icon}
-            </View>
-            <View style={styles.tight}>
-              <AppText
-                variant="caption"
-                tabular
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={{ color: strong, fontFamily: t.type.headline.fontFamily }}
-              >
-                {cell.value ?? '–'}
-              </AppText>
-              <AppText variant="caption" numberOfLines={1} style={{ color: muted }}>
+              <AppText variant="caption" tone="tertiary" numberOfLines={1}>
                 {cell.label}
               </AppText>
             </View>
+            <AppText
+              variant="caption"
+              tabular
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ color: strong, fontFamily: t.type.headline.fontFamily }}
+            >
+              {cell.value ?? '–'}
+            </AppText>
           </View>
         ))}
       </View>
@@ -128,7 +119,7 @@ const ChargerCard = ({ charger, startable }: ChargerCardProps) => {
           color={
             startable ? t.colors.accentText : down ? t.colors.dangerText : t.colors.warningText
           }
-          size={icon.meta}
+          size={icon.meta - 2}
           strokeWidth={icon.stroke}
         />
         <AppText variant="caption" numberOfLines={2} style={[styles.grow, { color: muted }]}>
@@ -157,23 +148,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: layout.hairline,
   },
-  titles: { gap: space[1] },
-  status: {
-    gap: space[1] + space.half,
-    paddingHorizontal: space[2] + space.half,
-    paddingVertical: space[1],
-    borderRadius: radius.pill,
-  },
-  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
+  titles: { gap: space.half },
+  status: { gap: space[1] + space.half },
   gap: { gap: space[2] },
   cell: {
-    gap: space[2],
-    paddingHorizontal: space[2],
+    gap: space[1],
+    paddingHorizontal: space[2] + space.half,
     paddingVertical: space[2] + space.half,
-    borderRadius: radius.control,
+    borderRadius: radius.control - space[1],
   },
-  cellIcon: { width: space[6], height: space[6], borderRadius: radius.pill },
-  tight: { gap: space.half },
+  tightRow: { gap: space[1] },
   grow: {
     flex: 1,
   },

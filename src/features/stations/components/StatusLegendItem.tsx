@@ -17,8 +17,8 @@ type StatusLegendItemProps = {
 };
 
 const SIZE = LEGEND_BOX;
-// A circle, like the status dots on the cards.
-const CORNER = SIZE / 2;
+// A rounded square, like AppStatusDot on the cards.
+const CORNER = Math.round(SIZE / 4);
 const SHEEN = 0.28;
 
 // A status in the guide, drawn as the access badge is: a filled gradient box with a sheen.

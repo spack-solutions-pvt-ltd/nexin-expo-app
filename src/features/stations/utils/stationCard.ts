@@ -45,7 +45,7 @@ export function pinToCard(pin: StationPin, distanceKm: number | null): NearbySta
   return {
     id: pin.id,
     name: pin.name,
-    address: '',
+    address: pin.address,
     latitude: pin.latitude,
     longitude: pin.longitude,
     distanceKm,

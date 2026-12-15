@@ -3,11 +3,11 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { MoreHorizontal, Star, Zap } from 'lucide-react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppPressable, AppStatusDot, AppText } from '@/shared/components';
 
 import VehicleArt from './VehicleArt';
 
-import { icon, layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
+import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { VEHICLES_COPY } from '../constants/vehicles.constants';
 import type { Vehicle } from '../types/vehicles.types';
@@ -182,13 +182,7 @@ const VehicleCard = ({
           },
         ]}
       >
-        <View
-          style={[
-            styles.dot,
-            { backgroundColor: dot },
-            on ? { boxShadow: `0 0 6px 1px ${withAlpha(dot, 0.6)}` } : null,
-          ]}
-        />
+        <AppStatusDot color={dot} size={DOT} />
         <AppText
           variant="caption"
           numberOfLines={1}
@@ -265,5 +259,4 @@ const styles = StyleSheet.create({
     borderWidth: layout.hairline,
   },
   footer: { gap: space[2], paddingTop: space[3], borderTopWidth: layout.hairline },
-  dot: { width: DOT, height: DOT, borderRadius: radius.pill },
 });

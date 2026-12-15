@@ -52,7 +52,7 @@ export function withFreeCount(status: StationStatus, freeConnectors: number | nu
 // Theme text colours for a station status, readable on the sheet (the status guide).
 const STATION_INK = {
   available: 'successText',
-  unavailable: 'dangerText',
+  unavailable: 'textSecondary',
   maintenance: 'warningText',
   upcoming: 'caution',
   unknown: 'textSecondary',
@@ -64,12 +64,12 @@ export function stationInk(status: StationStatus) {
 
 export type StationColors = { fill: string; ink: string; onFill: string };
 
-// One colour per station status wherever a station shows: available green, not available red,
-// maintenance amber, upcoming yellow. `ink` is for text, `onFill` for text on the fill.
+// One colour per station status wherever a station shows: available green, not available grey
+// (the brand's unavailable connector colour), maintenance amber, upcoming yellow. `ink` is for text, `onFill` for text on the fill.
 export function stationColors(status: StationStatus, colors: Palette): StationColors {
   const fill = {
     available: colors.connector.Available,
-    unavailable: colors.connector.Unavailable,
+    unavailable: colors.status.connector.unavailable.main,
     maintenance: colors.warning,
     upcoming: colors.caution,
     unknown: colors.connector.Unknown,
@@ -79,7 +79,7 @@ export function stationColors(status: StationStatus, colors: Palette): StationCo
 
 export type Availability = {
   label: string;
-  tone: 'success' | 'warning' | 'caution' | 'danger' | 'neutral';
+  tone: 'success' | 'warning' | 'caution' | 'neutral';
 };
 
 export function availabilityOf(
@@ -89,7 +89,7 @@ export function availabilityOf(
   if (station.status === 'upcoming') return { label: STATUS_LABEL.upcoming, tone: 'caution' };
 
   if (station.status === 'unavailable') {
-    return { label: STATUS_LABEL.unavailable, tone: 'danger' };
+    return { label: STATUS_LABEL.unavailable, tone: 'neutral' };
   }
 
   // Counts only for an available station; anything else is just its status.
@@ -120,13 +120,4 @@ export function withNearbyStatus(pins: StationPin[], nearby: NearbyStation[]): S
     if (same) return pin;
     return { ...pin, status: station.status, availableConnectors, totalConnectors };
   });
-}
-
-// "2/4" when both counts are known, "4" with only the total, null when there is nothing to show.
-export function pinConnectorText(pin: StationPin): string | null {
-  if (pin.status !== 'available') return null;
-  const { availableConnectors: available, totalConnectors: total } = pin;
-  if (total === null || total <= 0) return null;
-  if (available === null) return String(total);
-  return `${Math.max(0, Math.min(available, total))}/${total}`;
 }

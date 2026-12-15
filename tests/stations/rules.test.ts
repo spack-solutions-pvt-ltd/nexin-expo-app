@@ -18,7 +18,6 @@ import {
   liveStationStatus,
   withFreeCount,
   toStationStatus,
-  pinConnectorText,
   stationColors,
   withNearbyStatus,
 } from '@/features/stations/utils/status';
@@ -74,7 +73,9 @@ describe('toStationStatus', () => {
   it('one colour per station status, wherever a station shows', () => {
     const { colors } = buildTheme('light');
     expect(stationColors('available', colors).fill).toBe(colors.connector.Available);
-    expect(stationColors('unavailable', colors).fill).toBe(colors.connector.Unavailable);
+    expect(stationColors('unavailable', colors).fill).toBe(
+      colors.status.connector.unavailable.main,
+    );
     expect(stationColors('maintenance', colors).fill).toBe(colors.warning);
     expect(stationColors('upcoming', colors).fill).toBe(colors.caution);
   });
@@ -97,7 +98,7 @@ describe('availabilityOf', () => {
   it('shows no counts unless the station is available', () => {
     expect(availabilityOf({ ...station, status: 'unavailable' })).toEqual({
       label: 'Unavailable',
-      tone: 'danger',
+      tone: 'neutral',
     });
   });
 
@@ -144,11 +145,12 @@ describe('mappers', () => {
         id: 7,
         name: ' Hub ',
         stationStatus: 'Available',
-        stationLocation: { latitude: '12.5', longitude: 77.1 },
+        stationLocation: { latitude: '12.5', longitude: 77.1, address: ' MG Road ', city: 'Pune' },
       }),
     ).toEqual({
       id: '7',
       name: 'Hub',
+      address: 'MG Road, Pune',
       latitude: 12.5,
       longitude: 77.1,
       status: 'available',
@@ -230,6 +232,7 @@ describe('clusters', () => {
   const pin = (id: string, latitude: number, longitude: number) => ({
     id,
     name: id,
+    address: '',
     latitude,
     longitude,
     status: 'available' as const,
@@ -291,6 +294,7 @@ describe('withNearbyStatus', () => {
   const pin = {
     id: '7',
     name: 'Hub',
+    address: '',
     latitude: 1,
     longitude: 2,
     status: 'unavailable' as const,
@@ -325,36 +329,5 @@ describe('withNearbyStatus', () => {
 
   it('pins outside the nearby list keep their own status', () => {
     expect(withNearbyStatus([pin], [])).toEqual([pin]);
-  });
-});
-
-describe('pinConnectorText', () => {
-  const pin = {
-    id: '7',
-    name: 'Hub',
-    latitude: 1,
-    longitude: 2,
-    status: 'available' as const,
-    access: null,
-    availableConnectors: null,
-    totalConnectors: null,
-  };
-
-  it('shows available out of total', () => {
-    expect(pinConnectorText({ ...pin, availableConnectors: 2, totalConnectors: 4 })).toBe('2/4');
-  });
-
-  it('keeps available within 0 and the total', () => {
-    expect(pinConnectorText({ ...pin, availableConnectors: 9, totalConnectors: 4 })).toBe('4/4');
-    expect(pinConnectorText({ ...pin, availableConnectors: -1, totalConnectors: 4 })).toBe('0/4');
-  });
-
-  it('shows only the total when available is unknown', () => {
-    expect(pinConnectorText({ ...pin, totalConnectors: 4 })).toBe('4');
-  });
-
-  it('shows nothing without a total', () => {
-    expect(pinConnectorText(pin)).toBeNull();
-    expect(pinConnectorText({ ...pin, availableConnectors: 1, totalConnectors: 0 })).toBeNull();
   });
 });

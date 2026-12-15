@@ -36,8 +36,8 @@ const StationMap: ComponentType<StationMapProps> | null =
 const MapScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useContext(BottomTabBarHeightContext) ?? insets.bottom;
   const { width } = useWindowDimensions();
+  const tabBarHeight = useContext(BottomTabBarHeightContext) ?? insets.bottom;
   const { mapRef, ...map } = useMapScreen();
   const statusInfo = useStatusInfoSheet();
   const top = insets.top + MAP_TOP_BAR_HEIGHT + space[2];
@@ -114,7 +114,6 @@ const MapScreen = () => {
               selected
               width={width - space[4] * 2}
               onPress={map.openStation}
-              onDirections={map.openDirections}
             />
           </Animated.View>
         ) : null}

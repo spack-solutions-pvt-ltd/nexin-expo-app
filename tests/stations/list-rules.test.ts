@@ -37,10 +37,10 @@ describe('availabilityOf (cards)', () => {
     });
   });
 
-  it('a closed station reads "Unavailable" in red, with no count', () => {
+  it('a closed station reads "Unavailable" in grey, with no count', () => {
     expect(availabilityOf(station('1', { status: 'unavailable' }))).toEqual({
       label: 'Unavailable',
-      tone: 'danger',
+      tone: 'neutral',
     });
   });
 

@@ -8,7 +8,12 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AppOfflineScreen, AppPermissionDialog, AppSplashOverlay } from '@/shared/components';
+import {
+  AppKeyboardProvider,
+  AppOfflineScreen,
+  AppPermissionDialog,
+  AppSplashOverlay,
+} from '@/shared/components';
 
 import { AppUpdatePrompt } from '@/features/app-update';
 import { AuthProvider, BootErrorScreen, useBoot } from '@/features/auth';
@@ -44,21 +49,23 @@ function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.flex}>
       <SafeAreaProvider>
-        <ClientConfigProvider>
-          <FleetProvider>
-            <AuthProvider>
-              <SocketProvider>
-                <RunningSessionsProvider>
-                  <ThemeProvider>
-                    <BottomSheetModalProvider>
-                      <AppShell />
-                    </BottomSheetModalProvider>
-                  </ThemeProvider>
-                </RunningSessionsProvider>
-              </SocketProvider>
-            </AuthProvider>
-          </FleetProvider>
-        </ClientConfigProvider>
+        <AppKeyboardProvider>
+          <ClientConfigProvider>
+            <FleetProvider>
+              <AuthProvider>
+                <SocketProvider>
+                  <RunningSessionsProvider>
+                    <ThemeProvider>
+                      <BottomSheetModalProvider>
+                        <AppShell />
+                      </BottomSheetModalProvider>
+                    </ThemeProvider>
+                  </RunningSessionsProvider>
+                </SocketProvider>
+              </AuthProvider>
+            </FleetProvider>
+          </ClientConfigProvider>
+        </AppKeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

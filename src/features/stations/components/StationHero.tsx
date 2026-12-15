@@ -9,10 +9,9 @@ import {
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppFade, AppGlass, AppText } from '@/shared/components';
+import { AppFade, AppGlass, AppStatusDot, AppText } from '@/shared/components';
 
 import StationScene from './StationScene';
-import StatusDot from './StatusDot';
 
 import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
@@ -125,7 +124,7 @@ const StationHero = ({
       <View pointerEvents="none" style={[styles.float, { bottom: floatBottom }]}>
         <AppGlass radius={radius.pill} appearance="light">
           <View style={[styles.row, styles.pill, styles.statusPill]}>
-            <StatusDot color={statusColor} />
+            <AppStatusDot color={statusColor} />
             <AppText variant="caption" style={{ fontFamily: t.type.headline.fontFamily }}>
               {station.rawStatus || STATUS_LABEL[station.status]}
             </AppText>

@@ -58,6 +58,7 @@ export type StationAccessType = 'public' | 'private';
 export type StationPin = Coordinates & {
   id: string;
   name: string;
+  address: string;
   status: StationStatus;
   access: StationAccessType | null;
   availableConnectors: number | null;

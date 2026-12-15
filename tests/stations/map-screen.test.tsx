@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import type MapView from 'react-native-maps';
@@ -46,6 +46,7 @@ jest.mock('expo-location', () => ({
 const pin = (id: string, name: string, latitude: number, longitude: number) => ({
   id,
   name,
+  address: `${name} Road`,
   latitude,
   longitude,
   status: 'available' as const,
@@ -239,7 +240,7 @@ describe('MapScreen', () => {
     await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await fireEvent.press(screen.getByLabelText('Far Hub, Available'));
-    expect(screen.getByRole('button', { name: 'Directions to Far Hub' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Directions to Far Hub' })).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Far Hub, Available' }));
     expect(router.push).toHaveBeenCalledWith({
@@ -248,60 +249,16 @@ describe('MapScreen', () => {
     });
   });
 
-  it('a pin outside the nearby list gets a full card once its details load', async () => {
+  it('pressing a pin outside the nearby list makes no details call', async () => {
     clearStationCache();
-    jest.mocked(stationsApi.getDetails).mockResolvedValueOnce({
-      id: '3',
-      name: 'Far Hub',
-      address: 'Far Road',
-      latitude: 17.4,
-      longitude: 78.355,
-      status: 'available',
-      rawStatus: 'Available',
-      phone: null,
-      accessType: 'Public',
-      access: 'public',
-      amenities: [],
-      imageUrls: [],
-      chargers: [
-        {
-          id: '1',
-          chargerId: 'C1',
-          capacityKw: 60,
-          powerType: 'DC',
-          pricePerKwhPaise: 1800,
-          connectors: [
-            {
-              id: '1',
-              connectorId: '1',
-              portType: 'CCS2',
-              state: 'available',
-              label: 'Available',
-              socPercent: null,
-              minutesToFull: null,
-            },
-            {
-              id: '2',
-              connectorId: '2',
-              portType: 'CCS2',
-              state: 'charging',
-              label: 'Charging',
-              socPercent: null,
-              minutesToFull: null,
-            },
-          ],
-        },
-      ],
-      lastUsedAt: null,
-      open24x7: null,
-    });
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await fireEvent.press(screen.getByLabelText('Far Hub, Available'));
 
-    const card = await screen.findByLabelText('Far Hub, 1/2 Free');
-    expect(within(card).getByText('60 kW')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Far Hub, Available' })).toBeTruthy();
+    expect(screen.getByText('Far Hub Road')).toBeTruthy();
+    expect(stationsApi.getDetails).not.toHaveBeenCalled();
   });
 
   it('a pin in the nearby list floats its card above the sheet; the card opens the station', async () => {

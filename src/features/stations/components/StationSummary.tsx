@@ -13,7 +13,7 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { CARD_COPY, DETAILS_COPY, routeLabel } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
-import { alertOnCard, canStartCharging, solidInGrid } from '../utils/connector';
+import { canStartCharging, solidInGrid } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const BUSY = 0.45;
@@ -111,7 +111,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               <AppText
                 variant="title2"
                 tabular
-                style={{ color: free ? t.colors.successText : t.colors.dangerText }}
+                style={{ color: free ? t.colors.successText : t.colors.textSecondary }}
               >
                 {free}
               </AppText>
@@ -127,11 +127,8 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             ]}
           >
             {connectors.map(connector => {
-              // Unavailable (red), Faulted and Power Loss (yellow) show solid, like their cards.
-              const alert = alertOnCard(connector.state);
-              const color = alert
-                ? t.colors.danger
-                : t.colors.status.connector[connector.state].main;
+              // Unavailable (grey), Faulted and Power Loss (yellow) show solid, like their cards.
+              const color = t.colors.status.connector[connector.state].main;
               const lit =
                 solidInGrid(connector.state) ||
                 canStartCharging(connector.state) ||

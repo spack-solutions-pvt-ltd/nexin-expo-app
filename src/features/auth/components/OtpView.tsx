@@ -3,7 +3,7 @@ import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { router } from 'expo-router';
 
-import { AppButton, AppReveal, AppText } from '@/shared/components';
+import { AppButton, AppReveal, AppStatusDot, AppText } from '@/shared/components';
 
 import AuthScaffold from './AuthScaffold';
 import ChargingIllustration from './ChargingIllustration';
@@ -62,7 +62,7 @@ const OtpView = ({
                 { backgroundColor: t.colors.surface, borderColor: t.colors.border },
               ]}
             >
-              <View style={[styles.dot, { backgroundColor: t.colors.success }]} />
+              <AppStatusDot color={t.colors.success} size={6} />
               <AppText variant="subhead" tabular>
                 {otp.contact}
               </AppText>
@@ -146,7 +146,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[3],
     gap: space[2],
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   titles: { gap: space[2] },
   code: { gap: space[3] },
 });

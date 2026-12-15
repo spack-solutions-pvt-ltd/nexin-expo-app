@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppGlass, AppPressable, AppText } from '@/shared/components';
+import { AppGlass, AppPressable, AppStatusDot, AppText } from '@/shared/components';
 
 import { MAP_TOP_BAR_HEIGHT } from './MapTopBar';
 
@@ -125,7 +125,7 @@ const DetailsTopBar = ({
           </AppText>
           {subtitle ? (
             <View style={[styles.row, styles.status]}>
-              {statusColor ? <View style={[styles.dot, { backgroundColor: statusColor }]} /> : null}
+              {statusColor ? <AppStatusDot color={statusColor} /> : null}
               <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
                 {subtitle}
               </AppText>
@@ -169,7 +169,6 @@ const styles = StyleSheet.create({
   buttons: { gap: space[3], height: MAP_TOP_BAR_HEIGHT, paddingHorizontal: space[4] },
   button: { width: layout.minTouch, height: layout.minTouch },
   status: { gap: space[1] + space.half },
-  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
   grow: {
     flex: 1,
   },
