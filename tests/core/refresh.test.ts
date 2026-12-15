@@ -205,7 +205,7 @@ describe('401 refresh queue', () => {
     const { client, seen, switchSession, tokens } = await setup({ refreshAdapter });
     // Runs before the client's own request interceptor: a new login lands just before the replay.
     client.interceptors.request.use(config => {
-      if ((config as { _retried?: boolean })._retried) {
+      if ((config as { retried?: boolean }).retried) {
         switchSession({ access: 'user2-access', refreshToken: 'user2-refresh' });
       }
       return config;
