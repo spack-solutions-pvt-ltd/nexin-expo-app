@@ -1,4 +1,4 @@
-import { api, unwrap, type Envelope } from '@/core/api';
+import { api, readTokens, unwrap, type Envelope } from '@/core/api';
 import { brand } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
 import type { Tokens } from '@/core/session';
@@ -10,13 +10,11 @@ import type { User, UserDto, VerifyResponseDto } from '../types/auth.types';
 const str = (v: string | null | undefined): string | null => (v && v.trim() ? v.trim() : null);
 
 export const toTokens = (dto: VerifyResponseDto): Tokens => {
-  const accessToken = str(dto.userAccessToken) ?? str(dto.accessToken);
-  const refreshToken = str(dto.userRefreshToken) ?? str(dto.refreshToken);
-  if (!accessToken || !refreshToken) {
+  const tokens = readTokens(dto);
+  if (!tokens) {
     throw new Error('Login response did not include tokens');
   }
-
-  return { accessToken, refreshToken };
+  return tokens;
 };
 
 export const toUser = (dto: UserDto): User => ({

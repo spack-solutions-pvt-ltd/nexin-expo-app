@@ -304,6 +304,23 @@ describe('401 refresh queue', () => {
     expect(tokens().refreshToken).toBe('old-refresh');
   });
 
+  it('a refresh answer with a blank token keeps the session and saves nothing', async () => {
+    const refreshAdapter: AxiosAdapter = async config =>
+      response(config, 200, { accessToken: ' ', refreshToken: 'new-refresh' });
+    const { client, refreshSignOuts, tokens } = await setup({ refreshAdapter });
+    await expect(client.get('/a')).rejects.toMatchObject({ name: 'ApiError' });
+    expect(refreshSignOuts()).toBe(0);
+    expect(tokens()).toEqual({ access: 'old-access', refreshToken: 'old-refresh' });
+  });
+
+  it('reads refreshed tokens under data and trims them', async () => {
+    const refreshAdapter: AxiosAdapter = async config =>
+      response(config, 200, { data: { accessToken: ' new-access ', refreshToken: 'new-refresh' } });
+    const { client, tokens } = await setup({ refreshAdapter });
+    await client.get('/a');
+    expect(tokens()).toEqual({ access: 'new-access', refreshToken: 'new-refresh' });
+  });
+
   it('an explicit authToken is sent as-is and a 401 never triggers a refresh', async () => {
     const refreshAdapter = jest.fn<ReturnType<AxiosAdapter>, Parameters<AxiosAdapter>>();
     const { client, seen, refreshSignOuts } = await setup({ refreshAdapter });

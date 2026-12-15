@@ -232,16 +232,18 @@ export function createApiClient({
   return client;
 }
 
-// Login, fleet login and refresh all answer with this pair, at the top level or under data.
+const readToken = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim() : null;
+
+// Login, fleet login and refresh all send this pair, at the top level or under data. The user*
+// names win when both are sent (BLUEPRINT "auth/app/verify"); a blank token counts as missing.
 export function readTokens(body: unknown): Tokens | null {
   const pick = (o: unknown): Tokens | null => {
     if (!o || typeof o !== 'object') return null;
     const r = o as Record<string, unknown>;
-    const accessToken = r.accessToken ?? r.userAccessToken;
-    const refreshToken = r.refreshToken ?? r.userRefreshToken;
-    return typeof accessToken === 'string' && typeof refreshToken === 'string'
-      ? { accessToken, refreshToken }
-      : null;
+    const accessToken = readToken(r.userAccessToken) ?? readToken(r.accessToken);
+    const refreshToken = readToken(r.userRefreshToken) ?? readToken(r.refreshToken);
+    return accessToken && refreshToken ? { accessToken, refreshToken } : null;
   };
   return pick(body) ?? pick((body as { data?: unknown } | null)?.data);
 }
