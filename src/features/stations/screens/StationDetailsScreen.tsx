@@ -70,14 +70,15 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const topBar = (
     <DetailsTopBar
       title={station?.name ?? null}
-      subtitle={
+      status={
         station
-          ? [station.rawStatus || STATUS_LABEL[station.status], station.address]
-              .filter(Boolean)
-              .join(' · ')
+          ? {
+              label: station.rawStatus || STATUS_LABEL[station.status],
+              color: stationColors(station.status, t.colors).ink,
+            }
           : null
       }
-      statusColor={station ? stationColors(station.status, t.colors).fill : undefined}
+      subtitle={station?.address}
       isFavourite={details.isFavourite}
       barStyle={station ? header.barStyle : undefined}
       titleStyle={header.titleStyle}

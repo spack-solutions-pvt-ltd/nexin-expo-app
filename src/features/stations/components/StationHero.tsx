@@ -9,7 +9,7 @@ import {
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppFade, AppGlass, AppStatusDot, AppText } from '@/shared/components';
+import { AppFade, AppGlass, AppText } from '@/shared/components';
 
 import StationScene from './StationScene';
 
@@ -51,7 +51,7 @@ const StationHero = ({
   const insets = useSafeAreaInsets();
   const hasPhoto = images.length > 0;
   const many = images.length > 1;
-  const statusColor = stationColors(station.status, t.colors).fill;
+  const statusColor = stationColors(station.status, t.colors).ink;
   const floatBottom = overlap + space[3];
 
   const onPageEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -123,9 +123,11 @@ const StationHero = ({
 
       <View pointerEvents="none" style={[styles.float, { bottom: floatBottom }]}>
         <AppGlass radius={radius.pill} appearance="light">
-          <View style={[styles.row, styles.pill, styles.statusPill]}>
-            <AppStatusDot color={statusColor} />
-            <AppText variant="caption" style={{ fontFamily: t.type.headline.fontFamily }}>
+          <View style={[styles.row, styles.pill]}>
+            <AppText
+              variant="caption"
+              style={{ fontFamily: t.type.headline.fontFamily, color: statusColor }}
+            >
               {station.rawStatus || STATUS_LABEL[station.status]}
             </AppText>
           </View>
@@ -170,7 +172,6 @@ const styles = StyleSheet.create({
     right: 0,
   },
   pill: { height: space[8], paddingHorizontal: space[3] },
-  statusPill: { gap: space[1] + space.half },
   pagePill: { gap: space[1] },
   dot: { height: DOT, borderRadius: radius.pill },
   top: {
