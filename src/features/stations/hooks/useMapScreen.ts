@@ -79,8 +79,7 @@ export const useMapScreen = () => {
     mapRef.current?.animateToRegion(region, PAN_DURATION_MS);
   }, []);
 
-  // A late fix moves the map once, unless the user already moved it.
-  // Animations sent before the map is ready are dropped.
+  // A late fix moves the map once, unless the user moved it; wait until the map is ready.
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;

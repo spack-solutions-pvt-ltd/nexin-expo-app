@@ -16,7 +16,6 @@ const LOW = 20;
 // A small bolt centred on the body.
 const BOLT = 'M11.4 2.4 7.6 6.6h2.6l-.8 3 3.8-4.2h-2.6z';
 
-// A battery filled to the car's charge: a blue-to-green bar (amber when low) with a bolt.
 const BatteryGauge = ({ percent }: BatteryGaugeProps) => {
   const t = useTheme();
   const level = Math.max(0, Math.min(100, percent));

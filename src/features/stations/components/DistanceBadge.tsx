@@ -25,7 +25,6 @@ const PIN_ICON = icon.meta - 4;
 const TINT = 0.24;
 const EDGE = 0.3;
 
-// The distance on a primary-to-white gradient, in the brand's text colour so it reads end to end.
 const DistanceBadge = ({ km }: DistanceBadgeProps) => {
   const t = useTheme();
   // useId has characters (":", "«") that break an SVG url(#id) reference.

@@ -1,10 +1,4 @@
-/**
- * Brand schema: the contract every client's brand/brand.config.ts must satisfy.
- *
- * Template code (src/, app.config.ts) reads brand values only through this
- * schema. To add a new brand-specific value, add it here with a sensible
- * default, then read it via `src/core/config`.
- */
+// Every brand value: add a new one here with a default, then read it via `src/core/config`.
 import { z } from 'zod';
 
 import { darkenUntilContrast } from './lib/contrast';
@@ -72,10 +66,7 @@ export type ConnectorState = (typeof CONNECTOR_STATES)[number];
 
 const statusColor = z.object({ main: hex, tint: hex });
 
-/**
- * Connector status colours: `main` for the pill dot, `tint` for the card wash. Defaults are
- * the CruzeEV app's values (its connector status display); Offline follows its fallback.
- */
+/** `main` for the status dot, `tint` for the card wash; defaults are the CruzeEV values. */
 const DEFAULT_CONNECTOR_STATUS_COLORS: Record<ConnectorState, { main: string; tint: string }> = {
   available: { main: '#16A34A', tint: '#22C55E' },
   preparing: { main: '#F59E0B', tint: '#F59E0B' },
@@ -97,10 +88,7 @@ const BrandObjectSchema = z.object({
   apiAppName: z.string().min(1).optional(),
   /** Store version shown to users: Android versionName, and iOS unless iosVersion is set. */
   appVersion: version.default('1.0.0'),
-  /**
-   * Android versionCode. Required, with no default: a fallback of 1 would build an update the
-   * Play Store rejects. Raise it above every code on every Play track for each upload.
-   */
+  /** Android versionCode; no default. Raise it above every Play track's code for each upload. */
   androidVersionCode: z.number().int().positive().max(2_100_000_000),
   /** App Store version (CFBundleShortVersionString) when it differs from appVersion. */
   iosVersion: version.optional(),
@@ -119,24 +107,15 @@ const BrandObjectSchema = z.object({
   bundleId: reverseDomain,
   /** Android application id for production. */
   androidPackage: reverseDomain,
-  /**
-   * Numeric App Store id (apps.apple.com/app/id<this>) for the update prompt. Optional: without
-   * it the App Store is searched by bundle id.
-   */
+  /** Numeric App Store id for the update prompt; without it the store is searched by bundle id. */
   iosAppStoreId: z.string().regex(/^\d+$/).optional(),
   /** Primary marketing / web domain, e.g. for share links. */
   webDomain: domain,
   /** Domains for iOS universal links and Android app links. */
   deepLinkDomains: z.array(domain).default([]),
-  /**
-   * Web page where users request account deletion (opened from Profile). Optional: a brand
-   * without one gets a "Contact support" path instead, never another brand's page.
-   */
+  /** Account deletion web page; without one Profile offers "Contact support" instead. */
   deleteAccountUrl: z.url().optional(),
-  /**
-   * Build-time fallbacks for the legal and support links. Runtime URLs from GET /client/info
-   * win; these are used before it has ever loaded (fresh install offline) or if it omits one.
-   */
+  /** Fallback legal and support links; the URLs from GET /client/info win. */
   links: z
     .object({
       terms: z.url().optional(),
@@ -150,17 +129,9 @@ const BrandObjectSchema = z.object({
     primary: hex,
     primaryLight: hex,
     primaryDark: hex,
-    /**
-     * Brand colour as a FILL (primary buttons, active tab, selected chips, progress ring).
-     * Defaults to `primary`. Text on it (onAccent) is always computed from contrast, so pick
-     * a fill where white or dark text reaches 4.5:1 (brand:check warns if not).
-     */
+    /** Brand colour as a fill (buttons, active tab); defaults to `primary`; text needs 4.5:1. */
     accentFill: hex.optional(),
-    /**
-     * Optional light-mode overrides. Leave them out to get the template's neutral defaults
-     * (DESIGN.md "neutrals by default"): a near-white grey background, white surfaces and
-     * neutral hairline borders, all derived from `primary`'s hue.
-     */
+    /** Light-mode overrides; leave out for neutrals derived from `primary` (DESIGN.md). */
     background: hex.optional(),
     surface: hex.optional(),
     textPrimary: hex,
@@ -173,11 +144,7 @@ const BrandObjectSchema = z.object({
     error: hex,
     /** Yellow for dots and tints only (Under Maintenance in the status guide); never text. */
     caution: hex.default('#EAB308'),
-    /**
-     * Brand colour as TEXT or ICONS on light surfaces (links, selected tab label).
-     * Must reach 4.5:1 on white and on `background`. If omitted, it is derived by
-     * darkening `primary` until it does. Never use `primary` itself as text.
-     */
+    /** Brand colour as text on light surfaces (4.5:1); derived from `primary` if omitted. */
     accentText: hex.optional(),
   }),
   /** OCPP connector status colours. All statuses are required. */
@@ -186,16 +153,9 @@ const BrandObjectSchema = z.object({
     .record(z.enum(CONNECTOR_STATES), statusColor)
     .default(DEFAULT_CONNECTOR_STATUS_COLORS),
 
-  /**
-   * Colour scheme the app follows. 'system' follows the device setting; 'light' / 'dark'
-   * force one. Maps to Expo's userInterfaceStyle (system -> automatic).
-   */
+  /** 'system' follows the device; 'light' or 'dark' force one. */
   appearance: z.enum(['system', 'light', 'dark']).default('system'),
-  /**
-   * Station map look. 'default' keeps Google's colours (themed in dark mode); 'grayscale' draws
-   * the map in neutral greys so the coloured pins stand out. Custom styles need the Google
-   * provider; Apple Maps (iOS without a Google key) falls back to its muted map type.
-   */
+  /** 'grayscale' greys the map so pins stand out; Apple Maps falls back to its muted type. */
   mapStyle: z.enum(['default', 'grayscale']).default('default'),
 
   /** Android adaptive icon. The foreground image is brand/assets/adaptive-icon.png. */
@@ -263,10 +223,7 @@ const BrandObjectSchema = z.object({
   owner: z.string().min(1).optional(),
 });
 
-/**
- * A grey at least as dark as any derived neutral light background or sunken surface
- * (src/shared/theme/palette.ts). Text that passes on it passes on all of them.
- */
+/** As dark as any derived light background, so text that passes here passes everywhere. */
 export const DERIVED_LIGHT_SURFACE_FLOOR = '#E8ECEC';
 
 /** The light surfaces accentText must be readable on. */

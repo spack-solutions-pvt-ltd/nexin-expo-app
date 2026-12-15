@@ -74,8 +74,7 @@ function biteCentres(from: number, run: number, bite: number, gap: number): numb
   return Array.from({ length: count }, (_, i) => start + i * pitch);
 }
 
-// A card outline with rounded corners and half-circle bites along every edge.
-// Drawn clockwise; each bite arcs counter-clockwise, so it cuts into the card.
+// Rounded card with half-circle bites on every edge; each bite arcs inward to cut the card.
 export function receiptOutline(width: number, height: number, shape: OutlineShape): string {
   const { corner: r, bite: b, gap, inset: o } = shape;
   const left = o;

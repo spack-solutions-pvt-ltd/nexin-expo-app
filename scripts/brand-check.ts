@@ -1,7 +1,4 @@
-/**
- * Validates the brand/ folder: schema, placeholders, assets and env.
- * Usage: npm run brand:check
- */
+// Checks brand/: schema, placeholders, assets and env. Usage: npm run brand:check
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -49,8 +46,7 @@ if (!parsed.success) {
   }
 }
 
-// 1b. Contrast (warnings), checked on the palettes the app actually renders.
-// WCAG AA for normal text = 4.5:1.
+// 1b. Contrast warnings (WCAG AA 4.5:1) on the palettes the app renders.
 if (parsed.success) {
   const { primary, accentText } = parsed.data.colors;
 

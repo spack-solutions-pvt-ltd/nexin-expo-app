@@ -84,7 +84,6 @@ const CarOption = ({ vehicle, selected, onPress }: CarOptionProps) => {
   );
 };
 
-// The old app's AddAutoCharge sheet.
 const AutoChargeSheet = ({
   open,
   vehicles,

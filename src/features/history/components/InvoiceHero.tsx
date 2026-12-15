@@ -13,7 +13,6 @@ type InvoiceHeroProps = {
   tone: NonNullable<AppStatusChipProps['tone']>;
 };
 
-// The top of the receipt, centred like a till slip: who was paid, then how much.
 const InvoiceHero = ({ stationName, total, status, tone }: InvoiceHeroProps) => (
   <View style={styles.hero}>
     <AppText variant="caption" tone="tertiary" style={styles.overline}>

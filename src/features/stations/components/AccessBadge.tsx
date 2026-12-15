@@ -23,7 +23,6 @@ const COMPACT_SIZE = 20;
 // A light sheen over the top half keeps the box from looking flat.
 const SHEEN = 0.28;
 
-// A white P on a filled box: green for Public, blue for Private.
 const AccessBadge = ({ access, compact = false, size: sizeProp }: AccessBadgeProps) => {
   const t = useTheme();
   if (!access) return null;

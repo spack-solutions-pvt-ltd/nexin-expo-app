@@ -1,6 +1,4 @@
-// Release builds from Xcode bundle with the APP_ENV this project was generated for, not the one
-// in .env, the store app is checked first, and Sentry upload is skipped without a token.
-// Runs on every prebuild.
+// Xcode release builds use the project's APP_ENV and skip Sentry upload without a token.
 import { withDangerousMod, withXcodeProject, type ConfigPlugin } from 'expo/config-plugins';
 import type { XcodeProject } from 'expo/config-plugins';
 import { readFileSync, writeFileSync } from 'node:fs';

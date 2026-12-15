@@ -1,9 +1,4 @@
-/**
- * Preflight for a local iOS build: resolves the config prebuild would generate and stops if it
- * is not the production app, or the test build named by `--env=`. Prints no tokens or keys.
- * Usage: npm run release:ios:check or testflight:ios:check. `--native` also checks the generated ios/ project; the
- * Xcode build phase from plugins/withIosReleaseEnv.ts runs it that way.
- */
+// Stops a local iOS build that isn't the expected app; `--native` also checks ios/.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

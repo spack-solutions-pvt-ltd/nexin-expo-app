@@ -36,8 +36,7 @@ const TOKEN_KEYS: Record<SignedInMode, SecureKey[]> = {
 };
 const ALL_TOKEN_KEYS = [...TOKEN_KEYS.consumer, ...TOKEN_KEYS.fleet];
 
-// A SecureStore save or delete failed, so the phone may hold wrong tokens. The app keeps
-// working now; the next app start deletes them and starts signed out.
+// A failed SecureStore write: keep working now, wipe the stored login on the next start.
 const wipeOnNextStart = (reason: string, error?: unknown) => {
   kv.setBoolean(KV_KEYS.tokensUnsafe, true);
   log.warn('stored tokens are unsafe', { reason, error: error && String(error) });
@@ -100,8 +99,7 @@ const loadSavedLogin = async (storage: SecureStorage): Promise<SavedLogin> => {
 };
 
 export const createSessionStore = (storage: SecureStorage = secure) => {
-  // SecureStore writes run one after another, in the order they were asked for. Otherwise a slow
-  // save from before a sign-out could finish after it and bring the tokens back.
+  // Writes run in call order, so a late save can't bring tokens back after a sign-out.
   let lastWrite = Promise.resolve();
   const inOrder = (write: () => Promise<void>): Promise<void> => {
     lastWrite = lastWrite.then(write, write); // runs even if the previous write failed

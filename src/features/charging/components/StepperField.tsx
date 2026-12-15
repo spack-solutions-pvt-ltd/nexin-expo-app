@@ -80,8 +80,7 @@ const StepperField = ({
   const typed = value.length > 0;
   const shown = value || placeholder;
   const [measured, setMeasured] = useState<{ text: string; width: number } | null>(null);
-  // The input spans the whole middle so digits never clip; the unit sits beside the
-  // centred text, placed from a hidden copy measured in the same font.
+  // The input spans the middle so digits never clip; the unit sits beside the measured text.
   const half =
     (measured?.text === shown
       ? measured.width

@@ -1,15 +1,10 @@
-/**
- * Dynamic Expo config. Everything client-specific comes from brand/; everything
- * secret or machine-specific comes from process.env (EAS env vars or a local .env).
- * See docs/WHITE_LABEL.md and .env.example.
- */
-// Expo compiles this file but not the TypeScript files it imports; tsx's require
-// hook lets brand/*.ts load. Must stay the first import.
+// Brand values come from brand/; secrets come from process.env (docs/WHITE_LABEL.md).
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
 import { withSentry } from '@sentry/react-native/expo';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+// Lets Expo load the brand/*.ts files below, so it must come before them.
 import 'tsx/cjs';
 
 import brandConfig from './brand/brand.config';
@@ -43,8 +38,7 @@ const androidPackage = `${brand.androidPackage}${variant.id}`;
 // iOS keeps one id for every APP_ENV, so any backend can go to TestFlight with the same Firebase.
 const iosBundleId = brand.bundleId;
 
-// Firebase files list the app ids they serve. A file for another id (the production one on an
-// Android .dev build) would fail the build, so it is left out and push stays off there.
+// A Firebase file for another app id would fail the build, so it is left out (push off).
 function servesAndroid(path: string | undefined): path is string {
   if (!path) return false;
   const json = JSON.parse(readFileSync(resolve(__dirname, path), 'utf8')) as {
@@ -88,8 +82,7 @@ const ANDROID_KEEP_RULES = [
   '-keep class androidx.work.impl.WorkDatabase_Impl { *; }',
 ].join('\n');
 
-// expo-notifications and React Native Firebase both set FCM's default notification colour in
-// the manifest, which fails the Android build; the brand colour (expo-notifications) wins.
+// Both push libraries set this manifest colour and clash; the brand colour wins.
 const FCM_COLOUR = 'com.google.firebase.messaging.default_notification_color';
 const withPushColour: ConfigPlugin = expoConfig =>
   withAndroidManifest(expoConfig, mod => {
@@ -240,15 +233,13 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
 });
 
-// React Native Firebase is autolinked even when push is off, so every build needs the fix.
-// Release builds must then run with the APP_ENV this project was generated for.
+// Every build needs the Firebase fix; release builds must use the APP_ENV they were made for.
 export default (context: ConfigContext): ExpoConfig =>
   withSentry(
     withIosReleaseEnv(
       withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }),
       { appEnv: APP_ENV, bundleId: iosBundleId },
     ),
-    // Source map upload reads SENTRY_AUTH_TOKEN from the build env; org and project fall back to
-    // SENTRY_ORG / SENTRY_PROJECT when unset, so nothing about Sentry lives in the repo.
+    // Sentry org, project and SENTRY_AUTH_TOKEN come from the build env, never the repo.
     { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
   );

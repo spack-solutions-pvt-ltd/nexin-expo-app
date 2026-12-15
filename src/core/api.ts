@@ -64,8 +64,7 @@ export function statusOf(error: unknown): number | undefined {
   return undefined;
 }
 
-// A 4xx means the session is invalid or revoked (BLUEPRINT "401 refresh"). Network errors,
-// timeouts, 5xx, 408 and 429 are temporary, so the session stays.
+// A 4xx ends the session; network errors, timeouts, 5xx, 408 and 429 are temporary.
 export const endsSession = (error: unknown): boolean => {
   const status = statusOf(error);
   return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
@@ -103,14 +102,9 @@ export function toPage<T>(res: AxiosResponse<Envelope<T[] | null | undefined>>):
   };
 }
 
-// ---- Client with auth ----
-//
-// Every request carries two headers: x-client-token (which brand's app) and
-// Authorization: Bearer <access token> (which user). When the server answers 401 (access token
-// expired), the client gets new tokens from /auth/refresh once and sends the request again.
+// ---- Client with auth: sends the tokens; on a 401 refreshes once and sends again ----
 
-// Adds an `authToken` option to axios calls. Logout uses it to send a fixed token, which is
-// never refreshed.
+// Logout sends a fixed `authToken` that is never refreshed.
 declare module 'axios' {
   interface AxiosRequestConfig {
     authToken?: string | null;
@@ -247,8 +241,7 @@ export function createApiClient({
   return client;
 }
 
-// Login, fleet login and refresh all send the two tokens, at the top level or under `data`.
-// The user* names win when both are sent (BLUEPRINT "auth/app/verify"); a blank one is missing.
+// Top level or under `data`; user* names win and a blank token counts as missing.
 export function readTokens(body: unknown): Tokens | null {
   const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 

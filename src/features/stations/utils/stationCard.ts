@@ -6,7 +6,6 @@ type ChargerSummary = Pick<
   'availableConnectors' | 'totalConnectors' | 'connectorTypes' | 'maxPowerKw' | 'pricePerKwhPaise'
 >;
 
-// What a station card shows about the chargers, worked out from the station's details.
 export function chargerSummary(details: StationDetails): ChargerSummary {
   const { chargers } = details;
   const connectors = chargers.flatMap(charger => charger.connectors);

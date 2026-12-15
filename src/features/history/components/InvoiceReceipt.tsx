@@ -26,7 +26,6 @@ type InvoiceReceiptProps = {
   density?: ReceiptDensity;
 };
 
-// The invoice as a receipt: who and how much, then line items in groups split by tear lines.
 const InvoiceReceipt = ({
   invoice,
   step = 1,

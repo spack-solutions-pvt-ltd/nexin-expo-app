@@ -24,7 +24,6 @@ export type AppTopBarProps = {
 // The back and action buttons are both this wide.
 const SIDE = 40;
 
-// One row: back, a centred title, an action.
 const AppTopBar = ({ title, subtitle, fallbackHref, onBack, action }: AppTopBarProps) => {
   const t = useTheme();
 

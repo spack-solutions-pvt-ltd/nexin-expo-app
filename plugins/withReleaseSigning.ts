@@ -1,5 +1,4 @@
-// Release signing for local builds: the upload key from ~/.gradle/gradle.properties, never the
-// debug key. Runs on every prebuild, so it survives `expo prebuild --clean`.
+// Local release builds sign with the upload key from ~/.gradle/gradle.properties, never debug.
 import { withAppBuildGradle, type ConfigPlugin } from 'expo/config-plugins';
 
 export const SIGNING_MARK = '// @release-signing';

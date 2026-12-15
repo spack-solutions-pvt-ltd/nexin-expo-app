@@ -64,8 +64,7 @@ export function stationInk(status: StationStatus) {
 
 export type StationColors = { fill: string; ink: string; onFill: string };
 
-// One colour per station status wherever a station shows: available green, not available grey
-// (the brand's unavailable connector colour), maintenance amber, upcoming yellow. `ink` is for text, `onFill` for text on the fill.
+// One colour set per station status everywhere; `ink` for text, `onFill` for text on the fill.
 export function stationColors(status: StationStatus, colors: Palette): StationColors {
   const fill = {
     available: colors.connector.Available,

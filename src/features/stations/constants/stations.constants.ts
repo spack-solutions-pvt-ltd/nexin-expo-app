@@ -110,8 +110,7 @@ export const STATUS_INFO_COPY = {
   types: 'Type',
 } as const;
 
-// What each connector state means; the status guide, Station Details and Charging Summary all
-// read it, so a status is explained the same way everywhere.
+// One meaning per connector state, shared so every screen explains a status the same way.
 export const CONNECTOR_MEANING = {
   available: 'Connector is free and ready for charging.',
   preparing: 'Charging session is being initiated.',
@@ -128,8 +127,7 @@ export const CONNECTOR_MEANING = {
   unknown: "Connector status isn't known right now.",
 } as const satisfies Record<ConnectorState, string>;
 
-// Raw OCPP codes, run through the app's own mapper, so the guide shows what the map shows.
-// The guide keeps each meaning to a few words; the full sentence is in CONNECTOR_MEANING.
+// Raw OCPP codes through the app's own mapper, so the guide shows what the map shows.
 export const CONNECTOR_LEGEND = [
   { status: 'Available', description: 'Free to charge' },
   { status: 'Preparing', description: 'Starting session' },

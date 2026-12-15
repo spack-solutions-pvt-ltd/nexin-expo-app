@@ -24,8 +24,7 @@ const SHAPE = {
 };
 // Room around the card for the shadow to spill into.
 const BLEED = space[4];
-// Five faint copies of the outline, each 1 pt lower and 2.5 pt wider: a light lift that
-// follows the bites, which a View shadow can't.
+// Five faint outline copies: a shadow that follows the bites, which a View shadow can't.
 const SHADOW = Array.from({ length: 5 }, (_, i) => ({
   dy: 1 + i,
   spread: 2 + i * 2.5,

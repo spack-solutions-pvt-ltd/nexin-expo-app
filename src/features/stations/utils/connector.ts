@@ -31,11 +31,7 @@ const key = (value: string) => value.toLowerCase().replace(/[\s_-]/g, '');
 
 const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').trim();
 
-/**
- * Raw OCPP status -> what the driver sees. A sub-status ("Faulted - Door Open",
- * "Faulted-DoorOpen") keeps its detail with the main status's colours; codes nobody knows show
- * their raw text in the unknown grey.
- */
+// A sub-status ("Faulted - Door Open") keeps its detail; unknown codes show raw text in grey.
 export function toConnectorStatus(raw: string | null | undefined): ConnectorStatus {
   const text = (raw ?? '').trim();
   const direct = OCPP[key(text)];

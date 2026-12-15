@@ -1,7 +1,4 @@
-/**
- * Client brand values. In a client repo this file, env.ts, map-style.json and
- * assets/ are the ONLY things that change. Run `npm run brand:check` after editing.
- */
+// The only client-specific files: this, env.ts, map-style.json, assets/. Then: npm run brand:check
 import type { BrandConfigInput } from './schema';
 
 const brandConfig = {

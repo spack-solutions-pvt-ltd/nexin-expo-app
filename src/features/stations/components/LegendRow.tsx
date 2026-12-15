@@ -13,7 +13,6 @@ type LegendRowProps = {
   titleColor?: string;
 };
 
-// One row of the status guide: its box, its name and what it means.
 const LegendRow = ({ mark, title, body, titleColor }: LegendRowProps) => {
   const t = useTheme();
 

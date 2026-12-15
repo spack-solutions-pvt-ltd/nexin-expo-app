@@ -29,8 +29,7 @@ export function iosReleaseSummary(config: ExpoConfig) {
   };
 }
 
-// Why a config resolved with `expo config --type introspect` must not be uploaded as a build for
-// appEnv. Only a production build may carry the live app's name.
+// Why a resolved config must not be uploaded for appEnv; only production carries the live name.
 export function iosReleaseProblems(
   config: ExpoConfig,
   brand: BrandConfig,

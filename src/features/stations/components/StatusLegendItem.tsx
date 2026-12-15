@@ -21,7 +21,6 @@ const SIZE = LEGEND_BOX;
 const CORNER = Math.round(SIZE / 4);
 const SHEEN = 0.28;
 
-// A status in the guide, drawn as the access badge is: a filled gradient box with a sheen.
 const StatusLegendItem = ({ color, label, description, tint = color }: StatusLegendItemProps) => {
   const t = useTheme();
   const id = `legend-${label.replace(/\W/g, '')}`;
