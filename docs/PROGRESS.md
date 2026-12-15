@@ -1204,3 +1204,26 @@ a refresh, an old session's 401, a second session's own refresh), `tests/core/se
 To test on a device: sign in, expire the access token on the server, open the app offline and
 online; log out while a screen is loading; OTP with a wrong code, airplane mode and repeated
 attempts; boot with the backend down, then Try Again.
+
+## API client and config cleanup (branch `feature/fixes`, 2026-12-15)
+
+Readability refactor of `src/core/api.ts` and `src/core/config.ts`. API contracts, UI, refresh
+rules and white-label values are unchanged.
+
+- 82fae9f: `config.ts` reads `expoConfig.extra` once and exports env values only as named
+  constants (`APP_ENV`, `API_URL`, `SOCKET_URL`, `CLIENT_TOKEN`); the `env` object and `Env`
+  type are gone. Maps, push and Sentry switches are one zod parse with the same "off" defaults.
+- 9da4440: `createApiClient({ baseURL, clientToken, session, refreshClient? })` builds the
+  client and both interceptors in one function and reads the session store directly. Removed
+  `installAuth`, `AuthDeps`, `ApiClientOptions` callbacks and `setAuthHeader`. `Tokens` moved
+  to `src/core/session.ts`. New guard: a replay is refused if the session changed between the
+  refresh and the moment it is sent, so it can never carry another account's token.
+- 498616f: one token parser (`readTokens`) for consumer login, fleet login and refresh: user*
+  names first, trimmed, blank counts as missing, top level or under `data`. Matches BLUEPRINT
+  (verify, refresh, fleet verify-otp).
+
+**Verified**: tsc, expo lint and jest after each commit; 920 tests at the end. New tests: build
+switch defaults (`tests/core/env.test.ts`), the replay guard and refresh token parsing
+(`tests/core/refresh.test.ts`, now on a real session store), fleet token rules
+(`tests/fleet/api.test.ts`). To test on a device: consumer and fleet login, a token refresh
+(expire the access token on the server), live socket connection.
