@@ -29,8 +29,6 @@ export const useOtpForm = (
     ...otp,
     contact: value
       ? formatContact(type, value, brand.phoneCountryCode)
-      : type === 'phone'
-        ? 'your number'
-        : 'your email',
+      : OTP_COPY.consumer.fallbackContact[type],
   };
 };

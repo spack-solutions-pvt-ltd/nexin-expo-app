@@ -87,6 +87,8 @@ export const OTP_COPY = {
     verify: 'Verify',
     helpPrompt: "Didn't receive the code?",
     resent: 'New OTP sent!',
+    // Shown when the screen opens without a contact.
+    fallbackContact: { phone: 'your number', email: 'your email' },
   },
   fleet: {
     title: 'Verify your identity',
