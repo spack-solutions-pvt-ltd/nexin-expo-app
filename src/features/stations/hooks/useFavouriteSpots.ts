@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { usePagedRequest, useRefocus } from '@/core/request';
+import { usePagedRequest, useRefocus, useRefresh } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
@@ -29,7 +29,6 @@ export const useFavouriteSpots = () => {
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const [removed, setRemoved] = useState<string[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
   const { location } = useUserLocation();
 
   // A full page 1 also counts as "more": some servers send no page count.
@@ -80,16 +79,7 @@ export const useFavouriteSpots = () => {
     }
   };
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    try {
-      await reload();
-    } finally {
-      setRefreshing(false);
-    }
-  };
+  const { refreshing, refresh } = useRefresh(reload);
 
   return {
     query,

@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
 import { brand } from '@/core/config';
-import { useRequest } from '@/core/request';
+import { useRefresh, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { useDirections } from './useDirections';
@@ -44,7 +44,6 @@ export const useStationDetails = (stationId: string) => {
   const { location } = useUserLocation();
   const directions = useDirections();
 
-  const [refreshing, setRefreshing] = useState(false);
   const [favouriteOverride, setFavouriteOverride] = useState<boolean | null>(null);
   const [savingFavourite, setSavingFavourite] = useState(false);
 
@@ -54,13 +53,9 @@ export const useStationDetails = (stationId: string) => {
   const distance = station && location ? distanceKm(location, station) : null;
   const chargers = station ? sortChargers(station.chargers) : [];
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await Promise.all([details.refetch(), favourites.refetch()]);
-    setRefreshing(false);
-  };
+  const { refreshing, refresh } = useRefresh(() =>
+    Promise.all([details.refetch(), favourites.refetch()]),
+  );
 
   // Optimistic: the heart flips at once and flips back if the server says no.
   const toggleFavourite = async () => {

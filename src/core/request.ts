@@ -149,6 +149,24 @@ export const useRefocus = (onRefocus: () => void) => {
   );
 };
 
+// Pull-to-refresh: one run at a time, and the spinner stops even when the reload fails.
+export const useRefresh = (reload: () => Promise<unknown>) => {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = async () => {
+    if (refreshing) return;
+
+    setRefreshing(true);
+    try {
+      await reload();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  return { refreshing, refresh };
+};
+
 export type PageChunk<T> = { items: T[]; hasMore: boolean };
 
 export const chunkOf = <T>(page: Page<T>): PageChunk<T> => ({

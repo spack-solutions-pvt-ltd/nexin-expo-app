@@ -9,7 +9,7 @@ import { isDevToolsEnabled } from '@/features/dev';
 import { useAppearance } from '@/shared/theme';
 
 import { APP_ENV, brand } from '@/core/config';
-import { useRefocus, useRequest } from '@/core/request';
+import { useRefocus, useRefresh, useRequest } from '@/core/request';
 
 import { useDeleteAccount } from './useDeleteAccount';
 import { useNotificationSetting } from './useNotificationSetting';
@@ -27,19 +27,12 @@ export const useProfile = () => {
   const { appearance, setAppearance } = useAppearance();
   const notifications = useNotificationSetting();
   const stats = useRequest(profileApi.getStats);
-  const [refreshing, setRefreshing] = useState(false);
   const [appVersion] = useState(readAppVersion);
   const { refetch } = stats;
 
   useRefocus(refetch);
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
-  };
+  const { refreshing, refresh } = useRefresh(refetch);
 
   const firstName = user?.firstName ?? '';
   const lastName = user?.lastName ?? '';

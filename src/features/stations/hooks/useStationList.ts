@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 
 import { brand } from '@/core/config';
 import { log } from '@/core/log';
-import { useRefocus, useRequest } from '@/core/request';
+import { useRefocus, useRefresh, useRequest } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
@@ -68,7 +68,6 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
 
   const [more, setMore] = useState<MorePages | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const extra = more && more.key === key ? more : null;
   const firstPage = first.data ?? [];
   const stations = extra ? appendPage(firstPage, extra.items) : firstPage;
@@ -139,17 +138,11 @@ export const useStationList = ({ focusSearch, inputRef }: StationListOptions) =>
 
   useRefocus(() => void reloadQuietly());
 
-  const refresh = async () => {
-    if (refreshing || !key) return;
-
-    setRefreshing(true);
-    try {
-      setMore(null);
-      await first.refetch();
-    } finally {
-      setRefreshing(false);
-    }
-  };
+  const { refreshing, refresh } = useRefresh(async () => {
+    if (!key) return;
+    setMore(null);
+    await first.refetch();
+  });
 
   return {
     state,
