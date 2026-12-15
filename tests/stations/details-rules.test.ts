@@ -19,16 +19,16 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
   // [raw OCPP code, state, CruzeEV label, main colour, card tint]
   it.each([
     ['Available', 'available', 'Available', '#16A34A', '#22C55E'],
-    ['Preparing', 'preparing', 'Preparing', '#F59E0B', '#F59E0B'],
+    ['Preparing', 'preparing', 'Preparing', '#0DD5E3', '#00C8D0'],
     ['Charging', 'charging', 'Charging', '#0DD5E3', '#00C8D0'],
-    ['SuspendedEV', 'suspendedEv', 'Suspended EV', '#F59E0B', '#F59E0B'],
-    ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#F59E0B', '#F59E0B'],
+    ['SuspendedEV', 'suspendedEv', 'Suspended EV', '#EAB308', '#FACC15'],
+    ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#EAB308', '#FACC15'],
     ['Finishing', 'finishing', 'Finishing', '#16A34A', '#22C55E'],
     ['Reserved', 'reserved', 'Reserved', '#F59E0B', '#F59E0B'],
     ['Engaged', 'engaged', 'Engaged', '#2563EB', '#3B82F6'],
     ['Unavailable', 'unavailable', 'Unavailable', '#9CA3AF', '#9CA3AF'],
-    ['Faulted', 'faulted', 'Faulted', '#EAB308', '#FACC15'],
-    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#EAB308', '#FACC15'],
+    ['Faulted', 'faulted', 'Faulted', '#9CA3AF', '#9CA3AF'],
+    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#9CA3AF', '#9CA3AF'],
     ['PowerLoss', 'powerLoss', 'Power Loss', '#EAB308', '#FACC15'],
     ['Offline', 'offline', 'Offline', '#D32F2F', '#D32F2F'],
   ])('%s -> %s "%s"', (raw, state, label, main, tint) => {
@@ -54,12 +54,13 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     expect(statusInk('charging')).toBe('accentText');
     expect(statusInk('finishing')).toBe('successText');
     expect(statusInk('engaged')).toBe('accentText');
-    expect(statusInk('powerLoss')).toBe('caution');
-    expect(statusInk('faulted')).toBe('caution');
-    for (const s of ['preparing', 'suspendedEv', 'suspendedEvse', 'reserved'] as const) {
-      expect(statusInk(s)).toBe('warningText');
+    expect(statusInk('preparing')).toBe('accentText');
+    for (const s of ['suspendedEv', 'suspendedEvse', 'powerLoss'] as const) {
+      expect(statusInk(s)).toBe('caution');
     }
+    expect(statusInk('reserved')).toBe('warningText');
     expect(statusInk('unavailable')).toBe('textSecondary');
+    expect(statusInk('faulted')).toBe('textSecondary');
     expect(statusInk('offline')).toBe('dangerText');
     for (const s of ['unavailable', 'offline'] as const) {
       expect(isOutOfService(s)).toBe(true);
