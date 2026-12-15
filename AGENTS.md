@@ -87,7 +87,8 @@ This file is the single rulebook. When another doc disagrees with it, this file 
    Screens call hooks and stay UI only. Load data with `useRequest`, run writes with
    `useAction`, keep per-account data (user, driver) in `useSessionData` (src/core/request.ts).
    A list loaded a page at a time uses `usePagedRequest`; reloading when the user comes back
-   to a mounted screen uses `useRefocus` (both in src/core/request.ts). Don't hand-roll either.
+   to a mounted screen uses `useRefocus`; pull-to-refresh uses `useRefresh` (all in
+   src/core/request.ts). Don't hand-roll any of them.
    No `useEffect` + `useState` fetching, no TanStack Query, Redux or SWR.
 5. `utils/`: pure helpers and rules with no React or UI imports, so tests load them directly.
    A file that also reads storage or calls the API says so in its first comment.
