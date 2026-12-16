@@ -27,8 +27,8 @@ import { formatDistance } from '../utils/geo';
 
 const BUSY = 0.45;
 // Badge height and the round mark inside it.
-const BADGE = 34;
-const BADGE_MARK = 20;
+const BADGE = 40;
+const BADGE_MARK = 24;
 const FIGURE_ICON = 14;
 // The round go button on the Route tile.
 const GO = 24;
@@ -129,10 +129,12 @@ type BadgeProps = {
   label: string;
   color: string;
   mark: ReactNode;
+  // A status colour washes the tile; without it the tile is plain.
+  tint?: string;
 };
 
 // A small tile like the figures above: a mark, then a short label.
-const Badge = ({ label, color, mark }: BadgeProps) => {
+const Badge = ({ label, color, mark, tint }: BadgeProps) => {
   const t = useTheme();
 
   return (
@@ -140,12 +142,14 @@ const Badge = ({ label, color, mark }: BadgeProps) => {
       style={[
         styles.row,
         styles.badge,
-        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+        tint
+          ? { borderColor: withAlpha(tint, 0.3), backgroundColor: withAlpha(tint, 0.08) }
+          : { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
       {mark}
       <AppText
-        variant="caption"
+        variant="subhead"
         numberOfLines={1}
         style={[styles.shrink, { color, fontFamily: t.type.headline.fontFamily }]}
       >
@@ -282,19 +286,16 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               <Badge
                 label={openLabel}
                 color={isOpen ? t.colors.successText : t.colors.dangerText}
+                tint={isOpen ? t.colors.success : t.colors.danger}
                 mark={
                   <View
                     style={[
                       styles.center,
                       styles.badgeMark,
-                      { backgroundColor: isOpen ? t.colors.successSoft : t.colors.dangerSoft },
+                      { backgroundColor: isOpen ? t.colors.success : t.colors.danger },
                     ]}
                   >
-                    <Clock
-                      color={isOpen ? t.colors.successText : t.colors.dangerText}
-                      size={BADGE_MARK - space[2]}
-                      strokeWidth={2}
-                    />
+                    <Clock color={t.colors.surface} size={FIGURE_ICON} strokeWidth={2.25} />
                   </View>
                 }
               />
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
   badge: {
     flex: 1,
     height: BADGE,
-    gap: space[2],
+    gap: space[2] + space.half,
     paddingHorizontal: space[2],
     borderRadius: radius.control,
     borderWidth: layout.hairline,
