@@ -22,7 +22,7 @@ import {
 } from '../constants/stations.constants';
 import { useOpeningStatus } from '../hooks/useOpeningStatus';
 import type { StationDetails } from '../types/stations.types';
-import { canStartCharging } from '../utils/connector';
+import { canStartCharging, isOutOfService } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const BUSY = 0.45;
@@ -231,7 +231,8 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           >
             {connectors.map(connector => {
               const color = t.colors.status.connector[connector.state].main;
-              const lit = canStartCharging(connector.state) || connector.state === 'charging';
+              // Same colour as the connector row; only out-of-service connectors fade.
+              const lit = !isOutOfService(connector.state);
               return (
                 <View
                   key={connector.id}
