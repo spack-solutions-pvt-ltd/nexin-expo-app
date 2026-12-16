@@ -35,8 +35,8 @@ This file is the single rulebook. When another doc disagrees with it, this file 
   supercluster, expo-location, expo-camera, expo-in-app-updates (store update prompt; skipped in
   Expo Go), @react-native-firebase/messaging + expo-notifications, react-native-razorpay,
   @gorhom/bottom-sheet, expo-file-system + expo-sharing, expo-keep-awake, lucide-react-native,
-  sonner-native (toasts, only via src/shared/utils/toast.ts), @sentry/react-native (release
-  crash reports, only via src/core/sentry.ts and src/core/log.ts).
+  sonner-native (toasts, only via src/shared/utils/toast.ts). No crash reporting SDK (Sentry was
+  removed on 2026-12-16).
 - Install native deps with `npx expo install`, never plain npm, so versions match the SDK.
 
 ## White-label rules (most important)
@@ -49,7 +49,7 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 - Feature flags (fleetFeature, couponFeature) must fully hide their UI and routes when off.
 - If you need a new brand-specific value, add it to the brand schema (brand/schema.ts) with a
   default, never inline it.
-- Secrets (Maps keys, Firebase files, keystore, SENTRY_DSN, SENTRY_AUTH_TOKEN) come from `.env`
+- Secrets (Maps keys, Firebase files, keystore) come from `.env`
   locally and EAS env vars in builds. Never commit them; `.env.example` lists every name.
 
 ## Navigation (Expo Router)
@@ -107,7 +107,7 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 9. Money is computed in paise (integers), converted with src/shared/utils/money.ts. Format only
    at render time.
 10. No `any` in api/hooks. No console.\* in committed code: use `log` from src/core/log.ts,
-    which prints in development and sends warnings and errors to Sentry in release. Pass data
+    which prints in development and nothing in release. Pass data
     as the second argument so it is redacted; never put a token or a raw response in the
     message string.
 11. Screen states: every list/detail screen has loading (skeleton), error (+Retry), empty and
@@ -151,7 +151,7 @@ plugins/                  Expo config plugins (release signing, iOS release env,
 scripts/                  brand and release preflight checks (tsx)
 src/app/                  expo-router route files (thin, default exports)
 src/core/*.ts             infrastructure, flat files: api, config, endpoints, log, maps,
-                          network, payments, permissions, request, sentry, session, socket,
+                          network, payments, permissions, request, session, socket,
                           storage
 src/shared/
   components/             App* kit (AppText, AppButton, AppScreen...) + connectors/, index.ts

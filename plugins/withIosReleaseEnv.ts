@@ -1,4 +1,4 @@
-// Xcode release builds use the project's APP_ENV and skip Sentry upload without a token.
+// Xcode release builds use the project's APP_ENV.
 import { withDangerousMod, withXcodeProject, type ConfigPlugin } from 'expo/config-plugins';
 import type { XcodeProject } from 'expo/config-plugins';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,10 +18,6 @@ ${ENV_MARK}
 if [[ -n "$CONFIGURATION" && "$CONFIGURATION" != *Debug* ]]; then
   export APP_ENV=${appEnv}
   unset __EXPO_ENV_LOADED
-fi
-# Without a Sentry token the source map upload fails the archive, so skip it.
-if [[ -z "$SENTRY_AUTH_TOKEN" ]]; then
-  export SENTRY_DISABLE_AUTO_UPLOAD=true
 fi
 `;
 }

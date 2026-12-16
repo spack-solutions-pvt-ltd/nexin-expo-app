@@ -49,17 +49,6 @@ describe('applyReleaseEnv', () => {
     expect(appEnvIn('Debug')).toBe('development');
   });
 
-  it('skips the Sentry upload only when there is no token', () => {
-    const uploadOff = (token: string) =>
-      execFileSync('bash', ['-c', `${patched}\necho "$SENTRY_DISABLE_AUTO_UPLOAD"`], {
-        encoding: 'utf8',
-        env: { ...process.env, CONFIGURATION: 'Release', SENTRY_AUTH_TOKEN: token },
-      }).trim();
-
-    expect(uploadOff('')).toBe('true');
-    expect(uploadOff('abc')).toBe('');
-  });
-
   it('is idempotent', () => {
     expect(applyReleaseEnv(patched, 'production')).toBe(patched);
   });

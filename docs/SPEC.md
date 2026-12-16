@@ -119,7 +119,7 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
 ## Global (not routes)
 
 Offline cover, permission-blocked dialog, store update prompt, push listener, resume-charging
-overlay, splash overlay, toaster (`src/app/_layout.tsx`, `src/app/(app)/_layout.tsx`). Release
-crash reports go to Sentry when `SENTRY_DSN` is set (`src/core/sentry.ts`).
+overlay, splash overlay, toaster (`src/app/_layout.tsx`, `src/app/(app)/_layout.tsx`). No crash
+reporting: Sentry was removed on 2026-12-16.
 
 Dev only (not in production): `/dev/ui` (component gallery), `/dev/cookie-check` (OTP cookie test).

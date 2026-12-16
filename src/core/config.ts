@@ -60,7 +60,6 @@ const switches = z
     push: z
       .object({ enabled: z.boolean(), ios: z.boolean() })
       .catch({ enabled: false, ios: false }),
-    sentry: z.object({ dsn: z.url().nullable() }).catch({ dsn: null }),
   })
   .parse(extra);
 
@@ -69,6 +68,5 @@ export const googleMapsOnIos = switches.maps.googleOnIos && !isExpoGo;
 export const googleMapsOnAndroid = switches.maps.googleOnAndroid;
 // Push needs Firebase files for this build's app id (app.config.ts).
 export const pushEnabled = Platform.OS === 'ios' ? switches.push.ios : switches.push.enabled;
-export const sentryDsn = switches.sentry.dsn;
 
 export type { BrandConfig, ConnectorStatus } from '@brand/schema';

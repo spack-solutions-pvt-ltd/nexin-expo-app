@@ -1,7 +1,6 @@
 // Brand values come from brand/; secrets come from process.env (docs/WHITE_LABEL.md).
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
-import { withSentry } from '@sentry/react-native/expo';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 // Lets Expo load the brand/*.ts files below, so it must come before them.
@@ -227,19 +226,13 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
       googleOnIos: Boolean(process.env.GOOGLE_MAPS_IOS_KEY),
       googleOnAndroid: Boolean(process.env.GOOGLE_MAPS_ANDROID_KEY),
     },
-    // Release crash reports. No DSN (a local build, a client without Sentry) means Sentry is off.
-    sentry: { dsn: process.env.SENTRY_DSN || null },
     ...(brand.easProjectId ? { eas: { projectId: brand.easProjectId } } : {}),
   },
 });
 
 // Every build needs the Firebase fix; release builds must use the APP_ENV they were made for.
 export default (context: ConfigContext): ExpoConfig =>
-  withSentry(
-    withIosReleaseEnv(
-      withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }),
-      { appEnv: APP_ENV, bundleId: iosBundleId },
-    ),
-    // Sentry org, project and SENTRY_AUTH_TOKEN come from the build env, never the repo.
-    { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
-  );
+  withIosReleaseEnv(withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }), {
+    appEnv: APP_ENV,
+    bundleId: iosBundleId,
+  });

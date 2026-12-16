@@ -27,11 +27,9 @@ import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
 import { configureReachability } from '@/core/network';
-import { initSentry, wrapRoot } from '@/core/sentry';
 import { screenStatusBar } from '@/shared/utils/statusBar';
 import { AppToaster } from '@/shared/utils/toast';
 
-initSentry();
 void SplashScreen.preventAutoHideAsync();
 configureReachability();
 configureForegroundDisplay();
@@ -71,7 +69,7 @@ function RootLayout() {
   );
 }
 
-export default wrapRoot(RootLayout);
+export default RootLayout;
 
 function AppShell() {
   const t = useTheme();

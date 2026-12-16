@@ -8,7 +8,6 @@ import {
   googleMapsOnIos,
   pushEnabled,
   SOCKET_URL,
-  sentryDsn,
 } from '@/core/config';
 
 jest.mock('expo-constants', () => ({
@@ -19,7 +18,7 @@ jest.mock('expo-constants', () => ({
         // config.ts also parses the brand at import time
         brand: jest.requireActual('../fixtures/brand.config').default,
         appEnv: 'staging',
-        // no maps, push or sentry: every build switch must default to off
+        // no maps or push: every build switch must default to off
         env: {
           apiHost: 'https://api.example.com/',
           socketUrl: 'https://ws.example.com',
@@ -45,11 +44,10 @@ describe('core env', () => {
   });
 
   it('turns every build switch off when it is missing', () => {
-    expect({ googleMapsOnIos, googleMapsOnAndroid, pushEnabled, sentryDsn }).toEqual({
+    expect({ googleMapsOnIos, googleMapsOnAndroid, pushEnabled }).toEqual({
       googleMapsOnIos: false,
       googleMapsOnAndroid: false,
       pushEnabled: false,
-      sentryDsn: null,
     });
   });
 
@@ -67,15 +65,12 @@ describe('core env', () => {
     const on = withSwitches({
       maps: { googleOnIos: true, googleOnAndroid: true },
       push: { enabled: true, ios: true },
-      sentry: { dsn: 'https://key@sentry.example.com/1' },
     });
     expect(on.googleMapsOnAndroid).toBe(true);
     expect(on.pushEnabled).toBe(true);
-    expect(on.sentryDsn).toBe('https://key@sentry.example.com/1');
 
-    const malformed = withSwitches({ maps: { googleOnIos: 'yes' }, sentry: { dsn: 'nope' } });
+    const malformed = withSwitches({ maps: { googleOnIos: 'yes' } });
     expect(malformed.googleMapsOnAndroid).toBe(false);
-    expect(malformed.sentryDsn).toBeNull();
     expect(malformed.pushEnabled).toBe(true);
   });
 });
