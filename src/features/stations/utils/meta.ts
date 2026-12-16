@@ -1,3 +1,4 @@
+import { parseOpeningTimes } from './openingHours';
 import { CARD_COPY, LAST_USED_MAX_DAYS } from '../constants/stations.constants';
 import type { NearbyStation, StationMetaDto } from '../types/stations.types';
 
@@ -51,8 +52,11 @@ export function readLastUsed(dto: StationMetaDto): number | null {
 
 const hhmm = (value: string | null | undefined) => value?.trim().slice(0, 5) ?? '';
 
-// Without the flag, midnight to midnight (or 23:59) also means 24/7.
+// openingTimes decides first; without it, midnight to midnight (or 23:59) also means 24/7.
 export function readOpen24x7(dto: StationMetaDto): boolean | null {
+  // The 24/7 flag does not depend on the zone.
+  const hours = parseOpeningTimes(dto.openingTimes, 'UTC');
+  if (hours) return hours.twentyFourSeven;
   if (typeof dto.isOpen24x7 === 'boolean') return dto.isOpen24x7;
 
   const open = hhmm(dto.openingTime);

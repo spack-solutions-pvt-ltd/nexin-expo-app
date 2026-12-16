@@ -103,4 +103,21 @@ describe('readOpen24x7', () => {
     expect(readOpen24x7({ openingTime: '00:00' })).toBeNull();
     expect(readOpen24x7({})).toBeNull();
   });
+  it('reads the 24/7 flag from openingTimes first', () => {
+    // As the nearby list sends it: a JSON string.
+    const allDay = JSON.stringify({
+      twentyfourseven: true,
+      exceptional_openings: [],
+      exceptional_closings: [
+        { period_begin: '2025-12-24T18:30:00.000Z', period_end: '2025-12-25T06:30:00.000Z' },
+      ],
+    });
+    const weekdays = JSON.stringify({
+      twentyfourseven: false,
+      regular_hours: [{ weekday: 1, period_begin: '09:00', period_end: '21:00' }],
+    });
+    expect(readOpen24x7({ openingTimes: allDay })).toBe(true);
+    expect(readOpen24x7({ openingTimes: weekdays, isOpen24x7: true })).toBe(false);
+    expect(readOpen24x7({ openingTimes: null, isOpen24x7: true })).toBe(true);
+  });
 });

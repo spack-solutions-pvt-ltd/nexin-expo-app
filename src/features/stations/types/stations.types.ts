@@ -4,9 +4,10 @@ import type { ConnectorState } from '@brand/schema';
 
 type NumberLike = number | string | null | undefined;
 
-// TODO(backend): only lastUsedDateTime arrives so far; the 24/7 fields are a guess (#47).
+// openingTimes arrives on the list and details; the other 24/7 fields are a guess (#47).
 export type StationMetaDto = {
   lastUsedDateTime?: string | null;
+  openingTimes?: string | OpeningTimesDto | null;
   isOpen24x7?: boolean | null;
   openingTime?: string | null;
   closingTime?: string | null;
@@ -151,7 +152,6 @@ export type OpeningTimesDto = {
 
 export type StationDetailsDto = StationMetaDto & {
   id: number | string;
-  openingTimes?: string | OpeningTimesDto | null;
   timeZone?: string | null;
   time_zone?: string | null;
   name?: string | null;
