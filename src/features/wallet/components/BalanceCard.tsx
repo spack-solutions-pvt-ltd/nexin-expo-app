@@ -21,7 +21,6 @@ type BalanceCardProps = {
   onAddMoney: () => void;
 };
 
-// The eye hides the balance for this visit only, like the old app.
 const BalanceCard = ({ balancePaise, hidden, onToggleHidden, onAddMoney }: BalanceCardProps) => {
   const t = useTheme();
   const shown = useCountUp(balancePaise);

@@ -10,7 +10,6 @@ import { HISTORY_TABS } from '../constants/history.constants';
 import type { ChargingSession, HistoryTab } from '../types/history.types';
 import { filterSessions, groupByMonth, sortSessions } from '../utils/history';
 
-// The API has no paging, so the whole list loads and filters on the device.
 export const useChargingHistory = (initialTab: HistoryTab = 'all') => {
   const request = useRequest(historyApi.getSessions);
   const [tab, setTab] = useState<HistoryTab>(initialTab);

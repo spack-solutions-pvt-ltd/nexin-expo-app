@@ -252,6 +252,7 @@ export const stationsApi = {
         ...toFilterParams(filters),
       },
     });
+    console.log('stationsApi.getNearby', JSON.stringify(res?.data?.data, null, 2));
     return (unwrap(res) ?? []).map(toNearbyStation).filter(isPresent);
   },
 

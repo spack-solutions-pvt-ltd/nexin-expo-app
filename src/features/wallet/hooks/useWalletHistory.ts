@@ -13,14 +13,12 @@ const loadPage = async (page: number) =>
 
 const showLoadMoreError = () => toast.error(HISTORY_COPY.loadMoreError);
 
-// The API has no type filter yet, so filters run on the loaded pages.
 export const useWalletHistory = () => {
   const list = usePagedRequest(loadPage, { onLoadMoreError: showLoadMoreError });
   const { loadMore } = list;
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const shown = filterTransactions(list.items, filter);
 
-  // Fetch on until the filter shows something, but not again after a failed page.
   const needsMore =
     list.loaded && !shown.length && list.hasMore && !list.loadingMore && !list.failedMore;
   useEffect(() => {

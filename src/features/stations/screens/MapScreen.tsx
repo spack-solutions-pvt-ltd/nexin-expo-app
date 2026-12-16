@@ -26,7 +26,6 @@ import { MAP_COPY } from '../constants/stations.constants';
 import { useMapScreen } from '../hooks/useMapScreen';
 import { useStatusInfoSheet } from '../hooks/useStatusInfoSheet';
 
-// Loaded only when the native module exists, so an old build doesn't crash.
 const StationMap: ComponentType<StationMapProps> | null =
   mapsSupport === 'ready'
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports

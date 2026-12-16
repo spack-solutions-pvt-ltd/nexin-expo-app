@@ -54,7 +54,6 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
   const [draft, setDraft] = useState(filters);
   const [wasOpen, setWasOpen] = useState(open);
 
-  // Start from the applied filters every time the sheet opens.
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) setDraft(filters);
