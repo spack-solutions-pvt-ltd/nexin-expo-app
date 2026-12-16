@@ -6,7 +6,7 @@ import { toast } from '@/shared/utils/toast';
 import { stationsApi } from '../api/stations.api';
 import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/stations.constants';
 import type { Coordinates, StationFilters } from '../types/stations.types';
-import { matchesFilters } from '../utils/filters';
+import { filterPins, matchesFilters } from '../utils/filters';
 import { withNearbyStatus } from '../utils/status';
 
 // `enabled` waits for the user's location, so the nearby list loads once.
@@ -52,8 +52,8 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
     [nearby.data, filters],
   );
   const pinList = useMemo(
-    () => withNearbyStatus(pins.data ?? [], nearbyList),
-    [pins.data, nearbyList],
+    () => withNearbyStatus(filterPins(pins.data ?? [], nearby.data ?? [], filters), nearbyList),
+    [pins.data, nearby.data, nearbyList, filters],
   );
 
   return {

@@ -1,6 +1,11 @@
 import { toConnectorType } from '@/shared/components/connectors/types';
 
-import type { NearbyStation, StationFilterParams, StationFilters } from '../types/stations.types';
+import type {
+  NearbyStation,
+  StationFilterParams,
+  StationFilters,
+  StationPin,
+} from '../types/stations.types';
 
 export function toFilterParams(filters: StationFilters): StationFilterParams {
   const params: StationFilterParams = {};
@@ -24,16 +29,34 @@ export function countActiveFilters(filters: StationFilters): number {
 }
 
 // Checks the list again on the phone, so a station the server lets through still drops out.
-// A value the server didn't send keeps the station.
+// An active filter needs a match: a station with no connectors (null power, no types) drops out.
 export function matchesFilters(station: NearbyStation, filters: StationFilters): boolean {
   const { minPowerKw, access, connectorTypes } = filters;
 
-  if (minPowerKw && station.maxPowerKw !== null && station.maxPowerKw < minPowerKw) return false;
-  if (access !== 'any' && station.access !== null && station.access !== access) return false;
-  if (!connectorTypes.length || !station.connectorTypes.length) return true;
+  if (minPowerKw && (station.maxPowerKw === null || station.maxPowerKw < minPowerKw)) return false;
+  if (access !== 'any' && station.access !== access) return false;
+  if (!connectorTypes.length) return true;
 
   return station.connectorTypes.some(raw => {
     const type = toConnectorType(raw);
     return type !== null && connectorTypes.includes(type);
+  });
+}
+
+// Pins carry no power or connectors, so they borrow the answer from the unfiltered nearby list.
+export function filterPins(
+  pins: StationPin[],
+  nearby: NearbyStation[],
+  filters: StationFilters,
+): StationPin[] {
+  if (!countActiveFilters(filters)) return pins;
+
+  const nearbyById = new Map(nearby.map(station => [station.id, station]));
+  return pins.filter(pin => {
+    if (filters.access !== 'any' && pin.access !== null && pin.access !== filters.access) {
+      return false;
+    }
+    const station = nearbyById.get(pin.id);
+    return station ? matchesFilters(station, filters) : true;
   });
 }

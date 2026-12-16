@@ -13,9 +13,11 @@ import {
   CONNECTOR_GROUP_ORDER,
   countConnectorGroups,
 } from '@/features/stations/utils/connector';
+import type { StationFilters } from '@/features/stations/types/stations.types';
 import { directionsUrls } from '@/features/stations/utils/directions';
 import {
   countActiveFilters,
+  filterPins,
   matchesFilters,
   toFilterParams,
 } from '@/features/stations/utils/filters';
@@ -261,11 +263,54 @@ describe('matchesFilters', () => {
     expect(matchesFilters(near, { ...none, access: 'private' })).toBe(false);
   });
 
-  it('keeps a station when the server sent no value to check', () => {
-    const bare = toNearbyStation({ id: 2, stationLocation: { latitude: 1, longitude: 2 } })!;
-    expect(
-      matchesFilters(bare, { minPowerKw: 120, access: 'private', connectorTypes: ['CCS2'] }),
-    ).toBe(true);
+  it('drops a station with no connectors once a power or connector filter is on', () => {
+    // As /station/nearby sends a station with no chargers yet.
+    const bare = toNearbyStation({
+      id: 2,
+      stationType: 'Public',
+      totalConnectors: 0,
+      maxPowerOutput: null,
+      connectorTypes: null,
+      stationLocation: { latitude: 1, longitude: 2 },
+    })!;
+    expect(matchesFilters(bare, none)).toBe(true);
+    expect(matchesFilters(bare, { ...none, access: 'public' })).toBe(true);
+    expect(matchesFilters(bare, { ...none, connectorTypes: ['CCS2'] })).toBe(false);
+    expect(matchesFilters(bare, { ...none, minPowerKw: 30 })).toBe(false);
+  });
+});
+
+describe('filterPins', () => {
+  const none: StationFilters = { minPowerKw: null, access: 'any', connectorTypes: [] };
+  const pin = (id: string, stationType: string) =>
+    toStationPin({ id, stationType, stationLocation: { latitude: 1, longitude: 2 } })!;
+  const pins = [pin('1', 'Public'), pin('2', 'Public'), pin('3', 'Private')];
+  const nearby = [
+    toNearbyStation({
+      id: 1,
+      stationType: 'Public',
+      connectorTypes: 'CCS2',
+      maxPowerOutput: 60,
+      stationLocation: { latitude: 1, longitude: 2 },
+    })!,
+    toNearbyStation({
+      id: 2,
+      stationType: 'Public',
+      stationLocation: { latitude: 1, longitude: 2 },
+    })!,
+  ];
+  const ids = (filters: StationFilters) => filterPins(pins, nearby, filters).map(p => p.id);
+
+  it('keeps every pin with no filters', () => {
+    expect(ids(none)).toEqual(['1', '2', '3']);
+  });
+
+  it('drops pins the nearby list rules out and keeps pins it knows nothing about', () => {
+    expect(ids({ ...none, connectorTypes: ['CCS2'] })).toEqual(['1', '3']);
+  });
+
+  it('drops pins with the other access', () => {
+    expect(ids({ ...none, access: 'private' })).toEqual(['3']);
   });
 });
 
