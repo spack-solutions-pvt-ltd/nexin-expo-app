@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Clock, Navigation, Tag, Zap, type LucideIcon } from 'lucide-react-native';
+import { ArrowUpRight, Clock, Navigation, Tag, Zap, type LucideIcon } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppPressable, AppText } from '@/shared/components';
@@ -30,6 +30,8 @@ const BUSY = 0.45;
 const BADGE = 34;
 const BADGE_MARK = 20;
 const FIGURE_ICON = 14;
+// The round go button on the Route tile.
+const GO = 24;
 
 type Grid = { size: number; gap: number; columns: number };
 
@@ -84,20 +86,27 @@ const FigureTile = ({
           {label}
         </AppText>
       </View>
-      <AppText
-        variant="subhead"
-        tabular
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        style={{ fontFamily: t.type.headline.fontFamily }}
-      >
-        {value}
-        {unit ? (
-          <AppText variant="caption" tone="secondary">
-            {` ${unit}`}
-          </AppText>
+      <View style={[styles.row, styles.figureHead]}>
+        <AppText
+          variant="subhead"
+          tabular
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.grow, { fontFamily: t.type.headline.fontFamily }]}
+        >
+          {value}
+          {unit ? (
+            <AppText variant="caption" tone="secondary">
+              {` ${unit}`}
+            </AppText>
+          ) : null}
+        </AppText>
+        {onPress ? (
+          <View style={[styles.center, styles.go, { backgroundColor: t.colors.accent }]}>
+            <ArrowUpRight color={t.colors.onAccent} size={FIGURE_ICON} strokeWidth={2} />
+          </View>
         ) : null}
-      </AppText>
+      </View>
     </>
   );
 
@@ -346,6 +355,7 @@ const styles = StyleSheet.create({
   },
   badgeMark: { width: BADGE_MARK, height: BADGE_MARK, borderRadius: BADGE_MARK / 2 },
   center: { alignItems: 'center', justifyContent: 'center' },
+  go: { width: GO, height: GO, borderRadius: GO / 2 },
   shrink: { flexShrink: 1 },
   clip: {
     overflow: 'hidden',
