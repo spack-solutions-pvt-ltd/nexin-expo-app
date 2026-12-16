@@ -25,8 +25,6 @@ const BUSY = 0.45;
 const BADGE = 28;
 const BADGE_MARK = 16;
 const BADGE_TINT = 0.14;
-// Round icon at the top of each figure tile.
-const FIGURE_DOT = 28;
 const FIGURE_ICON = 14;
 
 type Grid = { size: number; gap: number; columns: number };
@@ -53,7 +51,7 @@ type FigureTileProps = {
   accessibilityLabel?: string;
 };
 
-// Icon, value and label, centred, so the three tiles always match in size.
+// Icon and label on one line, the value under it: a short, wide tile.
 const FigureTile = ({
   icon: Icon,
   label,
@@ -70,15 +68,24 @@ const FigureTile = ({
   ];
   const content = (
     <>
-      <View style={[styles.figureIcon, { backgroundColor: t.colors.accentSoft }]}>
+      <View style={[styles.row, styles.figureHead]}>
         <Icon color={t.colors.accentText} size={FIGURE_ICON} strokeWidth={t.icon.stroke} />
+        <AppText
+          variant="caption"
+          tone="secondary"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={styles.grow}
+        >
+          {label}
+        </AppText>
       </View>
       <AppText
         variant="subhead"
         tabular
         numberOfLines={1}
         adjustsFontSizeToFit
-        style={[styles.centerText, { fontFamily: t.type.headline.fontFamily }]}
+        style={{ fontFamily: t.type.headline.fontFamily }}
       >
         {value}
         {unit ? (
@@ -86,9 +93,6 @@ const FigureTile = ({
             {` ${unit}`}
           </AppText>
         ) : null}
-      </AppText>
-      <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.centerText}>
-        {label}
       </AppText>
     </>
   );
@@ -288,22 +292,13 @@ const styles = StyleSheet.create({
   freeCard: { gap: space[3] },
   figures: { gap: space[2], alignItems: 'stretch' },
   figure: {
-    alignItems: 'center',
     gap: space[1],
-    paddingHorizontal: space[2],
-    paddingVertical: space[3],
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space[2],
     borderRadius: radius.control,
     borderWidth: layout.hairline,
   },
-  figureIcon: {
-    width: FIGURE_DOT,
-    height: FIGURE_DOT,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.half,
-  },
-  centerText: { textAlign: 'center', alignSelf: 'stretch' },
+  figureHead: { gap: space[1] },
   badges: { flexWrap: 'wrap', gap: space[2] },
   badge: {
     height: BADGE,
