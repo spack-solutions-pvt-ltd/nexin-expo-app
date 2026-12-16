@@ -37,7 +37,7 @@ const brandConfig = {
   },
   connectorColors: {
     Available: '#159A67',
-    Charging: '#287FBE',
+    Charging: '#2E7CF6',
     Unavailable: '#D63F3F',
     Faulted: '#D63F3F',
     Reserved: '#C98208',
@@ -45,8 +45,8 @@ const brandConfig = {
   },
   connectorStatusColors: {
     available: { main: '#159A67', tint: '#159A67' },
-    preparing: { main: '#287FBE', tint: '#287FBE' },
-    charging: { main: '#287FBE', tint: '#287FBE' },
+    preparing: { main: '#2E7CF6', tint: '#4F93F8' },
+    charging: { main: '#2E7CF6', tint: '#4F93F8' },
     suspendedEv: { main: '#EAB308', tint: '#FACC15' },
     suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
     finishing: { main: '#159A67', tint: '#159A67' },
