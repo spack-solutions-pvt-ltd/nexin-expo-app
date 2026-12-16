@@ -24,13 +24,11 @@ import { useOpeningStatus } from '../hooks/useOpeningStatus';
 import type { StationDetails } from '../types/stations.types';
 import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
-import { STATUS_LABEL, stationColors } from '../utils/status';
 
 const BUSY = 0.45;
 // Badge height and the access mark inside it.
-const BADGE = 28;
-const BADGE_MARK = 16;
-const BADGE_TINT = 0.14;
+const BADGE = 40;
+const BADGE_MARK = 20;
 const FIGURE_ICON = 14;
 
 type Grid = { size: number; gap: number; columns: number };
@@ -131,7 +129,11 @@ const Badge = ({ label, color, background, mark }: BadgeProps) => {
   return (
     <View style={[styles.row, styles.badge, { backgroundColor: background }]}>
       {mark}
-      <AppText variant="caption" style={{ color, fontFamily: t.type.headline.fontFamily }}>
+      <AppText
+        variant="subhead"
+        numberOfLines={1}
+        style={{ color, fontFamily: t.type.headline.fontFamily }}
+      >
         {label}
       </AppText>
     </View>
@@ -149,7 +151,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
   const grid = squareGrid(connectors.length);
-  const status = stationColors(station.status, t.colors);
   const opening = useOpeningStatus(station.openingHours);
   const isOpen = opening ? opening.status.state !== 'closed' : station.open24x7 === true;
   const openLabel = opening
@@ -259,36 +260,35 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
       </Animated.View>
 
       <Animated.View entering={riseIn(3)} style={styles.tight}>
-        <View style={[styles.row, styles.badges]}>
-          {/* Opening hours only; connector availability is the card above. */}
-          {openLabel ? (
-            <Badge
-              label={openLabel}
-              color={isOpen ? t.colors.successText : t.colors.dangerText}
-              background={isOpen ? t.colors.successSoft : t.colors.dangerSoft}
-              mark={
-                <Clock
-                  color={isOpen ? t.colors.successText : t.colors.dangerText}
-                  size={BADGE_MARK - 2}
-                  strokeWidth={t.icon.stroke}
-                />
-              }
-            />
-          ) : null}
-          <Badge
-            label={station.rawStatus || STATUS_LABEL[station.status]}
-            color={status.ink}
-            background={withAlpha(status.fill, BADGE_TINT)}
-          />
-          {station.access ? (
-            <Badge
-              label={ACCESS_COPY[station.access]}
-              color={t.colors.textPrimary}
-              background={t.colors.surfaceSunken}
-              mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
-            />
-          ) : null}
-        </View>
+        {openLabel || station.access ? (
+          <View style={[styles.row, styles.badges]}>
+            {/* Opening hours only; connector availability is the card above. */}
+            {openLabel ? (
+              <Badge
+                label={openLabel}
+                color={isOpen ? t.colors.successText : t.colors.dangerText}
+                background={isOpen ? t.colors.successSoft : t.colors.dangerSoft}
+                mark={
+                  <Clock
+                    color={isOpen ? t.colors.successText : t.colors.dangerText}
+                    size={BADGE_MARK - 2}
+                    strokeWidth={t.icon.stroke}
+                  />
+                }
+              />
+            ) : null}
+            {station.access ? (
+              <Badge
+                label={ACCESS_COPY[station.access]}
+                color={t.colors.textPrimary}
+                background={t.colors.surfaceSunken}
+                mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
+              />
+            ) : null}
+            {/* Keep a lone badge at half width. */}
+            {openLabel && station.access ? null : <View style={styles.grow} />}
+          </View>
+        ) : null}
         {opening?.info ? (
           <AppText variant="caption" tone="secondary" style={styles.openInfo}>
             {opening.info}
@@ -322,13 +322,15 @@ const styles = StyleSheet.create({
     borderWidth: layout.hairline,
   },
   figureHead: { gap: space[1] },
-  badges: { flexWrap: 'wrap', gap: space[2] },
+  badges: { gap: space[2] },
   openInfo: { paddingHorizontal: space[1] },
   badge: {
+    flex: 1,
     height: BADGE,
-    gap: space[1] + space.half,
-    paddingHorizontal: space[2] + space.half,
-    borderRadius: radius.pill,
+    justifyContent: 'center',
+    gap: space[2],
+    paddingHorizontal: space[3],
+    borderRadius: radius.control,
   },
   clip: {
     overflow: 'hidden',
