@@ -4,7 +4,7 @@ import { Info, Search, SlidersHorizontal } from 'lucide-react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppBadge, AppGlass, AppPressable, AppText } from '@/shared/components';
+import { AppGlass, AppPressable, AppText } from '@/shared/components';
 
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
@@ -22,6 +22,10 @@ type MapTopBarProps = {
 export const MAP_TOP_BAR_HEIGHT = space[12] + space[2];
 // Same distance from top, bottom and edge of the capsule.
 const INSET = (MAP_TOP_BAR_HEIGHT - layout.minTouch) / 2;
+// Round count on the filter button, ringed so it reads on the map glass.
+const COUNT = 18;
+const RING = 2;
+const COUNT_FONT = 11;
 
 const MapTopBar = ({ activeFilterCount, onSearch, onFilters, onInfo }: MapTopBarProps) => {
   const t = useTheme();
@@ -88,9 +92,21 @@ const MapTopBar = ({ activeFilterCount, onSearch, onFilters, onInfo }: MapTopBar
             <Animated.View
               key={activeFilterCount}
               entering={ZoomIn.springify()}
-              style={styles.badge}
+              style={[
+                styles.count,
+                { backgroundColor: t.colors.accent, borderColor: t.colors.surface },
+              ]}
             >
-              <AppBadge label={activeFilterCount} />
+              <AppText
+                variant="caption"
+                tabular
+                style={[
+                  styles.countText,
+                  { color: t.colors.onAccent, fontFamily: t.type.headline.fontFamily },
+                ]}
+              >
+                {activeFilterCount > 9 ? '9+' : activeFilterCount}
+              </AppText>
             </Animated.View>
           ) : null}
         </AppPressable>
@@ -134,9 +150,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
+  count: {
     position: 'absolute',
-    top: -space[1],
-    right: -space[1],
+    top: 0,
+    right: 0,
+    minWidth: COUNT + RING * 2,
+    height: COUNT + RING * 2,
+    paddingHorizontal: space[1],
+    borderWidth: RING,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: {
+    fontSize: COUNT_FONT,
+    lineHeight: COUNT_FONT + 2,
+    includeFontPadding: false,
+    textAlign: 'center',
   },
 });
