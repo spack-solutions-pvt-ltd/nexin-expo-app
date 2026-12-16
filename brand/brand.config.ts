@@ -4,9 +4,9 @@ import type { BrandConfigInput } from './schema';
 const brandConfig = {
   appName: 'Nexin EV',
   apiAppName: 'Nexin EV',
-  appVersion: '0.0.9',
-  androidVersionCode: 8,
-  iosVersion: '1.1.8',
+  appVersion: '0.0.10',
+  androidVersionCode: 9,
+  iosVersion: '1.1.9',
   iosBuildNumber: 1,
   appleTeamId: 'DK3Q8U57NW',
   iosAppStoreId: '6793457676',
