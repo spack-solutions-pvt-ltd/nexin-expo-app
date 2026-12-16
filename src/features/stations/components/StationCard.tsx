@@ -69,8 +69,8 @@ const StationCard = ({ station, width, onPress }: StationCardProps) => {
               >
                 {STATUS_LABEL[station.status]}
               </AppText>
-              <OpeningBadge station={station} />
               <AccessBadge access={station.access} compact />
+              <OpeningBadge station={station} />
             </View>
 
             {meta?.lastUsed ? (

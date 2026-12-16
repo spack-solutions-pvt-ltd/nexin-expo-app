@@ -145,7 +145,6 @@ const StationListCard = ({
           </View>
           {hasSpecs ? (
             <View style={[styles.row, styles.wrap, styles.specs]}>
-              <OpeningBadge station={station} />
               <AccessBadge access={station.access} compact />
               {station.maxPowerKw !== null ? (
                 <SpecToken label={`${station.maxPowerKw} kW`} bolt />
@@ -153,6 +152,7 @@ const StationListCard = ({
               {station.pricePerKwhPaise !== null ? (
                 <SpecToken label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`} />
               ) : null}
+              <OpeningBadge station={station} />
             </View>
           ) : null}
         </View>
