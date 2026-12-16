@@ -24,6 +24,7 @@ import { useOpeningStatus } from '../hooks/useOpeningStatus';
 import type { StationDetails } from '../types/stations.types';
 import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
+import { openingHint } from '../utils/openingHours';
 
 const BUSY = 0.45;
 // Badge height and the round mark inside it.
@@ -131,10 +132,12 @@ type BadgeProps = {
   mark: ReactNode;
   // A status colour washes the tile; without it the tile is plain.
   tint?: string;
+  // A second, smaller line, e.g. "Closes 9:00 PM".
+  hint?: string | null;
 };
 
 // A small tile like the figures above: a mark, then a short label.
-const Badge = ({ label, color, mark, tint }: BadgeProps) => {
+const Badge = ({ label, color, mark, tint, hint }: BadgeProps) => {
   const t = useTheme();
 
   return (
@@ -148,13 +151,26 @@ const Badge = ({ label, color, mark, tint }: BadgeProps) => {
       ]}
     >
       {mark}
-      <AppText
-        variant="subhead"
-        numberOfLines={1}
-        style={[styles.shrink, { color, fontFamily: t.type.headline.fontFamily }]}
-      >
-        {label}
-      </AppText>
+      <View style={styles.shrink}>
+        <AppText
+          variant="subhead"
+          numberOfLines={1}
+          style={{ color, fontFamily: t.type.headline.fontFamily }}
+        >
+          {label}
+        </AppText>
+        {hint ? (
+          <AppText
+            variant="caption"
+            tone="secondary"
+            tabular
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {hint}
+          </AppText>
+        ) : null}
+      </View>
     </View>
   );
 };
@@ -287,6 +303,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                 label={openLabel}
                 color={isOpen ? t.colors.successText : t.colors.dangerText}
                 tint={isOpen ? t.colors.success : t.colors.danger}
+                hint={opening ? openingHint(opening.status) : null}
                 mark={
                   <View
                     style={[
@@ -339,10 +356,12 @@ const styles = StyleSheet.create({
     borderWidth: layout.hairline,
   },
   figureHead: { gap: space[1] },
-  badges: { gap: space[2] },
+  // Both badges take the taller one's height.
+  badges: { gap: space[2], alignItems: 'stretch' },
   badge: {
     flex: 1,
-    height: BADGE,
+    minHeight: BADGE,
+    paddingVertical: space[1],
     gap: space[2] + space.half,
     paddingHorizontal: space[2],
     borderRadius: radius.control,

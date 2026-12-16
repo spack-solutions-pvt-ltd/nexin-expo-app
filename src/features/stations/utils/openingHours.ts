@@ -278,6 +278,19 @@ export function openingInfo(status: OpeningStatus): string | null {
   return opens ? `${OPENING_COPY.closedOn(today)} · ${opens}` : OPENING_COPY.closedOn(today);
 }
 
+// The short line inside the Station Details badge: "Closes 9:00 PM" or "Opens Thu 9:00 AM".
+export function openingHint(status: OpeningStatus): string | null {
+  if (status.changeAt === null) return null;
+  // A 24/7 station only mentions a closing that is close.
+  if (status.state === 'open24' && status.changeAt >= status.nextDayAt + DAY) return null;
+
+  const days = Math.floor((status.changeAt - (status.nextDayAt - DAY)) / DAY);
+  const time = formatClock(localMinutes(status.changeAt, status.offset));
+  const day = WEEKDAY_NAMES[weekdayAfter(status.weekday, days) - 1]!.slice(0, 3);
+  const at = days <= 0 ? time : `${day} ${time}`;
+  return status.state === 'closed' ? OPENING_COPY.opens(at) : OPENING_COPY.closes(at);
+}
+
 const periodLabel = (period: OpeningPeriod) =>
   period.begin === 0 && period.end >= DAY_MINUTES
     ? OPENING_COPY.allDay

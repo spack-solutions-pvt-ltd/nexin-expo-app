@@ -1,6 +1,7 @@
 import {
   dayProgress,
   formatHour,
+  openingHint,
   openingInfo,
   openingStatus,
   parseOpeningTimes,
@@ -290,5 +291,21 @@ describe('today timeline', () => {
     const parsed = hours({ twentyfourseven: true });
     expect(dayProgress(openingStatus(parsed, local(14, 12)), local(14, 12))).toBeCloseTo(0.5);
     expect([0, 6, 12, 18, 24].map(formatHour)).toEqual(['12 AM', '6 AM', '12 PM', '6 PM', '12 AM']);
+  });
+});
+
+describe('openingHint', () => {
+  const hint = (dto: object, ms: number) => openingHint(openingStatus(hours(dto), ms));
+  const week = { regular_hours: weekdays('07:00', '21:00') };
+
+  it('says when it closes or opens, short enough for the badge', () => {
+    expect(hint(week, local(14, 10))).toBe('Closes 9:00 PM');
+    expect(hint(week, local(14, 6))).toBe('Opens 7:00 AM');
+    // Monday night: next opening is Tuesday.
+    expect(hint(week, local(14, 22))).toBe('Opens Tue 7:00 AM');
+  });
+
+  it('stays quiet for 24/7 or when nothing is coming', () => {
+    expect(hint({ twentyfourseven: true }, local(14, 10))).toBeNull();
   });
 });
