@@ -311,11 +311,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             {openLabel && station.access ? null : <View style={styles.grow} />}
           </View>
         ) : null}
-        {opening?.info ? (
-          <AppText variant="caption" tone="secondary" style={styles.openInfo}>
-            {opening.info}
-          </AppText>
-        ) : null}
       </Animated.View>
     </View>
   );
@@ -345,7 +340,6 @@ const styles = StyleSheet.create({
   },
   figureHead: { gap: space[1] },
   badges: { gap: space[2] },
-  openInfo: { paddingHorizontal: space[1] },
   badge: {
     flex: 1,
     height: BADGE,
