@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight, Clock } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppPressable, AppText } from '@/shared/components';
+
+import AccessBadge from './AccessBadge';
 
 import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
@@ -11,12 +14,17 @@ import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
-import { CARD_COPY, DETAILS_COPY, routeLabel } from '../constants/stations.constants';
+import { ACCESS_COPY, CARD_COPY, DETAILS_COPY } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
 import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
+import { STATUS_LABEL, stationColors } from '../utils/status';
 
 const BUSY = 0.45;
+// Badge height and the access mark inside it.
+const BADGE = 28;
+const BADGE_MARK = 16;
+const BADGE_TINT = 0.14;
 
 type Grid = { size: number; gap: number; columns: number };
 
@@ -36,31 +44,89 @@ type StationSummaryProps = {
 type FigureTileProps = {
   label: string;
   value: string;
-  unit: string;
+  unit?: string;
+  // A second line, such as the drive time.
+  sub?: string | null;
+  onPress?: () => void;
+  accessibilityLabel?: string;
 };
 
-const FigureTile = ({ label, value, unit }: FigureTileProps) => {
+const FigureTile = ({ label, value, unit, sub, onPress, accessibilityLabel }: FigureTileProps) => {
+  const t = useTheme();
+  const tileStyle = [
+    styles.grow,
+    styles.tile,
+    { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+  ];
+  const content = (
+    <>
+      <View style={[styles.row, styles.tight]}>
+        <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
+          {label}
+        </AppText>
+        {onPress ? (
+          <ArrowUpRight
+            color={t.colors.textSecondary}
+            size={t.icon.meta}
+            strokeWidth={t.icon.stroke}
+          />
+        ) : null}
+      </View>
+      <View style={[styles.baseline, styles.tight]}>
+        <AppText
+          variant="headline"
+          tabular
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={styles.shrink}
+        >
+          {value}
+        </AppText>
+        {unit ? (
+          <AppText variant="caption" tone="secondary" numberOfLines={1}>
+            {unit}
+          </AppText>
+        ) : null}
+      </View>
+      {sub ? (
+        <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+          {sub}
+        </AppText>
+      ) : null}
+    </>
+  );
+
+  if (!onPress) return <View style={tileStyle}>{content}</View>;
+
+  return (
+    <AppPressable
+      onPress={onPress}
+      haptic="light"
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={tileStyle}
+    >
+      {content}
+    </AppPressable>
+  );
+};
+
+type BadgeProps = {
+  label: string;
+  color: string;
+  background: string;
+  mark?: ReactNode;
+};
+
+const Badge = ({ label, color, background, mark }: BadgeProps) => {
   const t = useTheme();
 
   return (
-    <View
-      style={[
-        styles.grow,
-        styles.tile,
-        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
-      ]}
-    >
-      <AppText variant="caption" tone="secondary">
+    <View style={[styles.row, styles.badge, { backgroundColor: background }]}>
+      {mark}
+      <AppText variant="caption" style={{ color, fontFamily: t.type.headline.fontFamily }}>
         {label}
       </AppText>
-      <View style={[styles.baseline, styles.tight]}>
-        <AppText variant="headline" tabular numberOfLines={1} style={styles.shrink}>
-          {value}
-        </AppText>
-        <AppText variant="caption" tone="secondary">
-          {unit}
-        </AppText>
-      </View>
     </View>
   );
 };
@@ -76,6 +142,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
   const grid = squareGrid(connectors.length);
+  const status = stationColors(station.status, t.colors);
 
   return (
     <View style={styles.summary}>
@@ -149,52 +216,58 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
         </Animated.View>
       ) : null}
 
-      {powers.length || prices.length ? (
-        <Animated.View entering={riseIn(2)} style={[styles.row, styles.figures]}>
-          {powers.length ? (
-            <FigureTile label={DETAILS_COPY.power} value={`${Math.max(...powers)}`} unit="kW" />
-          ) : null}
-          {prices.length ? (
-            <FigureTile
-              label={DETAILS_COPY.price}
-              value={formatRate(Math.min(...prices))}
-              unit={CARD_COPY.price}
-            />
-          ) : null}
-        </Animated.View>
-      ) : null}
-
-      <Animated.View entering={riseIn(3)}>
-        <AppPressable
+      <Animated.View entering={riseIn(2)} style={[styles.row, styles.figures]}>
+        <FigureTile
+          label={DETAILS_COPY.power}
+          value={powers.length ? `${Math.max(...powers)}` : '—'}
+          unit={powers.length ? 'kW' : undefined}
+        />
+        <FigureTile
+          label={DETAILS_COPY.price}
+          value={prices.length ? formatRate(Math.min(...prices)) : '—'}
+          unit={prices.length ? CARD_COPY.price : undefined}
+        />
+        <FigureTile
+          label={DETAILS_COPY.route}
+          value={
+            distance !== null
+              ? formatDistance(distance, brand.locale)
+              : DETAILS_COPY.directionsShort
+          }
+          sub={distance !== null ? eta : null}
           onPress={onDirections}
-          haptic="light"
-          accessibilityRole="button"
           accessibilityLabel={DETAILS_COPY.directions}
-          style={[
-            styles.row,
-            styles.route,
-            { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
-          ]}
-        >
-          <View style={styles.grow}>
-            <AppText variant="caption" tone="secondary">
-              {DETAILS_COPY.route}
-            </AppText>
-            <AppText
-              variant="subhead"
-              tabular
-              numberOfLines={1}
-              style={{ fontFamily: t.type.headline.fontFamily }}
-            >
-              {distance !== null
-                ? routeLabel(formatDistance(distance, brand.locale), eta)
-                : DETAILS_COPY.directions}
-            </AppText>
-          </View>
-          <View style={[styles.center, styles.go, { backgroundColor: t.colors.textPrimary }]}>
-            <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-          </View>
-        </AppPressable>
+        />
+      </Animated.View>
+
+      <Animated.View entering={riseIn(3)} style={[styles.row, styles.badges]}>
+        <Badge
+          label={station.rawStatus || STATUS_LABEL[station.status]}
+          color={status.ink}
+          background={withAlpha(status.fill, BADGE_TINT)}
+        />
+        {station.access ? (
+          <Badge
+            label={ACCESS_COPY[station.access]}
+            color={t.colors.textPrimary}
+            background={t.colors.surfaceSunken}
+            mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
+          />
+        ) : null}
+        {station.open24x7 ? (
+          <Badge
+            label={CARD_COPY.open24x7}
+            color={t.colors.successText}
+            background={t.colors.successSoft}
+            mark={
+              <Clock
+                color={t.colors.successText}
+                size={BADGE_MARK - 2}
+                strokeWidth={t.icon.stroke}
+              />
+            }
+          />
+        ) : null}
       </Animated.View>
     </View>
   );
@@ -214,16 +287,14 @@ const styles = StyleSheet.create({
     borderWidth: layout.hairline,
   },
   freeCard: { gap: space[3] },
-  figures: { gap: space[2] },
-  route: {
-    gap: space[3],
-    paddingVertical: space[2],
-    paddingLeft: space[3],
-    paddingRight: space[2],
-    borderRadius: radius.card,
-    borderWidth: layout.hairline,
+  figures: { gap: space[2], alignItems: 'stretch' },
+  badges: { flexWrap: 'wrap', gap: space[2] },
+  badge: {
+    height: BADGE,
+    gap: space[1] + space.half,
+    paddingHorizontal: space[2] + space.half,
+    borderRadius: radius.pill,
   },
-  go: { width: space[8], height: space[8], borderRadius: radius.pill },
   clip: {
     overflow: 'hidden',
   },
@@ -239,10 +310,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'flex-end',
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   grow: {
     flex: 1,

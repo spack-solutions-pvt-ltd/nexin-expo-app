@@ -222,7 +222,8 @@ describe('StationDetailsScreen', () => {
 
     expect(await screen.findByText('Lounge area')).toBeTruthy();
     expect(screen.getByText('Wifi')).toBeTruthy();
-    expect(screen.getByText('Public')).toBeTruthy();
+    // Once in the summary badge and once in the Info rows.
+    expect(screen.getAllByText('Public')).toHaveLength(2);
     expect(screen.getByText('Connector type')).toBeTruthy();
     expect(screen.getByText('Connectors')).toBeTruthy();
     expect(screen.getByText('02')).toBeTruthy();
