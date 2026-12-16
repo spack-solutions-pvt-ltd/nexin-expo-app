@@ -29,6 +29,7 @@ export function toFavouriteCard(
     status: details?.status ?? favourite.status,
     lastUsedAt: details?.lastUsedAt ?? null,
     open24x7: details?.open24x7 ?? null,
+    openingHours: details?.openingHours ?? null,
     ...summary,
   };
 }

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Zap } from 'lucide-react-native';
 
 import { AppChevron, AppPressable, AppText } from '@/shared/components';
 
 import AccessBadge from './AccessBadge';
+import OpeningBadge from './OpeningBadge';
 
 import { icon, layout, radius, space, useTheme, withAlpha, type Theme } from '@/shared/theme';
 
@@ -33,7 +34,7 @@ type StationListCardProps = {
 
 type SpecTokenProps = {
   label: string;
-  icon?: 'bolt' | 'clock';
+  bolt?: boolean;
 };
 
 // More connectors than this collapse into a "+N".
@@ -58,29 +59,20 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   }
 };
 
-// "Open 24/7" on soft green, so it reads as good news at a glance.
-const SpecToken = ({ label, icon }: SpecTokenProps) => {
+const SpecToken = ({ label, bolt = false }: SpecTokenProps) => {
   const t = useTheme();
-  const open = icon === 'clock';
-  const ink = open ? t.colors.successText : t.colors.accentText;
 
   return (
-    <View
-      style={[
-        styles.row,
-        styles.token,
-        { backgroundColor: open ? t.colors.successSoft : t.colors.surfaceSunken },
-      ]}
-    >
-      {icon === 'bolt' ? (
-        <Zap color={ink} fill={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} />
+    <View style={[styles.row, styles.token, { backgroundColor: t.colors.surfaceSunken }]}>
+      {bolt ? (
+        <Zap
+          color={t.colors.accentText}
+          fill={t.colors.accentText}
+          size={TOKEN_ICON}
+          strokeWidth={t.icon.stroke}
+        />
       ) : null}
-      {open ? <Clock color={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} /> : null}
-      <AppText
-        variant="caption"
-        tabular
-        style={open ? { fontFamily: t.type.headline.fontFamily, color: ink } : undefined}
-      >
+      <AppText variant="caption" tabular>
         {label}
       </AppText>
     </View>
@@ -101,7 +93,8 @@ const StationListCard = ({
     station.access !== null ||
     station.maxPowerKw !== null ||
     station.pricePerKwhPaise !== null ||
-    meta?.open24x7;
+    station.openingHours !== null ||
+    station.open24x7 === true;
   const tone = toneColors(t, availability.tone);
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
@@ -154,12 +147,12 @@ const StationListCard = ({
             <View style={[styles.row, styles.wrap, styles.specs]}>
               <AccessBadge access={station.access} compact />
               {station.maxPowerKw !== null ? (
-                <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
+                <SpecToken label={`${station.maxPowerKw} kW`} bolt />
               ) : null}
               {station.pricePerKwhPaise !== null ? (
                 <SpecToken label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`} />
               ) : null}
-              {meta?.open24x7 ? <SpecToken label={CARD_COPY.open24x7} icon="clock" /> : null}
+              <OpeningBadge station={station} />
             </View>
           ) : null}
         </View>

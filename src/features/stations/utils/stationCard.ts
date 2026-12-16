@@ -41,6 +41,7 @@ export function toStationCard(details: StationDetails, distanceKm: number | null
     status: details.status,
     lastUsedAt: details.lastUsedAt,
     open24x7: details.open24x7,
+    openingHours: details.openingHours,
     ...chargerSummary(details),
   };
 }
@@ -64,5 +65,6 @@ export function pinToCard(pin: StationPin, distanceKm: number | null): NearbySta
     pricePerKwhPaise: null,
     lastUsedAt: null,
     open24x7: null,
+    openingHours: null,
   };
 }

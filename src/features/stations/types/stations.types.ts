@@ -8,6 +8,8 @@ type NumberLike = number | string | null | undefined;
 export type StationMetaDto = {
   lastUsedDateTime?: string | null;
   openingTimes?: string | OpeningTimesDto | null;
+  timeZone?: string | null;
+  time_zone?: string | null;
   isOpen24x7?: boolean | null;
   openingTime?: string | null;
   closingTime?: string | null;
@@ -96,6 +98,8 @@ export type NearbyStation = Coordinates & {
   lastUsedAt: number | null;
   // Only `true` shows "Open 24/7"; null means the API didn't say.
   open24x7: boolean | null;
+  // Null when the server sends no usable opening times.
+  openingHours: OpeningHours | null;
 };
 
 export type StationSearchQuery = {
@@ -152,8 +156,6 @@ export type OpeningTimesDto = {
 
 export type StationDetailsDto = StationMetaDto & {
   id: number | string;
-  timeZone?: string | null;
-  time_zone?: string | null;
   name?: string | null;
   status?: string | null;
   stationStatus?: string | null;

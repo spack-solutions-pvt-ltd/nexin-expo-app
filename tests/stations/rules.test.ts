@@ -205,6 +205,7 @@ describe('mappers', () => {
       status: 'upcoming',
       lastUsedAt: null,
       open24x7: null,
+      openingHours: null,
       connectorGroups: null,
     });
 
@@ -218,6 +219,19 @@ describe('mappers', () => {
       maxPowerKw: null,
       address: '',
     });
+  });
+
+  it('toNearbyStation reads the opening hours the list sends', () => {
+    const station = toNearbyStation({
+      id: 16,
+      stationLocation: { latitude: 1, longitude: 2 },
+      openingTimes: JSON.stringify({
+        twentyfourseven: false,
+        regular_hours: [{ weekday: 1, period_begin: '09:00', period_end: '21:00' }],
+      }),
+    });
+    expect(station?.open24x7).toBe(false);
+    expect(station?.openingHours?.regular).toHaveLength(1);
   });
 });
 

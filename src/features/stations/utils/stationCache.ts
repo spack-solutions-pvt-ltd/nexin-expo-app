@@ -37,7 +37,7 @@ export const toStationSeed = (station: NearbyStation | FavouriteStation): Statio
     chargers: [],
     lastUsedAt: 'lastUsedAt' in station ? station.lastUsedAt : null,
     open24x7: 'open24x7' in station ? station.open24x7 : null,
-    openingHours: null,
+    openingHours: 'openingHours' in station ? station.openingHours : null,
   };
 };
 

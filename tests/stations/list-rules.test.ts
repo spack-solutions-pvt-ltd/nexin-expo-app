@@ -18,6 +18,7 @@ const station = (id: string, overrides: Partial<NearbyStation> = {}): NearbyStat
   status: 'available',
   lastUsedAt: null,
   open24x7: null,
+  openingHours: null,
   connectorGroups: null,
   ...overrides,
 });

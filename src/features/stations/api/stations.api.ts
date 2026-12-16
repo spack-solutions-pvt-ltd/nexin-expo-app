@@ -17,6 +17,7 @@ import type {
   StationFilters,
   StationPin,
   StationPinDto,
+  StationMetaDto,
   StationSearchQuery,
 } from '../types/stations.types';
 import { toStationAccess } from '../utils/access';
@@ -33,6 +34,9 @@ const toNumber = (value: NumberLike): number | null => {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 };
+
+const readOpeningHours = (dto: StationMetaDto) =>
+  parseOpeningTimes(dto.openingTimes, (dto.timeZone ?? dto.time_zone)?.trim() || brand.timeZone);
 
 const joinAddress = (...parts: (string | null | undefined)[]) =>
   parts
@@ -112,6 +116,7 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     status: withFreeCount(toStationStatus(dto.status ?? dto.stationStatus), availableConnectors),
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
+    openingHours: readOpeningHours(dto),
   };
 };
 
@@ -174,10 +179,7 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     chargers,
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
-    openingHours: parseOpeningTimes(
-      dto.openingTimes,
-      text(dto.timeZone ?? dto.time_zone) ?? brand.timeZone,
-    ),
+    openingHours: readOpeningHours(dto),
   };
 };
 
