@@ -139,6 +139,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                       height: grid.size,
                       borderRadius: grid.size / 3,
                       backgroundColor: lit ? color : withAlpha(color, BUSY),
+                      boxShadow: `0 0 ${grid.size / 2}px ${withAlpha(color, lit ? 0.6 : 0.6 * BUSY)}`,
                     },
                   ]}
                 />
