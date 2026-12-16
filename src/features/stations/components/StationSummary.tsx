@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Clock, Tag, Zap, type LucideIcon } from 'lucide-react-native';
+import { ArrowUpRight, Clock, Navigation, Tag, Zap, type LucideIcon } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppPressable, AppText } from '@/shared/components';
@@ -30,6 +30,8 @@ const BUSY = 0.45;
 const BADGE = 40;
 const BADGE_MARK = 24;
 const FIGURE_ICON = 14;
+// The round go button on the Route tile.
+const GO = 24;
 
 type Grid = { size: number; gap: number; columns: number };
 
@@ -51,20 +53,27 @@ type FigureTileProps = {
   label: string;
   value: string;
   unit?: string;
+  onPress?: () => void;
+  accessibilityLabel?: string;
 };
 
 // Icon and label on one line, the value under it: a short, wide tile.
-const FigureTile = ({ icon: Icon, label, value, unit }: FigureTileProps) => {
+const FigureTile = ({
+  icon: Icon,
+  label,
+  value,
+  unit,
+  onPress,
+  accessibilityLabel,
+}: FigureTileProps) => {
   const t = useTheme();
-
-  return (
-    <View
-      style={[
-        styles.grow,
-        styles.figure,
-        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
-      ]}
-    >
+  const tileStyle = [
+    styles.grow,
+    styles.figure,
+    { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+  ];
+  const content = (
+    <>
       <View style={[styles.row, styles.figureHead]}>
         <Icon color={t.colors.accentText} size={FIGURE_ICON} strokeWidth={t.icon.stroke} />
         <AppText
@@ -77,21 +86,42 @@ const FigureTile = ({ icon: Icon, label, value, unit }: FigureTileProps) => {
           {label}
         </AppText>
       </View>
-      <AppText
-        variant="subhead"
-        tabular
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        style={{ fontFamily: t.type.headline.fontFamily }}
-      >
-        {value}
-        {unit ? (
-          <AppText variant="caption" tone="secondary">
-            {` ${unit}`}
-          </AppText>
+      <View style={[styles.row, styles.figureHead]}>
+        <AppText
+          variant="subhead"
+          tabular
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[styles.grow, { fontFamily: t.type.headline.fontFamily }]}
+        >
+          {value}
+          {unit ? (
+            <AppText variant="caption" tone="secondary">
+              {` ${unit}`}
+            </AppText>
+          ) : null}
+        </AppText>
+        {onPress ? (
+          <View style={[styles.center, styles.go, { backgroundColor: t.colors.accent }]}>
+            <ArrowUpRight color={t.colors.onAccent} size={FIGURE_ICON} strokeWidth={2} />
+          </View>
         ) : null}
-      </AppText>
-    </View>
+      </View>
+    </>
+  );
+
+  if (!onPress) return <View style={tileStyle}>{content}</View>;
+
+  return (
+    <AppPressable
+      onPress={onPress}
+      haptic="light"
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={tileStyle}
+    >
+      {content}
+    </AppPressable>
   );
 };
 
@@ -236,6 +266,17 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           value={prices.length ? formatRate(Math.min(...prices)) : '—'}
           unit={prices.length ? CARD_COPY.price : undefined}
         />
+        <FigureTile
+          icon={Navigation}
+          label={eta ? `${DETAILS_COPY.route} · ${eta}` : DETAILS_COPY.route}
+          value={
+            distance !== null
+              ? formatDistance(distance, brand.locale)
+              : DETAILS_COPY.directionsShort
+          }
+          onPress={onDirections}
+          accessibilityLabel={DETAILS_COPY.directions}
+        />
       </Animated.View>
 
       <Animated.View entering={riseIn(3)} style={styles.tight}>
@@ -271,39 +312,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             {openLabel && station.access ? null : <View style={styles.grow} />}
           </View>
         ) : null}
-      </Animated.View>
-
-      <Animated.View entering={riseIn(4)}>
-        <AppPressable
-          onPress={onDirections}
-          haptic="light"
-          accessibilityRole="button"
-          accessibilityLabel={DETAILS_COPY.directions}
-          style={[
-            styles.row,
-            styles.route,
-            { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
-          ]}
-        >
-          <View style={styles.grow}>
-            <AppText variant="caption" tone="secondary">
-              {DETAILS_COPY.route}
-            </AppText>
-            <AppText
-              variant="subhead"
-              tabular
-              numberOfLines={1}
-              style={{ fontFamily: t.type.headline.fontFamily }}
-            >
-              {distance !== null
-                ? [formatDistance(distance, brand.locale), eta].filter(Boolean).join(' · ')
-                : DETAILS_COPY.directionsShort}
-            </AppText>
-          </View>
-          <View style={[styles.center, styles.go, { backgroundColor: t.colors.textPrimary }]}>
-            <ArrowUpRight color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-          </View>
-        </AppPressable>
       </Animated.View>
     </View>
   );
@@ -343,15 +351,7 @@ const styles = StyleSheet.create({
   },
   badgeMark: { width: BADGE_MARK, height: BADGE_MARK, borderRadius: BADGE_MARK / 2 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  route: {
-    gap: space[3],
-    paddingVertical: space[2],
-    paddingLeft: space[3],
-    paddingRight: space[2],
-    borderRadius: radius.control,
-    borderWidth: layout.hairline,
-  },
-  go: { width: space[8], height: space[8], borderRadius: radius.pill },
+  go: { width: GO, height: GO, borderRadius: GO / 2 },
   shrink: { flexShrink: 1 },
   clip: {
     overflow: 'hidden',
