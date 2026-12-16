@@ -27,7 +27,7 @@ type StatusInfoSheetProps = {
 
 type LegendTab = 'connector' | 'station' | 'type';
 
-type LegendEntry = { label: string; description: string; color: string; tint?: string };
+type LegendEntry = { label: string; description: string; color: string };
 
 const TABS: Segment<LegendTab>[] = [
   { value: 'connector', label: STATUS_INFO_COPY.connectors },
@@ -39,8 +39,7 @@ const TABS: Segment<LegendTab>[] = [
 const connectorEntries = (t: Theme): LegendEntry[] =>
   CONNECTOR_LEGEND.map(item => {
     const { state, label } = toConnectorStatus(item.status);
-    const { main, tint } = t.colors.status.connector[state];
-    return { label, description: item.description, color: main, tint };
+    return { label, description: item.description, color: t.colors.status.connector[state].main };
   });
 
 // What the colours on the map and cards mean, one group at a time so the sheet stays small.
@@ -98,7 +97,6 @@ const StatusInfoSheet = ({ open, onClose }: StatusInfoSheetProps) => {
                   color={entry.color}
                   label={entry.label}
                   description={entry.description}
-                  tint={entry.tint}
                 />
               </View>
             ))
