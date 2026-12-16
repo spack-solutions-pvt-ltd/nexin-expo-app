@@ -14,7 +14,11 @@ import {
   countConnectorGroups,
 } from '@/features/stations/utils/connector';
 import { directionsUrls } from '@/features/stations/utils/directions';
-import { countActiveFilters, toFilterParams } from '@/features/stations/utils/filters';
+import {
+  countActiveFilters,
+  matchesFilters,
+  toFilterParams,
+} from '@/features/stations/utils/filters';
 import {
   distanceKm,
   formatDistance,
@@ -214,6 +218,40 @@ describe('mappers', () => {
       maxPowerKw: null,
       address: '',
     });
+  });
+});
+
+describe('matchesFilters', () => {
+  const none = { minPowerKw: null, access: 'any' as const, connectorTypes: [] };
+  const near = toNearbyStation({
+    id: 1,
+    stationType: 'Public',
+    connectorTypes: 'CCS 2, Type-2',
+    maxPowerOutput: 60,
+    stationLocation: { latitude: 1, longitude: 2 },
+  })!;
+
+  it('keeps every station with no filters', () => {
+    expect(matchesFilters(near, none)).toBe(true);
+  });
+
+  it('keeps a station with any picked connector, whatever the spelling', () => {
+    expect(matchesFilters(near, { ...none, connectorTypes: ['Type 2'] })).toBe(true);
+    expect(matchesFilters(near, { ...none, connectorTypes: ['CHAdeMO', 'CCS2'] })).toBe(true);
+    expect(matchesFilters(near, { ...none, connectorTypes: ['CHAdeMO'] })).toBe(false);
+  });
+
+  it('drops a station below the power or with the other access', () => {
+    expect(matchesFilters(near, { ...none, minPowerKw: 120 })).toBe(false);
+    expect(matchesFilters(near, { ...none, minPowerKw: 50 })).toBe(true);
+    expect(matchesFilters(near, { ...none, access: 'private' })).toBe(false);
+  });
+
+  it('keeps a station when the server sent no value to check', () => {
+    const bare = toNearbyStation({ id: 2, stationLocation: { latitude: 1, longitude: 2 } })!;
+    expect(
+      matchesFilters(bare, { minPowerKw: 120, access: 'private', connectorTypes: ['CCS2'] }),
+    ).toBe(true);
   });
 });
 
