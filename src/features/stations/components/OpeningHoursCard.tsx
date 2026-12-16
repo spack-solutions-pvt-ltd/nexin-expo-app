@@ -6,24 +6,31 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppPressable, AppText } from '@/shared/components';
 
-import { layout, radius, space, useTheme } from '@/shared/theme';
+import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { OPENING_COPY } from '../constants/stations.constants';
 import { useOpeningStatus } from '../hooks/useOpeningStatus';
 import type { OpeningHours } from '../types/stations.types';
-import { upcomingExceptions, weekSchedule } from '../utils/openingHours';
+import {
+  dayProgress,
+  formatHour,
+  todaySegments,
+  upcomingExceptions,
+  weekSchedule,
+} from '../utils/openingHours';
 
 type OpeningHoursCardProps = {
   hours: OpeningHours;
 };
 
-// The round clock beside the status, and the day pills in the week strip.
-const MARK = 32;
-const DAY_PILL = 30;
-// Fixed so every day's hours line up in one column.
-const DAY_COLUMN = 44;
+// The icon circle, the timeline track and the "now" tick on it.
+const MARK = 36;
+const TRACK = 8;
+const NOW_TICK = 16;
+const DOT = 6;
+const TICK_HOURS = [0, 6, 12, 18, 24];
 
-// Status and the week at a glance; tap for each day's hours and any special hours.
+// Today's status and a 24-hour timeline; the week and special hours open below.
 const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
   const t = useTheme();
   const [expanded, setExpanded] = useState(false);
@@ -38,8 +45,11 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
     open: OPENING_COPY.open,
     closed: OPENING_COPY.closedNow,
   }[status.state];
+  const segments = todaySegments(hours, now);
+  const progress = Math.min(Math.max(dayProgress(status, now), 0), 1);
   const days = weekSchedule(hours);
   const special = upcomingExceptions(hours, now);
+  const percent = (value: number) => `${value * 100}%` as const;
 
   return (
     <View
@@ -48,80 +58,101 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
         { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
+      <View style={styles.top}>
+        <View style={[styles.row, styles.head]}>
+          <View style={[styles.center, styles.mark, { backgroundColor: t.colors.accentSoft }]}>
+            <Clock color={t.colors.accentText} size={t.icon.meta} strokeWidth={t.icon.stroke} />
+          </View>
+          <AppText
+            variant="subhead"
+            accessibilityRole="header"
+            style={[styles.grow, { fontFamily: t.type.headline.fontFamily }]}
+          >
+            {OPENING_COPY.title}
+          </AppText>
+          <View
+            style={[
+              styles.row,
+              styles.pill,
+              { backgroundColor: isOpen ? t.colors.successSoft : t.colors.dangerSoft },
+            ]}
+          >
+            <View style={[styles.dot, { backgroundColor: ink }]} />
+            <AppText
+              variant="caption"
+              style={{ color: ink, fontFamily: t.type.headline.fontFamily }}
+            >
+              {label}
+            </AppText>
+          </View>
+        </View>
+
+        <AppText variant="headline" tabular>
+          {info}
+        </AppText>
+
+        <View
+          accessible
+          accessibilityLabel={`${OPENING_COPY.timeline}: ${info}`}
+          style={styles.timeline}
+        >
+          <View style={[styles.track, { backgroundColor: t.colors.surfaceSunken }]}>
+            {segments.map(segment => (
+              <View
+                key={segment.from}
+                style={[
+                  styles.segment,
+                  {
+                    left: percent(segment.from),
+                    width: percent(segment.to - segment.from),
+                    backgroundColor: t.colors.success,
+                  },
+                ]}
+              />
+            ))}
+          </View>
+          <View
+            style={[styles.now, { left: percent(progress), backgroundColor: t.colors.textPrimary }]}
+          />
+          <View style={[styles.row, styles.ticks]}>
+            {TICK_HOURS.map(hour => (
+              <AppText key={hour} variant="caption" tone="tertiary" tabular>
+                {formatHour(hour)}
+              </AppText>
+            ))}
+          </View>
+        </View>
+      </View>
+
       <AppPressable
         onPress={() => setExpanded(open => !open)}
         haptic="light"
         accessibilityRole="button"
-        accessibilityLabel={`${label}. ${info}. ${expanded ? OPENING_COPY.hide : OPENING_COPY.show}`}
+        accessibilityLabel={expanded ? OPENING_COPY.hide : OPENING_COPY.show}
         accessibilityState={{ expanded }}
-        style={styles.head}
+        style={[styles.row, styles.toggle, { borderTopColor: t.colors.border }]}
       >
-        <View style={[styles.row, styles.status]}>
-          <View
-            style={[
-              styles.center,
-              styles.mark,
-              { backgroundColor: isOpen ? t.colors.successSoft : t.colors.dangerSoft },
-            ]}
-          >
-            <Clock color={ink} size={t.icon.meta} strokeWidth={t.icon.stroke} />
-          </View>
-          <View style={[styles.grow, styles.tight]}>
-            <AppText
-              variant="subhead"
-              style={{ fontFamily: t.type.headline.fontFamily, color: ink }}
-            >
-              {label}
-            </AppText>
-            <AppText variant="caption" tone="secondary" numberOfLines={2}>
-              {info}
-            </AppText>
-          </View>
-          <ChevronDown
-            color={t.colors.textTertiary}
-            size={t.icon.control}
-            strokeWidth={t.icon.stroke}
-            style={expanded ? styles.flip : undefined}
-          />
-        </View>
-
-        <View style={[styles.row, styles.strip]}>
-          {days.map(day => {
-            const open = day.periods.length > 0;
-            const today = day.weekday === status.weekday;
-            return (
-              <View
-                key={day.weekday}
-                style={[
-                  styles.center,
-                  styles.dayPill,
-                  {
-                    backgroundColor: open ? t.colors.successSoft : t.colors.dangerSoft,
-                    borderColor: today ? t.colors.accent : 'transparent',
-                  },
-                ]}
-              >
-                <AppText
-                  variant="caption"
-                  style={{
-                    color: open ? t.colors.successText : t.colors.dangerText,
-                    fontFamily: today ? t.type.headline.fontFamily : undefined,
-                  }}
-                >
-                  {day.name.charAt(0)}
-                </AppText>
-              </View>
-            );
-          })}
-        </View>
+        <AppText
+          variant="subhead"
+          style={[
+            styles.grow,
+            { color: t.colors.accentText, fontFamily: t.type.headline.fontFamily },
+          ]}
+        >
+          {OPENING_COPY.weekly}
+        </AppText>
+        <ChevronDown
+          color={t.colors.accentText}
+          size={t.icon.control}
+          strokeWidth={t.icon.stroke}
+          style={expanded ? styles.flip : undefined}
+        />
       </AppPressable>
 
       {expanded ? (
-        <Animated.View entering={FadeIn} style={styles.body}>
-          <View style={[styles.divider, { backgroundColor: t.colors.border }]} />
+        <Animated.View entering={FadeIn} style={styles.week}>
           {days.map((day, index) => {
             const today = day.weekday === status.weekday;
-            const strong = today ? { fontFamily: t.type.headline.fontFamily } : null;
             return (
               <View
                 key={day.weekday}
@@ -129,48 +160,62 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                   styles.row,
                   styles.day,
                   index > 0 ? { borderTopColor: t.colors.border } : styles.first,
+                  today ? { backgroundColor: withAlpha(t.colors.accent, 0.08) } : null,
                 ]}
               >
-                <AppText
-                  variant="caption"
-                  style={[
-                    styles.dayName,
-                    strong,
-                    { color: today ? t.colors.accentText : t.colors.textSecondary },
-                  ]}
-                >
-                  {day.name.slice(0, 3)}
-                </AppText>
-                <View style={[styles.grow, styles.tight]}>
+                <View style={[styles.row, styles.grow, styles.dayName]}>
+                  <AppText
+                    variant="subhead"
+                    style={
+                      today
+                        ? { color: t.colors.accentText, fontFamily: t.type.headline.fontFamily }
+                        : { color: t.colors.textSecondary }
+                    }
+                  >
+                    {day.name}
+                  </AppText>
+                  {today ? (
+                    <View style={[styles.todayTag, { backgroundColor: t.colors.accentSoft }]}>
+                      <AppText
+                        variant="caption"
+                        style={{
+                          color: t.colors.accentText,
+                          fontFamily: t.type.headline.fontFamily,
+                        }}
+                      >
+                        {OPENING_COPY.today}
+                      </AppText>
+                    </View>
+                  ) : null}
+                </View>
+                <View style={styles.times}>
                   {day.periods.length ? (
                     day.periods.map(period => (
-                      <AppText key={period} variant="caption" tabular style={strong}>
+                      <AppText
+                        key={period}
+                        variant="subhead"
+                        tabular
+                        style={{ fontFamily: t.type.headline.fontFamily }}
+                      >
                         {period}
                       </AppText>
                     ))
                   ) : (
-                    <AppText variant="caption" style={{ color: t.colors.dangerText }}>
+                    <AppText
+                      variant="subhead"
+                      style={{ color: t.colors.dangerText, fontFamily: t.type.headline.fontFamily }}
+                    >
                       {OPENING_COPY.closed}
                     </AppText>
                   )}
                 </View>
-                {today ? (
-                  <View style={[styles.todayTag, { backgroundColor: t.colors.accentSoft }]}>
-                    <AppText
-                      variant="caption"
-                      style={{ color: t.colors.accentText, fontFamily: t.type.headline.fontFamily }}
-                    >
-                      {OPENING_COPY.today}
-                    </AppText>
-                  </View>
-                ) : null}
               </View>
             );
           })}
 
           {special.length ? (
             <View style={styles.special}>
-              <AppText variant="caption" tone="secondary" style={styles.overline}>
+              <AppText variant="caption" tone="secondary">
                 {OPENING_COPY.special}
               </AppText>
               {special.map(item => (
@@ -182,6 +227,12 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                     { backgroundColor: item.open ? t.colors.successSoft : t.colors.dangerSoft },
                   ]}
                 >
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: item.open ? t.colors.successText : t.colors.dangerText },
+                    ]}
+                  />
                   <AppText
                     variant="caption"
                     style={{
@@ -191,7 +242,7 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                   >
                     {item.open ? OPENING_COPY.specialOpen : OPENING_COPY.specialClosed}
                   </AppText>
-                  <AppText variant="caption" tabular style={styles.grow}>
+                  <AppText variant="caption" tone="secondary" tabular style={styles.grow}>
                     {item.label}
                   </AppText>
                 </View>
@@ -207,34 +258,58 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
 export default OpeningHoursCard;
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: layout.hairline },
-  head: { gap: space[3], padding: space[3] },
-  status: { gap: space[3] },
+  card: { borderRadius: radius.card, borderWidth: layout.hairline, overflow: 'hidden' },
+  top: { gap: space[3], padding: space[4] },
+  head: { gap: space[3] },
   mark: { width: MARK, height: MARK, borderRadius: radius.pill },
-  tight: { gap: space.half },
-  flip: { transform: [{ rotate: '180deg' }] },
-  strip: { justifyContent: 'space-between' },
-  dayPill: { width: DAY_PILL, height: DAY_PILL, borderRadius: radius.pill, borderWidth: 1.5 },
-  body: { paddingHorizontal: space[3], paddingBottom: space[3] },
-  divider: { height: layout.hairline, marginBottom: space[3] },
-  day: {
-    alignItems: 'flex-start',
+  pill: {
+    gap: space[1] + space.half,
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space[1],
+    borderRadius: radius.pill,
+  },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
+  timeline: { gap: space[2], paddingTop: space[1] },
+  track: { height: TRACK, borderRadius: radius.pill, overflow: 'hidden' },
+  segment: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
+  now: {
+    position: 'absolute',
+    top: space[1] + (TRACK - NOW_TICK) / 2,
+    width: 2,
+    height: NOW_TICK,
+    marginLeft: -1,
+    borderRadius: 1,
+  },
+  ticks: { justifyContent: 'space-between' },
+  toggle: {
     gap: space[2],
-    paddingVertical: space[2],
+    paddingHorizontal: space[4],
+    paddingVertical: space[3],
     borderTopWidth: layout.hairline,
   },
-  first: { borderTopWidth: 0, paddingTop: 0 },
-  dayName: { width: DAY_COLUMN },
+  flip: { transform: [{ rotate: '180deg' }] },
+  week: { paddingHorizontal: space[2], paddingBottom: space[3] },
+  day: {
+    alignItems: 'flex-start',
+    gap: space[3],
+    paddingHorizontal: space[2],
+    paddingVertical: space[3],
+    borderTopWidth: layout.hairline,
+    borderRadius: radius.control,
+  },
+  first: { borderTopWidth: 0 },
+  dayName: { gap: space[2] },
   todayTag: {
     paddingHorizontal: space[2],
     paddingVertical: space.half,
     borderRadius: radius.pill,
   },
-  special: { gap: space[2], marginTop: space[2] },
+  times: { alignItems: 'flex-end', gap: space.half },
+  special: { gap: space[2], marginTop: space[2], paddingHorizontal: space[2] },
   specialRow: {
     gap: space[2],
     paddingHorizontal: space[3],
-    paddingVertical: space[2],
+    paddingVertical: space[2] + space.half,
     borderRadius: radius.control,
   },
   row: {
@@ -247,9 +322,5 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
-  },
-  overline: {
-    textTransform: 'uppercase',
-    letterSpacing: 1,
   },
 });

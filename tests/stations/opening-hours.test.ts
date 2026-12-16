@@ -1,7 +1,10 @@
 import {
+  dayProgress,
+  formatHour,
   openingInfo,
   openingStatus,
   parseOpeningTimes,
+  todaySegments,
   upcomingExceptions,
   weekSchedule,
   zoneOffset,
@@ -255,5 +258,37 @@ describe('weekSchedule and special hours', () => {
       { open: true, label: 'Sun 20 Dec, 10:00 AM – Mon 21 Dec, 2:00 AM' },
       { open: false, label: 'Fri 25 Dec, 9:00 AM – 6:00 PM' },
     ]);
+  });
+});
+
+describe('today timeline', () => {
+  it('marks each open stretch of today, with special closings cut out', () => {
+    const parsed = hours({
+      regular_hours: [
+        { weekday: 1, period_begin: '06:00', period_end: '12:00' },
+        { weekday: 1, period_begin: '12:00', period_end: '18:00' },
+      ],
+      exceptional_closings: [
+        { period_begin: utcIso(local(14, 9)), period_end: utcIso(local(14, 10)) },
+      ],
+    });
+    expect(todaySegments(parsed, local(14, 8))).toEqual([
+      { from: 6 / 24, to: 9 / 24 },
+      { from: 10 / 24, to: 18 / 24 },
+    ]);
+  });
+
+  it('includes the tail of last night and fills a 24/7 day', () => {
+    const night = hours({ regular_hours: weekdays('22:00', '02:00', [7]) });
+    expect(todaySegments(night, local(14, 8))).toEqual([{ from: 0, to: 2 / 24 }]);
+    expect(todaySegments(hours({ twentyfourseven: true }), local(14, 8))).toEqual([
+      { from: 0, to: 1 },
+    ]);
+  });
+
+  it('places now on the day and labels the hours', () => {
+    const parsed = hours({ twentyfourseven: true });
+    expect(dayProgress(openingStatus(parsed, local(14, 12)), local(14, 12))).toBeCloseTo(0.5);
+    expect([0, 6, 12, 18, 24].map(formatHour)).toEqual(['12 AM', '6 AM', '12 PM', '6 PM', '12 AM']);
   });
 });

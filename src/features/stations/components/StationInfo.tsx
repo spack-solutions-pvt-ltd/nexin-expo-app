@@ -14,13 +14,7 @@ import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
-import {
-  ACCESS_COPY,
-  CARD_COPY,
-  DETAILS_COPY,
-  OPENING_COPY,
-  pad2,
-} from '../constants/stations.constants';
+import { ACCESS_COPY, CARD_COPY, DETAILS_COPY, pad2 } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { StationDetails } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
@@ -189,19 +183,7 @@ const StationInfo = ({
         </View>
       ) : null}
 
-      {station.openingHours ? (
-        <View style={styles.section}>
-          <AppText
-            variant="caption"
-            tone="secondary"
-            accessibilityRole="header"
-            style={[styles.overline, styles.label]}
-          >
-            {OPENING_COPY.title}
-          </AppText>
-          <OpeningHoursCard hours={station.openingHours} />
-        </View>
-      ) : null}
+      {station.openingHours ? <OpeningHoursCard hours={station.openingHours} /> : null}
 
       {factRows.map(row => (
         <View key={row[0]!.label} style={[styles.stretch, styles.list]}>
@@ -289,7 +271,6 @@ const styles = StyleSheet.create({
   help: { gap: space[3], padding: space[3] },
   call: { width: space[8] + space[1], height: space[8] + space[1], borderRadius: radius.pill },
   amenities: { gap: space[2], marginTop: space[2] },
-  section: { gap: space[2], marginVertical: space[1] },
   label: { paddingHorizontal: space[1] },
   row: {
     flexDirection: 'row',

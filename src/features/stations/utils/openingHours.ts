@@ -208,6 +208,40 @@ export function openingStatus(hours: OpeningHours, now: number): OpeningStatus {
   };
 }
 
+// Today's open stretches as fractions of the local day (0 to 1), for the timeline bar.
+export function todaySegments(hours: OpeningHours, now: number): { from: number; to: number }[] {
+  const offset = zoneOffset(now, hours.timeZone);
+  const today = clockAt(now, offset);
+  const regular = regularIntervals(hours, today);
+  const end = today.dayStart + DAY;
+  const cuts = [...regular, ...hours.openings, ...hours.closings]
+    .flatMap(item => [item.begin, item.end])
+    .filter(ms => ms > today.dayStart && ms < end);
+  const points = [today.dayStart, ...new Set(cuts), end].sort((a, b) => a - b);
+
+  const segments: { from: number; to: number }[] = [];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const from = points[i]!;
+    const to = points[i + 1]!;
+    if (!openAt(hours, regular, from)) continue;
+    const last = segments[segments.length - 1];
+    const start = (from - today.dayStart) / DAY;
+    if (last && last.to === start) last.to = (to - today.dayStart) / DAY;
+    else segments.push({ from: start, to: (to - today.dayStart) / DAY });
+  }
+  return segments;
+}
+
+// Where "now" sits on today's timeline, 0 to 1.
+export function dayProgress(status: OpeningStatus, now: number): number {
+  return (now - (status.nextDayAt - DAY)) / DAY;
+}
+
+// "6 AM", for the timeline's tick labels.
+export function formatHour(hour: number): string {
+  return `${hour % 12 || 12} ${hour % 24 < 12 ? 'AM' : 'PM'}`;
+}
+
 export function formatClock(minutes: number): string {
   const hours = Math.floor(minutes / 60) % 24;
   const mins = String(minutes % 60).padStart(2, '0');

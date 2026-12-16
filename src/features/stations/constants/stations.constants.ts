@@ -309,6 +309,8 @@ export const OPENING_COPY = {
   specialClosed: 'Closed',
   show: 'Show opening hours',
   hide: 'Hide opening hours',
+  weekly: 'Weekly hours',
+  timeline: 'Today’s hours',
   at: (time: string) => `at ${time}`,
   tomorrowAt: (time: string) => `tomorrow at ${time}`,
   dayAt: (day: string, time: string) => `${day} at ${time}`,
