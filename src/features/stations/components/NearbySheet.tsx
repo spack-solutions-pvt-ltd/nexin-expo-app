@@ -6,8 +6,7 @@ import BottomSheet, {
   useBottomSheetSpringConfigs,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
-import { ArrowUpRight, FilterX, MapPinOff, SlidersHorizontal } from 'lucide-react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { ArrowUpRight, FilterX, MapPinOff } from 'lucide-react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -19,16 +18,14 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { AppChip, AppEmptyState, AppPressable, AppText } from '@/shared/components';
+import { AppEmptyState, AppPressable, AppText } from '@/shared/components';
 
 import StationListCard from './StationListCard';
 
 import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { MAP_COPY } from '../constants/stations.constants';
-import { useNearbyFilter } from '../hooks/useNearbyFilter';
 import type { NearbyStation } from '../types/stations.types';
-import type { NearbyFilter } from '../utils/nearby';
 
 type NearbySheetProps = {
   stations: NearbyStation[];
@@ -51,13 +48,8 @@ const LINE = 2;
 const LINE_MS = 1100;
 const BUTTON = 40;
 
-export const NEARBY_SHEET_PEEK = space[12] * 2 + space[8];
-
-const CHIPS: { key: keyof NearbyFilter; label: string }[] = [
-  { key: 'available', label: MAP_COPY.chipAvailable },
-  { key: 'ac', label: MAP_COPY.chipAc },
-  { key: 'dc', label: MAP_COPY.chipDc },
-];
+// Handle, heading row and refresh line.
+export const NEARBY_SHEET_PEEK = space[12] + space[8];
 
 // Solid: a blur over the live map redraws on every frame while panning.
 const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
@@ -126,7 +118,6 @@ const NearbySheet = ({
 }: NearbySheetProps) => {
   const t = useTheme();
   const ref = useRef<BottomSheet>(null);
-  const chips = useNearbyFilter(stations);
   const waiting = loading && !stations.length;
   const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
 
@@ -137,17 +128,6 @@ const NearbySheet = ({
   const empty = () => {
     // The heading and the sweeping line say it's loading; no placeholder cards.
     if (loading) return undefined;
-    if (chips.active) {
-      return (
-        <AppEmptyState
-          icon={SlidersHorizontal}
-          title={MAP_COPY.noMatch}
-          actionLabel={MAP_COPY.clearChips}
-          actionIcon={FilterX}
-          onAction={chips.clear}
-        />
-      );
-    }
     return (
       <AppEmptyState
         icon={MapPinOff}
@@ -184,7 +164,7 @@ const NearbySheet = ({
             numberOfLines={1}
             style={styles.grow}
           >
-            {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading(chips.shown.length)}
+            {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading(stations.length)}
           </AppText>
           <AppPressable
             onPress={onViewAll}
@@ -192,6 +172,7 @@ const NearbySheet = ({
             accessibilityRole="link"
             accessibilityLabel={MAP_COPY.viewAll}
             style={[
+              styles.row,
               styles.button,
               {
                 borderColor: t.colors.borderStrong,
@@ -199,32 +180,17 @@ const NearbySheet = ({
               },
             ]}
           >
-            <ArrowUpRight
-              color={t.colors.textPrimary}
-              size={icon.control}
-              strokeWidth={icon.stroke}
-            />
+            <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
+              {MAP_COPY.viewAll}
+            </AppText>
+            <ArrowUpRight color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
           </AppPressable>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-        >
-          {CHIPS.map(chip => (
-            <AppChip
-              key={chip.key}
-              label={chip.label}
-              selected={chips.filter[chip.key]}
-              onPress={() => chips.toggle(chip.key)}
-            />
-          ))}
-        </ScrollView>
         <RefreshLine active={loading} />
       </View>
 
       <BottomSheetFlatList
-        data={chips.shown}
+        data={stations}
         keyExtractor={(station: NearbyStation) => station.id}
         renderItem={({ item }: { item: NearbyStation }) => (
           <StationListCard
@@ -261,7 +227,6 @@ const styles = StyleSheet.create({
   handle: { width: space[8] + space[1], height: space[1] + 1 },
   header: { gap: space[3], paddingBottom: space[3] },
   headingRow: { gap: space[3], paddingHorizontal: layout.screenPadding },
-  chips: { gap: space[2], paddingHorizontal: layout.screenPadding },
   list: {
     gap: space[2] + space.half,
     paddingTop: space[1],
@@ -270,11 +235,11 @@ const styles = StyleSheet.create({
     paddingBottom: space[4],
   },
   button: {
-    width: BUTTON,
     height: BUTTON,
+    gap: space[1],
+    paddingHorizontal: space[3] + space.half,
     borderRadius: radius.pill,
     borderWidth: layout.hairline,
-    alignItems: 'center',
     justifyContent: 'center',
   },
 });

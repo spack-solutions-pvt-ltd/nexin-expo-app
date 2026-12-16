@@ -104,28 +104,6 @@ describe('MapScreen', () => {
     getNearby.mockResolvedValue(NEARBY);
   });
 
-  it('the sheet chips narrow the list to free, AC or DC stations', async () => {
-    getNearby.mockResolvedValue([
-      NEARBY[0],
-      { ...NEARBY[1], availableConnectors: 0, connectorTypes: ['Type 2'] },
-    ]);
-    await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
-
-    expect(screen.getByText('2 charging stations near you')).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'AC' }));
-    expect(screen.getByText('1 charging station near you')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Directions to Hub One' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Available' }));
-    expect(screen.getByText('No stations match these filters')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Show all' }));
-    expect(screen.getByRole('button', { name: 'Directions to Hub One' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
-  });
-
   it('shows pins and the nearby sheet without asking for location', async () => {
     await renderWithApp(<MapScreen />);
 
@@ -136,7 +114,7 @@ describe('MapScreen', () => {
     expect(screen.getByText('2 charging stations near you')).toBeTruthy();
     expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'View stations' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     expect(getLocations).toHaveBeenCalledWith({
