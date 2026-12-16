@@ -185,7 +185,8 @@ const StationListCard = ({
 
       <View style={[styles.row, styles.bottom]}>
         <View style={[styles.grow, styles.meter]}>
-          {cells ? (
+          {/* An upcoming station has no connectors to show yet. */}
+          {cells && station.status !== 'upcoming' ? (
             <View style={[styles.row, styles.cells]}>
               {Array.from({ length: cells }, (_, index) => {
                 const on = cellColors[index];
