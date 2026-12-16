@@ -289,7 +289,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
             />
           ) : null}
         </View>
-        {opening ? (
+        {opening?.info ? (
           <AppText variant="caption" tone="secondary" style={styles.openInfo}>
             {opening.info}
           </AppText>

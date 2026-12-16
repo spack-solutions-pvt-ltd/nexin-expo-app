@@ -83,7 +83,7 @@ describe('openingStatus', () => {
   it('24/7 stations are open all day', () => {
     expect(at({ twentyfourseven: true }, local(14, 3))).toMatchObject({
       state: 'open24',
-      info: 'Open 24 hours',
+      info: null,
     });
   });
 
@@ -172,7 +172,7 @@ describe('openingStatus', () => {
     };
     expect(at(shut, local(14, 9))).toMatchObject({ state: 'open24', info: 'Closes at 10:00 AM' });
     expect(at(shut, local(14, 11))).toMatchObject({ state: 'closed', info: 'Opens at 12:00 PM' });
-    expect(at(shut, local(14, 13))).toMatchObject({ state: 'open24', info: 'Open 24 hours' });
+    expect(at(shut, local(14, 13))).toMatchObject({ state: 'open24', info: null });
   });
 });
 

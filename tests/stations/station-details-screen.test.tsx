@@ -224,13 +224,13 @@ describe('StationDetailsScreen', () => {
     await renderStation(station);
 
     expect(screen.getByText('24/7 Open')).toBeTruthy();
-    expect(screen.getByText('Open 24 hours')).toBeTruthy();
+    expect(screen.queryByText('Open 24 hours')).toBeNull();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Info' }));
     await fireEvent.press(await screen.findByRole('button', { name: /Show opening hours/ }));
     expect(screen.getByText('Opening hours')).toBeTruthy();
-    // Summary line, card header and all seven days.
-    expect(screen.getAllByText('Open 24 hours')).toHaveLength(9);
+    // Only the seven day rows; the badge already says 24/7.
+    expect(screen.getAllByText('Open 24 hours')).toHaveLength(7);
   });
 
   it('hides the opening badge when the hours are missing', async () => {

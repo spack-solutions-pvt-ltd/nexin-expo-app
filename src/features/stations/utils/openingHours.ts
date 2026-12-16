@@ -262,14 +262,15 @@ function when(ms: number, status: OpeningStatus): string {
 }
 
 // The line under the badge, e.g. "Closes at 9:00 PM" or "Opens tomorrow at 7:00 AM".
-export function openingInfo(status: OpeningStatus): string {
+// Null while open all day: the 24/7 badge already says it.
+export function openingInfo(status: OpeningStatus): string | null {
   const today = WEEKDAY_NAMES[status.weekday - 1]!;
 
   if (status.state !== 'closed') {
-    if (status.changeAt === null) return OPENING_COPY.allDay;
+    if (status.changeAt === null) return null;
     // A 24/7 station says so until a closing is close.
     const soon = status.state === 'open' || status.changeAt < status.nextDayAt + DAY;
-    return soon ? OPENING_COPY.closes(when(status.changeAt, status)) : OPENING_COPY.allDay;
+    return soon ? OPENING_COPY.closes(when(status.changeAt, status)) : null;
   }
 
   const opens = status.changeAt !== null ? OPENING_COPY.opens(when(status.changeAt, status)) : null;

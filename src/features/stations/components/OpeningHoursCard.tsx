@@ -87,13 +87,15 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
           </View>
         </View>
 
-        <AppText variant="callout" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
-          {info}
-        </AppText>
+        {info ? (
+          <AppText variant="callout" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
+            {info}
+          </AppText>
+        ) : null}
 
         <View
           accessible
-          accessibilityLabel={`${OPENING_COPY.timeline}: ${info}`}
+          accessibilityLabel={`${OPENING_COPY.timeline}: ${info ?? label}`}
           style={styles.timeline}
         >
           <View style={[styles.track, { backgroundColor: t.colors.surfaceSunken }]}>
