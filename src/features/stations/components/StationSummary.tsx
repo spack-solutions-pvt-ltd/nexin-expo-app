@@ -336,14 +336,16 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                   {routeLabel}
                 </AppText>
               </View>
-              <AppText variant="title3" tabular numberOfLines={1} adjustsFontSizeToFit>
+              <AppText variant="headline" tabular numberOfLines={1} adjustsFontSizeToFit>
                 {routeValue}
               </AppText>
             </View>
-            <View style={[styles.center, styles.routeGo, { backgroundColor: t.colors.accent }]}>
+            <View
+              style={[styles.center, styles.routeGo, { backgroundColor: t.colors.textPrimary }]}
+            >
               <ArrowUpRight
-                color={t.colors.onAccent}
-                size={t.icon.control}
+                color={t.colors.surface}
+                size={t.icon.meta}
                 strokeWidth={t.icon.stroke}
               />
             </View>
@@ -391,12 +393,13 @@ const styles = StyleSheet.create({
   go: { width: GO, height: GO, borderRadius: GO / 2 },
   route: {
     gap: space[3],
-    paddingVertical: space[3],
-    paddingHorizontal: space[3],
+    paddingVertical: space[2],
+    paddingLeft: space[3],
+    paddingRight: space[2],
     borderRadius: radius.control,
     borderWidth: layout.hairline,
   },
-  routeGo: { width: space[10], height: space[10], borderRadius: radius.pill },
+  routeGo: { width: space[8], height: space[8], borderRadius: radius.pill },
   shrink: { flexShrink: 1 },
   clip: {
     overflow: 'hidden',
