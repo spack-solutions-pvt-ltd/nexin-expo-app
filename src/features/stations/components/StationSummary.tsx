@@ -26,8 +26,8 @@ import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const BUSY = 0.45;
-// Badge height and the access mark inside it.
-const BADGE = 40;
+// Badge height and the round mark inside it.
+const BADGE = 34;
 const BADGE_MARK = 20;
 const FIGURE_ICON = 14;
 
@@ -119,20 +119,26 @@ const FigureTile = ({
 type BadgeProps = {
   label: string;
   color: string;
-  background: string;
-  mark?: ReactNode;
+  mark: ReactNode;
 };
 
-const Badge = ({ label, color, background, mark }: BadgeProps) => {
+// A small tile like the figures above: a mark, then a short label.
+const Badge = ({ label, color, mark }: BadgeProps) => {
   const t = useTheme();
 
   return (
-    <View style={[styles.row, styles.badge, { backgroundColor: background }]}>
+    <View
+      style={[
+        styles.row,
+        styles.badge,
+        { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+      ]}
+    >
       {mark}
       <AppText
-        variant="subhead"
+        variant="caption"
         numberOfLines={1}
-        style={{ color, fontFamily: t.type.headline.fontFamily }}
+        style={[styles.shrink, { color, fontFamily: t.type.headline.fontFamily }]}
       >
         {label}
       </AppText>
@@ -267,13 +273,20 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               <Badge
                 label={openLabel}
                 color={isOpen ? t.colors.successText : t.colors.dangerText}
-                background={isOpen ? t.colors.successSoft : t.colors.dangerSoft}
                 mark={
-                  <Clock
-                    color={isOpen ? t.colors.successText : t.colors.dangerText}
-                    size={BADGE_MARK - 2}
-                    strokeWidth={t.icon.stroke}
-                  />
+                  <View
+                    style={[
+                      styles.center,
+                      styles.badgeMark,
+                      { backgroundColor: isOpen ? t.colors.successSoft : t.colors.dangerSoft },
+                    ]}
+                  >
+                    <Clock
+                      color={isOpen ? t.colors.successText : t.colors.dangerText}
+                      size={BADGE_MARK - space[2]}
+                      strokeWidth={2}
+                    />
+                  </View>
                 }
               />
             ) : null}
@@ -281,7 +294,6 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               <Badge
                 label={ACCESS_COPY[station.access]}
                 color={t.colors.textPrimary}
-                background={t.colors.surfaceSunken}
                 mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
               />
             ) : null}
@@ -327,11 +339,14 @@ const styles = StyleSheet.create({
   badge: {
     flex: 1,
     height: BADGE,
-    justifyContent: 'center',
     gap: space[2],
-    paddingHorizontal: space[3],
+    paddingHorizontal: space[2],
     borderRadius: radius.control,
+    borderWidth: layout.hairline,
   },
+  badgeMark: { width: BADGE_MARK, height: BADGE_MARK, borderRadius: BADGE_MARK / 2 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  shrink: { flexShrink: 1 },
   clip: {
     overflow: 'hidden',
   },
