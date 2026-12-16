@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Clock } from 'lucide-react-native';
+import { Clock, Navigation, Tag, Zap, type LucideIcon } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppPressable, AppText } from '@/shared/components';
@@ -25,6 +25,9 @@ const BUSY = 0.45;
 const BADGE = 28;
 const BADGE_MARK = 16;
 const BADGE_TINT = 0.14;
+// Round icon at the top of each figure tile.
+const FIGURE_DOT = 28;
+const FIGURE_ICON = 14;
 
 type Grid = { size: number; gap: number; columns: number };
 
@@ -42,16 +45,23 @@ type StationSummaryProps = {
 };
 
 type FigureTileProps = {
+  icon: LucideIcon;
   label: string;
   value: string;
   unit?: string;
-  // A second line, such as the drive time.
-  sub?: string | null;
   onPress?: () => void;
   accessibilityLabel?: string;
 };
 
-const FigureTile = ({ label, value, unit, sub, onPress, accessibilityLabel }: FigureTileProps) => {
+// Icon, value and label, centred, so the three tiles always match in size.
+const FigureTile = ({
+  icon: Icon,
+  label,
+  value,
+  unit,
+  onPress,
+  accessibilityLabel,
+}: FigureTileProps) => {
   const t = useTheme();
   const tileStyle = [
     styles.grow,
@@ -60,39 +70,26 @@ const FigureTile = ({ label, value, unit, sub, onPress, accessibilityLabel }: Fi
   ];
   const content = (
     <>
-      <View style={[styles.row, styles.tight]}>
-        <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
-          {label}
-        </AppText>
-        {onPress ? (
-          <ArrowUpRight
-            color={t.colors.textSecondary}
-            size={t.icon.meta}
-            strokeWidth={t.icon.stroke}
-          />
-        ) : null}
+      <View style={[styles.figureIcon, { backgroundColor: t.colors.accentSoft }]}>
+        <Icon color={t.colors.accentText} size={FIGURE_ICON} strokeWidth={t.icon.stroke} />
       </View>
-      <View style={[styles.baseline, styles.tight]}>
-        <AppText
-          variant="subhead"
-          tabular
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={[styles.shrink, { fontFamily: t.type.headline.fontFamily }]}
-        >
-          {value}
-        </AppText>
+      <AppText
+        variant="subhead"
+        tabular
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[styles.centerText, { fontFamily: t.type.headline.fontFamily }]}
+      >
+        {value}
         {unit ? (
-          <AppText variant="caption" tone="secondary" numberOfLines={1}>
-            {unit}
+          <AppText variant="caption" tone="secondary">
+            {` ${unit}`}
           </AppText>
         ) : null}
-      </View>
-      {sub ? (
-        <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-          {sub}
-        </AppText>
-      ) : null}
+      </AppText>
+      <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.centerText}>
+        {label}
+      </AppText>
     </>
   );
 
@@ -218,23 +215,25 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
 
       <Animated.View entering={riseIn(2)} style={[styles.row, styles.figures]}>
         <FigureTile
+          icon={Zap}
           label={DETAILS_COPY.power}
           value={powers.length ? `${Math.max(...powers)}` : '—'}
           unit={powers.length ? 'kW' : undefined}
         />
         <FigureTile
+          icon={Tag}
           label={DETAILS_COPY.price}
           value={prices.length ? formatRate(Math.min(...prices)) : '—'}
           unit={prices.length ? CARD_COPY.price : undefined}
         />
         <FigureTile
-          label={DETAILS_COPY.route}
+          icon={Navigation}
+          label={eta ? `${DETAILS_COPY.route} · ${eta}` : DETAILS_COPY.route}
           value={
             distance !== null
               ? formatDistance(distance, brand.locale)
               : DETAILS_COPY.directionsShort
           }
-          sub={distance !== null ? eta : null}
           onPress={onDirections}
           accessibilityLabel={DETAILS_COPY.directions}
         />
@@ -289,12 +288,22 @@ const styles = StyleSheet.create({
   freeCard: { gap: space[3] },
   figures: { gap: space[2], alignItems: 'stretch' },
   figure: {
-    gap: space.half,
-    paddingHorizontal: space[2] + space.half,
-    paddingVertical: space[2],
+    alignItems: 'center',
+    gap: space[1],
+    paddingHorizontal: space[2],
+    paddingVertical: space[3],
     borderRadius: radius.control,
     borderWidth: layout.hairline,
   },
+  figureIcon: {
+    width: FIGURE_DOT,
+    height: FIGURE_DOT,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: space.half,
+  },
+  centerText: { textAlign: 'center', alignSelf: 'stretch' },
   badges: { flexWrap: 'wrap', gap: space[2] },
   badge: {
     height: BADGE,
@@ -320,9 +329,6 @@ const styles = StyleSheet.create({
   },
   grow: {
     flex: 1,
-  },
-  shrink: {
-    flexShrink: 1,
   },
   overline: {
     textTransform: 'uppercase',
