@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Check } from 'lucide-react-native';
+
 import {
   AppButton,
   AppConnectorIcon,
@@ -31,6 +33,11 @@ type FiltersSheetProps = {
   onClear: () => void;
   onClose: () => void;
 };
+
+// Connector glyph in a filter tile, and the tick badge on a selected one.
+const GLYPH = 28;
+const TICK = 16;
+const TICK_ICON = 10;
 
 const POWER_SEGMENTS = [
   { value: 'any', label: FILTERS_COPY.anyPower },
@@ -112,11 +119,27 @@ const FiltersSheet = ({ open, filters, onApply, onClear, onClose }: FiltersSheet
                   styles.connector,
                   {
                     borderColor: selected ? t.colors.accent : t.colors.border,
-                    backgroundColor: selected ? t.colors.accentSoft : t.colors.surface,
+                    backgroundColor: t.colors.surface,
                   },
                 ]}
               >
-                <AppConnectorIcon type={type} size={28} showLabel />
+                <AppConnectorIcon type={type} size={GLYPH} />
+                <AppText
+                  variant="caption"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{
+                    color: selected ? t.colors.accentText : t.colors.textSecondary,
+                    fontFamily: selected ? t.type.headline.fontFamily : undefined,
+                  }}
+                >
+                  {type}
+                </AppText>
+                {selected ? (
+                  <View style={[styles.tick, { backgroundColor: t.colors.accent }]}>
+                    <Check size={TICK_ICON} color={t.colors.onAccent} strokeWidth={3} />
+                  </View>
+                ) : null}
               </AppPressable>
             );
           })}
@@ -146,12 +169,25 @@ const styles = StyleSheet.create({
     gap: space[2],
   },
   connector: {
-    // Four to a row with the gaps between them.
-    width: '23%',
-    paddingVertical: 10,
+    // Four to a row, each the same width.
+    flexGrow: 1,
+    flexBasis: '22%',
+    paddingVertical: space[3],
+    paddingHorizontal: space[1],
     alignItems: 'center',
+    gap: space[1],
     borderWidth: 1,
     borderRadius: radius.control,
+  },
+  tick: {
+    position: 'absolute',
+    top: space[1],
+    right: space[1],
+    width: TICK,
+    height: TICK,
+    borderRadius: TICK / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actions: {
     flexDirection: 'row',
