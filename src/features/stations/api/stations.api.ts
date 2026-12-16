@@ -1,4 +1,5 @@
 import { api, toPage, unwrap, type Envelope, type Page } from '@/core/api';
+import { brand } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
 import { rupeesToPaise } from '@/shared/utils/money';
 
@@ -22,6 +23,7 @@ import { toStationAccess } from '../utils/access';
 import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { toFilterParams } from '../utils/filters';
 import { readLastUsed, readOpen24x7 } from '../utils/meta';
+import { parseOpeningTimes } from '../utils/openingHours';
 import { liveStationStatus, toStationStatus, withFreeCount } from '../utils/status';
 
 type NumberLike = number | string | null | undefined;
@@ -172,6 +174,10 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     chargers,
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
+    openingHours: parseOpeningTimes(
+      dto.openingTimes,
+      text(dto.timeZone ?? dto.time_zone) ?? brand.timeZone,
+    ),
   };
 };
 

@@ -8,12 +8,19 @@ import { AppEmptyState, AppPressable, AppText } from '@/shared/components';
 import AccessBadge from './AccessBadge';
 import AmenityChip from './AmenityChip';
 import MapPreview from './MapPreview';
+import OpeningHoursCard from './OpeningHoursCard';
 
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
-import { ACCESS_COPY, CARD_COPY, DETAILS_COPY, pad2 } from '../constants/stations.constants';
+import {
+  ACCESS_COPY,
+  CARD_COPY,
+  DETAILS_COPY,
+  OPENING_COPY,
+  pad2,
+} from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { StationDetails } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
@@ -100,7 +107,8 @@ const StationInfo = ({
       : null;
 
   const candidates: (Fact | null)[] = [
-    meta?.open24x7
+    // The opening hours card below says more when the server sends the hours.
+    meta?.open24x7 && !station.openingHours
       ? { value: CARD_COPY.open24x7, label: DETAILS_COPY.hours, color: t.colors.successText }
       : null,
     meta?.ago ? { value: meta.ago, label: DETAILS_COPY.lastUsed } : null,
@@ -127,7 +135,13 @@ const StationInfo = ({
     return rows;
   }, []);
 
-  if (!station.address && !facts.length && !station.phone && !station.amenities.length) {
+  if (
+    !station.address &&
+    !facts.length &&
+    !station.phone &&
+    !station.amenities.length &&
+    !station.openingHours
+  ) {
     return (
       <AppEmptyState
         icon={Building2}
@@ -219,6 +233,20 @@ const StationInfo = ({
           >
             <Phone color={t.colors.surface} size={t.icon.meta} strokeWidth={t.icon.stroke} />
           </AppPressable>
+        </View>
+      ) : null}
+
+      {station.openingHours ? (
+        <View style={styles.amenities}>
+          <AppText
+            variant="caption"
+            tone="secondary"
+            accessibilityRole="header"
+            style={[styles.overline, styles.label]}
+          >
+            {OPENING_COPY.title}
+          </AppText>
+          <OpeningHoursCard hours={station.openingHours} />
         </View>
       ) : null}
 

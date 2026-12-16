@@ -140,8 +140,20 @@ type ChargerDto = {
   connectors?: ConnectorDto[] | null;
 };
 
+// OCPI "Hours", which the API sends as a JSON string.
+export type OpeningTimesDto = {
+  twentyfourseven?: boolean | null;
+  regular_hours?:
+    { weekday?: NumberLike; period_begin?: string | null; period_end?: string | null }[] | null;
+  exceptional_openings?: { period_begin?: string | null; period_end?: string | null }[] | null;
+  exceptional_closings?: { period_begin?: string | null; period_end?: string | null }[] | null;
+};
+
 export type StationDetailsDto = StationMetaDto & {
   id: number | string;
+  openingTimes?: string | OpeningTimesDto | null;
+  timeZone?: string | null;
+  time_zone?: string | null;
   name?: string | null;
   status?: string | null;
   stationStatus?: string | null;
@@ -209,4 +221,20 @@ export type StationDetails = Coordinates & {
   chargers: Charger[];
   lastUsedAt: number | null;
   open24x7: boolean | null;
+  // Null when the server sends no usable opening times; the UI then hides them.
+  openingHours: OpeningHours | null;
+};
+
+// Weekday 1 = Monday … 7 = Sunday; minutes after local midnight. An overnight period ends past 1440.
+export type OpeningPeriod = { weekday: number; begin: number; end: number };
+
+// Exact instants (epoch ms), end exclusive.
+export type OpeningException = { begin: number; end: number };
+
+export type OpeningHours = {
+  twentyFourSeven: boolean;
+  regular: OpeningPeriod[];
+  openings: OpeningException[];
+  closings: OpeningException[];
+  timeZone: string;
 };

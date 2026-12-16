@@ -65,6 +65,7 @@ const brandConfig = {
   fontFamily: 'Inter',
   locale: 'en-IN',
   currency: { code: 'INR', symbol: '₹' },
+  timeZone: 'Asia/Kolkata',
   phoneRegex: '^[6-9]\\d{9}$',
   phoneLength: 10,
   phoneCountryCode: '+91',

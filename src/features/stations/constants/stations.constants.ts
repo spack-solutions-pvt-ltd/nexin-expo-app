@@ -270,3 +270,49 @@ export const FAVOURITES_COPY = {
   loadMoreError: "Couldn't load more favourites",
   retry: 'Retry',
 } as const;
+
+export const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+export const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+export const OPENING_COPY = {
+  open24: '24/7 Open',
+  open: 'Open now',
+  closedNow: 'Closed now',
+  closed: 'Closed',
+  allDay: 'Open 24 hours',
+  title: 'Opening hours',
+  today: 'Today',
+  special: 'Special hours',
+  specialOpen: 'Open',
+  specialClosed: 'Closed',
+  show: 'Show opening hours',
+  hide: 'Hide opening hours',
+  at: (time: string) => `at ${time}`,
+  tomorrowAt: (time: string) => `tomorrow at ${time}`,
+  dayAt: (day: string, time: string) => `${day} at ${time}`,
+  closes: (when: string) => `Closes ${when}`,
+  opens: (when: string) => `Opens ${when}`,
+  closedOn: (day: string) => `Closed on ${day}`,
+} as const;

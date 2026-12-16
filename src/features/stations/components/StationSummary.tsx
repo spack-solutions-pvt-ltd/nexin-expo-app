@@ -14,7 +14,13 @@ import { brand } from '@/core/config';
 import { formatRate } from '@/shared/utils/money';
 import { riseIn } from '@/shared/utils/motion';
 
-import { ACCESS_COPY, CARD_COPY, DETAILS_COPY } from '../constants/stations.constants';
+import {
+  ACCESS_COPY,
+  CARD_COPY,
+  DETAILS_COPY,
+  OPENING_COPY,
+} from '../constants/stations.constants';
+import { useOpeningStatus } from '../hooks/useOpeningStatus';
 import type { StationDetails } from '../types/stations.types';
 import { canStartCharging } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
@@ -144,6 +150,15 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
   );
   const grid = squareGrid(connectors.length);
   const status = stationColors(station.status, t.colors);
+  const opening = useOpeningStatus(station.openingHours);
+  const isOpen = opening ? opening.status.state !== 'closed' : station.open24x7 === true;
+  const openLabel = opening
+    ? { open24: OPENING_COPY.open24, open: OPENING_COPY.open, closed: OPENING_COPY.closedNow }[
+        opening.status.state
+      ]
+    : station.open24x7
+      ? CARD_COPY.open24x7
+      : null;
 
   return (
     <View style={styles.summary}>
@@ -243,33 +258,41 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
         />
       </Animated.View>
 
-      <Animated.View entering={riseIn(3)} style={[styles.row, styles.badges]}>
-        <Badge
-          label={station.rawStatus || STATUS_LABEL[station.status]}
-          color={status.ink}
-          background={withAlpha(status.fill, BADGE_TINT)}
-        />
-        {station.access ? (
+      <Animated.View entering={riseIn(3)} style={styles.tight}>
+        <View style={[styles.row, styles.badges]}>
+          {/* Opening hours only; connector availability is the card above. */}
+          {openLabel ? (
+            <Badge
+              label={openLabel}
+              color={isOpen ? t.colors.successText : t.colors.dangerText}
+              background={isOpen ? t.colors.successSoft : t.colors.dangerSoft}
+              mark={
+                <Clock
+                  color={isOpen ? t.colors.successText : t.colors.dangerText}
+                  size={BADGE_MARK - 2}
+                  strokeWidth={t.icon.stroke}
+                />
+              }
+            />
+          ) : null}
           <Badge
-            label={ACCESS_COPY[station.access]}
-            color={t.colors.textPrimary}
-            background={t.colors.surfaceSunken}
-            mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
+            label={station.rawStatus || STATUS_LABEL[station.status]}
+            color={status.ink}
+            background={withAlpha(status.fill, BADGE_TINT)}
           />
-        ) : null}
-        {station.open24x7 ? (
-          <Badge
-            label={CARD_COPY.open24x7}
-            color={t.colors.successText}
-            background={t.colors.successSoft}
-            mark={
-              <Clock
-                color={t.colors.successText}
-                size={BADGE_MARK - 2}
-                strokeWidth={t.icon.stroke}
-              />
-            }
-          />
+          {station.access ? (
+            <Badge
+              label={ACCESS_COPY[station.access]}
+              color={t.colors.textPrimary}
+              background={t.colors.surfaceSunken}
+              mark={<AccessBadge access={station.access} size={BADGE_MARK} />}
+            />
+          ) : null}
+        </View>
+        {opening ? (
+          <AppText variant="caption" tone="secondary" style={styles.openInfo}>
+            {opening.info}
+          </AppText>
         ) : null}
       </Animated.View>
     </View>
@@ -300,6 +323,7 @@ const styles = StyleSheet.create({
   },
   figureHead: { gap: space[1] },
   badges: { flexWrap: 'wrap', gap: space[2] },
+  openInfo: { paddingHorizontal: space[1] },
   badge: {
     height: BADGE,
     gap: space[1] + space.half,

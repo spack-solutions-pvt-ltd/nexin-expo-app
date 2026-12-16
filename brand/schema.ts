@@ -174,6 +174,8 @@ const BrandObjectSchema = z.object({
   currency: z
     .object({ code: z.string().length(3), symbol: z.string().min(1) })
     .default({ code: 'INR', symbol: '₹' }),
+  /** IANA time zone for station opening hours when the station sends none. */
+  timeZone: z.string().min(1).default('Asia/Kolkata'),
 
   /** Phone number pattern as a string (it must survive JSON in `extra`); compiled in src. */
   phoneRegex: regexSource.default('^[6-9]\\d{9}$'),

@@ -11,6 +11,8 @@ import {
   prefetchStation,
   toStationSeed,
 } from '@/features/stations/utils/stationCache';
+import { parseOpeningTimes } from '@/features/stations/utils/openingHours';
+import { brand } from '@/core/config';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -212,6 +214,30 @@ describe('StationDetailsScreen', () => {
     await renderStation(chargingAt(140));
     expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();
     expect(screen.queryByText('140%')).toBeNull();
+  });
+
+  it('shows the opening status apart from the connectors, and the week on the Info tab', async () => {
+    const station = {
+      ...STATION,
+      openingHours: parseOpeningTimes(JSON.stringify({ twentyfourseven: true }), brand.timeZone),
+    };
+    await renderStation(station);
+
+    expect(screen.getByText('24/7 Open')).toBeTruthy();
+    expect(screen.getByText('Open 24 hours')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Info' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /Show opening hours/ }));
+    expect(screen.getByText('Opening hours')).toBeTruthy();
+    // Summary line, card header and all seven days.
+    expect(screen.getAllByText('Open 24 hours')).toHaveLength(9);
+  });
+
+  it('hides the opening badge when the hours are missing', async () => {
+    await renderStation({ ...STATION, openingHours: null, open24x7: null });
+    expect(screen.queryByText('24/7 Open')).toBeNull();
+    expect(screen.queryByText('Open now')).toBeNull();
+    expect(screen.queryByText('Closed now')).toBeNull();
   });
 
   it('Info tab lists every detail and amenity, and hides empty rows', async () => {
