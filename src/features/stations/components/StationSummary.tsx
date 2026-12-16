@@ -170,6 +170,9 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
     charger.pricePerKwhPaise !== null ? [charger.pricePerKwhPaise] : [],
   );
   const grid = squareGrid(connectors.length);
+  const routeLabel = eta ? `${DETAILS_COPY.route} · ${eta}` : DETAILS_COPY.route;
+  const routeValue =
+    distance !== null ? formatDistance(distance, brand.locale) : DETAILS_COPY.directionsShort;
   const opening = useOpeningStatus(station.openingHours);
   const isOpen = opening ? opening.status.state !== 'closed' : station.open24x7 === true;
   const openLabel = opening
@@ -266,21 +269,20 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           value={prices.length ? formatRate(Math.min(...prices)) : '—'}
           unit={prices.length ? CARD_COPY.price : undefined}
         />
-        <FigureTile
-          icon={Navigation}
-          label={eta ? `${DETAILS_COPY.route} · ${eta}` : DETAILS_COPY.route}
-          value={
-            distance !== null
-              ? formatDistance(distance, brand.locale)
-              : DETAILS_COPY.directionsShort
-          }
-          onPress={onDirections}
-          accessibilityLabel={DETAILS_COPY.directions}
-        />
+        {openLabel ? (
+          <FigureTile
+            icon={Navigation}
+            label={routeLabel}
+            value={routeValue}
+            onPress={onDirections}
+            accessibilityLabel={DETAILS_COPY.directions}
+          />
+        ) : null}
       </Animated.View>
 
+      {/* Without opening hours the access badge goes and Route takes a full, larger row. */}
       <Animated.View entering={riseIn(3)} style={styles.tight}>
-        {openLabel || station.access ? (
+        {openLabel ? (
           <View style={[styles.row, styles.badges]}>
             {/* Opening hours only; connector availability is the card above. */}
             {openLabel ? (
@@ -309,9 +311,44 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
               />
             ) : null}
             {/* Keep a lone badge at half width. */}
-            {openLabel && station.access ? null : <View style={styles.grow} />}
+            {station.access ? null : <View style={styles.grow} />}
           </View>
-        ) : null}
+        ) : (
+          <AppPressable
+            onPress={onDirections}
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel={DETAILS_COPY.directions}
+            style={[
+              styles.row,
+              styles.route,
+              { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
+            ]}
+          >
+            <View style={[styles.grow, styles.tight]}>
+              <View style={[styles.row, styles.figureHead]}>
+                <Navigation
+                  color={t.colors.accentText}
+                  size={FIGURE_ICON}
+                  strokeWidth={t.icon.stroke}
+                />
+                <AppText variant="caption" tone="secondary" numberOfLines={1}>
+                  {routeLabel}
+                </AppText>
+              </View>
+              <AppText variant="title3" tabular numberOfLines={1} adjustsFontSizeToFit>
+                {routeValue}
+              </AppText>
+            </View>
+            <View style={[styles.center, styles.routeGo, { backgroundColor: t.colors.accent }]}>
+              <ArrowUpRight
+                color={t.colors.onAccent}
+                size={t.icon.control}
+                strokeWidth={t.icon.stroke}
+              />
+            </View>
+          </AppPressable>
+        )}
       </Animated.View>
     </View>
   );
@@ -352,6 +389,14 @@ const styles = StyleSheet.create({
   badgeMark: { width: BADGE_MARK, height: BADGE_MARK, borderRadius: BADGE_MARK / 2 },
   center: { alignItems: 'center', justifyContent: 'center' },
   go: { width: GO, height: GO, borderRadius: GO / 2 },
+  route: {
+    gap: space[3],
+    paddingVertical: space[3],
+    paddingHorizontal: space[3],
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
+  routeGo: { width: space[10], height: space[10], borderRadius: radius.pill },
   shrink: { flexShrink: 1 },
   clip: {
     overflow: 'hidden',
