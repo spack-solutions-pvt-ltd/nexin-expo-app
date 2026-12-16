@@ -55,7 +55,7 @@ const FigureTile = ({ label, value, unit, sub, onPress, accessibilityLabel }: Fi
   const t = useTheme();
   const tileStyle = [
     styles.grow,
-    styles.tile,
+    styles.figure,
     { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
   ];
   const content = (
@@ -74,11 +74,11 @@ const FigureTile = ({ label, value, unit, sub, onPress, accessibilityLabel }: Fi
       </View>
       <View style={[styles.baseline, styles.tight]}>
         <AppText
-          variant="headline"
+          variant="subhead"
           tabular
           numberOfLines={1}
           adjustsFontSizeToFit
-          style={styles.shrink}
+          style={[styles.shrink, { fontFamily: t.type.headline.fontFamily }]}
         >
           {value}
         </AppText>
@@ -288,6 +288,13 @@ const styles = StyleSheet.create({
   },
   freeCard: { gap: space[3] },
   figures: { gap: space[2], alignItems: 'stretch' },
+  figure: {
+    gap: space.half,
+    paddingHorizontal: space[2] + space.half,
+    paddingVertical: space[2],
+    borderRadius: radius.control,
+    borderWidth: layout.hairline,
+  },
   badges: { flexWrap: 'wrap', gap: space[2] },
   badge: {
     height: BADGE,
