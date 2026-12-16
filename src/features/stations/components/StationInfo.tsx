@@ -189,6 +189,20 @@ const StationInfo = ({
         </View>
       ) : null}
 
+      {station.openingHours ? (
+        <View style={styles.section}>
+          <AppText
+            variant="caption"
+            tone="secondary"
+            accessibilityRole="header"
+            style={[styles.overline, styles.label]}
+          >
+            {OPENING_COPY.title}
+          </AppText>
+          <OpeningHoursCard hours={station.openingHours} />
+        </View>
+      ) : null}
+
       {factRows.map(row => (
         <View key={row[0]!.label} style={[styles.stretch, styles.list]}>
           {row.map(fact => (
@@ -196,11 +210,15 @@ const StationInfo = ({
               <View style={[styles.row, styles.factValue]}>
                 {fact.mark}
                 <AppText
-                  variant="headline"
+                  variant="subhead"
                   tabular
                   numberOfLines={1}
                   adjustsFontSizeToFit
-                  style={[styles.shrink, fact.color ? { color: fact.color } : null]}
+                  style={[
+                    styles.shrink,
+                    { fontFamily: t.type.headline.fontFamily },
+                    fact.color ? { color: fact.color } : null,
+                  ]}
                 >
                   {fact.value}
                 </AppText>
@@ -236,20 +254,6 @@ const StationInfo = ({
         </View>
       ) : null}
 
-      {station.openingHours ? (
-        <View style={styles.amenities}>
-          <AppText
-            variant="caption"
-            tone="secondary"
-            accessibilityRole="header"
-            style={[styles.overline, styles.label]}
-          >
-            {OPENING_COPY.title}
-          </AppText>
-          <OpeningHoursCard hours={station.openingHours} />
-        </View>
-      ) : null}
-
       {station.amenities.length ? (
         <View style={styles.amenities}>
           <AppText
@@ -279,12 +283,13 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: layout.hairline },
   pill: { gap: space[2], height: space[10], borderRadius: radius.pill },
   addressBody: { gap: space[2] + space[1], padding: space[3] },
-  fact: { gap: space.half, padding: space[3] },
+  fact: { gap: space.half, paddingHorizontal: space[3], paddingVertical: space[2] + space.half },
   factValue: { gap: space[2] },
   shrink: { flexShrink: 1 },
   help: { gap: space[3], padding: space[3] },
   call: { width: space[8] + space[1], height: space[8] + space[1], borderRadius: radius.pill },
   amenities: { gap: space[2], marginTop: space[2] },
+  section: { gap: space[2], marginVertical: space[1] },
   label: { paddingHorizontal: space[1] },
   row: {
     flexDirection: 'row',
