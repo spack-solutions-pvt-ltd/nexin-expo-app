@@ -68,7 +68,7 @@ export const MAP_COPY = {
   searchPlaceholder: 'Search stations',
   filters: 'Filters',
   myLocation: 'Go to my location',
-  viewAll: 'View stations',
+  viewAll: 'View all',
   loadError: "Couldn't load charging stations. Please try again.",
   loadErrorShort: "Couldn't load stations",
   retry: 'Retry',

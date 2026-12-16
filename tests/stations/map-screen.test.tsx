@@ -115,7 +115,7 @@ describe('MapScreen', () => {
     expect(screen.getByText('2 charging stations near you')).toBeTruthy();
     expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'View stations' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'View all' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     expect(getLocations).toHaveBeenCalledWith({
