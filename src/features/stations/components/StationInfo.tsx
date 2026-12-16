@@ -183,8 +183,6 @@ const StationInfo = ({
         </View>
       ) : null}
 
-      {station.openingHours ? <OpeningHoursCard hours={station.openingHours} /> : null}
-
       {factRows.map(row => (
         <View key={row[0]!.label} style={[styles.stretch, styles.list]}>
           {row.map(fact => (
@@ -235,6 +233,8 @@ const StationInfo = ({
           </AppPressable>
         </View>
       ) : null}
+
+      {station.openingHours ? <OpeningHoursCard hours={station.openingHours} /> : null}
 
       {station.amenities.length ? (
         <View style={styles.amenities}>
