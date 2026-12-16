@@ -209,6 +209,22 @@ describe('UTC times read in India', () => {
 });
 
 describe('weekSchedule and special hours', () => {
+  it('joins slots that touch, keeps slots with a gap apart', () => {
+    const days = weekSchedule(
+      hours({
+        regular_hours: [
+          { weekday: 6, period_begin: '02:00', period_end: '21:00' },
+          { weekday: 6, period_begin: '21:00', period_end: '22:00' },
+          { weekday: 6, period_begin: '22:00', period_end: '23:56' },
+          { weekday: 1, period_begin: '14:00', period_end: '20:00' },
+          { weekday: 1, period_begin: '08:00', period_end: '12:00' },
+        ],
+      }),
+    );
+    expect(days[5]!.periods).toEqual(['2:00 AM – 11:56 PM']);
+    expect(days[0]!.periods).toEqual(['8:00 AM – 12:00 PM', '2:00 PM – 8:00 PM']);
+  });
+
   it('lists Monday to Sunday, every period, and Closed days', () => {
     const days = weekSchedule(
       hours({

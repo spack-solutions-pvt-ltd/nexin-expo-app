@@ -283,16 +283,27 @@ const periodLabel = (period: OpeningPeriod) =>
     ? OPENING_COPY.allDay
     : `${formatClock(period.begin)} – ${formatClock(period.end)}`;
 
+// Slots that touch or overlap read as one: 2–9 PM and 9–10 PM become 2–10 PM.
+function mergePeriods(periods: OpeningPeriod[]): OpeningPeriod[] {
+  const merged: OpeningPeriod[] = [];
+  for (const period of [...periods].sort((a, b) => a.begin - b.begin)) {
+    const last = merged[merged.length - 1];
+    if (last && period.begin <= last.end) {
+      merged[merged.length - 1] = { ...last, end: Math.max(last.end, period.end) };
+    } else {
+      merged.push(period);
+    }
+  }
+  return merged;
+}
+
 // Monday to Sunday; no periods means closed that day.
 export function weekSchedule(hours: OpeningHours): DaySchedule[] {
   return WEEKDAY_NAMES.map((name, index) => {
     const weekday = index + 1;
     const periods = hours.twentyFourSeven
       ? [OPENING_COPY.allDay]
-      : hours.regular
-          .filter(period => period.weekday === weekday)
-          .sort((a, b) => a.begin - b.begin)
-          .map(periodLabel);
+      : mergePeriods(hours.regular.filter(period => period.weekday === weekday)).map(periodLabel);
     return { weekday, name, periods };
   });
 }

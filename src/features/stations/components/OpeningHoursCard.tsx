@@ -197,7 +197,13 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                         key={period}
                         variant="caption"
                         tabular
-                        style={{ fontFamily: t.type.headline.fontFamily }}
+                        style={[
+                          { fontFamily: t.type.headline.fontFamily },
+                          // Separate slots on one day read as chips.
+                          day.periods.length > 1
+                            ? [styles.slot, { backgroundColor: t.colors.surfaceSunken }]
+                            : null,
+                        ]}
                       >
                         {period}
                       </AppText>
@@ -306,7 +312,13 @@ const styles = StyleSheet.create({
     paddingVertical: space.half,
     borderRadius: radius.pill,
   },
-  times: { alignItems: 'flex-end', gap: space.half },
+  times: { alignItems: 'flex-end', gap: space[1] },
+  slot: {
+    overflow: 'hidden',
+    paddingHorizontal: space[2],
+    paddingVertical: space.half,
+    borderRadius: radius.pill,
+  },
   special: { gap: space[2], marginTop: space[2], paddingHorizontal: space[2] },
   specialRow: {
     gap: space[2],
