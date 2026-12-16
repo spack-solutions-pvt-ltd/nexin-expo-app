@@ -72,11 +72,6 @@ export function isOutOfService(state: ConnectorState): boolean {
   return state === 'unavailable' || state === 'faulted' || state === 'offline';
 }
 
-// Shown solid (not faded) in the "Connectors free" grid, so a broken connector stands out.
-export function solidInGrid(state: ConnectorState): boolean {
-  return state === 'unavailable' || state === 'faulted';
-}
-
 // Card cells run green, blue, yellow, grey; any other state is left out.
 export const CONNECTOR_GROUP_ORDER = [
   'availableFinish',

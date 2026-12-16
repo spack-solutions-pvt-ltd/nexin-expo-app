@@ -41,6 +41,8 @@ const MAX_CELLS = 8;
 const CELL = 10;
 const LOGO = 40;
 const CELL_RADIUS = 3;
+// Unavailable and Faulted cells are a lighter grey so the working ones stand out.
+const OFF_ALPHA = 0.45;
 const TOKEN_ICON = icon.meta - 4;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
@@ -108,11 +110,11 @@ const StationListCard = ({
   const groups = station.connectorGroups;
   // Green, blue, yellow, grey cells; without the counts only free connectors light up.
   const cellColors = groups
-    ? CONNECTOR_GROUP_ORDER.flatMap(group =>
-        Array<string>(Math.min(groups[group], cells)).fill(
-          t.colors.status.connector[CONNECTOR_GROUP_COLOR[group]].main,
-        ),
-      )
+    ? CONNECTOR_GROUP_ORDER.flatMap(group => {
+        const main = t.colors.status.connector[CONNECTOR_GROUP_COLOR[group]].main;
+        const color = group === 'unavailableFaulted' ? withAlpha(main, OFF_ALPHA) : main;
+        return Array<string>(Math.min(groups[group], cells)).fill(color);
+      })
     : Array<string>(
         availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0,
       ).fill(tone.dot);
