@@ -40,9 +40,6 @@ export const PROFILE_COPY = {
   retry: 'Retry',
   version: (brandName: string, version: string, build: string | null) =>
     build ? `${brandName} v${version} (${build})` : `${brandName} v${version}`,
-  developer: 'Developer',
-  uiKit: 'UI kit',
-  cookieCheck: 'Cookie check',
 } as const;
 
 export const SETTINGS_COPY = {

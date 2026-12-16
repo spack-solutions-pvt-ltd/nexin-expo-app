@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppDialog, AppFade, AppNotice, AppText } from '@/shared/components';
 
-import DevToolsGroup from '../components/DevToolsGroup';
 import ProfileGroup from '../components/ProfileGroup';
 import ProfileHeader from '../components/ProfileHeader';
 import ProfileHero from '../components/ProfileHero';
@@ -126,10 +125,6 @@ const ProfileScreen = () => {
               />
             </ProfileGroup>
           </Animated.View>
-        ) : null}
-
-        {profile.showDevTools ? (
-          <DevToolsGroup onUiKit={profile.openUiKit} onCookieCheck={profile.openCookieCheck} />
         ) : null}
 
         <Animated.View entering={riseIn(4)} style={styles.section}>
