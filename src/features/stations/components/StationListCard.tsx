@@ -43,9 +43,6 @@ const LOGO = 40;
 const CELL_RADIUS = 3;
 // Unavailable and Faulted cells are a lighter grey so the working ones stand out.
 const OFF_ALPHA = 0.45;
-// Glow and top sheen, like the access badge beside the name.
-const GLOW_ALPHA = 0.45;
-const SHEEN = 0.3;
 const TOKEN_ICON = icon.meta - 4;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
@@ -201,20 +198,11 @@ const StationListCard = ({
                         width: cell,
                         height: cell,
                         backgroundColor: on?.color ?? withAlpha(t.colors.textPrimary, 0.08),
-                        boxShadow: on ? `0 1px 4px ${withAlpha(on.color, GLOW_ALPHA)}` : undefined,
+                        boxShadow: on ? `0 0 6px ${withAlpha(on.color, 0.6)}` : undefined,
                         opacity: on?.off ? OFF_ALPHA : 1,
                       },
                     ]}
-                  >
-                    {on ? (
-                      <View
-                        style={[
-                          styles.sheen,
-                          { backgroundColor: withAlpha(t.colors.onAccent, SHEEN) },
-                        ]}
-                      />
-                    ) : null}
-                  </View>
+                  />
                 );
               })}
               {extra ? (
@@ -315,11 +303,6 @@ const styles = StyleSheet.create({
   meter: { gap: space[1] + space.half },
   cells: { gap: space[1] - 1 },
   cell: { borderRadius: CELL_RADIUS },
-  sheen: {
-    height: '50%',
-    borderTopLeftRadius: CELL_RADIUS,
-    borderTopRightRadius: CELL_RADIUS,
-  },
   pill: { gap: space[1], paddingRight: space[2] + space.half, borderRadius: radius.pill },
   pillRegular: { height: space[8] + space[1] },
   pillCompact: { height: space[8] },
