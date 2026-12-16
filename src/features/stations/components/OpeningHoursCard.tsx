@@ -24,9 +24,9 @@ type OpeningHoursCardProps = {
 };
 
 // The icon circle, the timeline track and the "now" tick on it.
-const MARK = 36;
-const TRACK = 8;
-const NOW_TICK = 16;
+const MARK = 30;
+const TRACK = 6;
+const NOW_TICK = 14;
 const DOT = 6;
 const TICK_HOURS = [0, 6, 12, 18, 24];
 
@@ -87,7 +87,7 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
           </View>
         </View>
 
-        <AppText variant="headline" tabular>
+        <AppText variant="callout" tabular style={{ fontFamily: t.type.headline.fontFamily }}>
           {info}
         </AppText>
 
@@ -165,7 +165,7 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
               >
                 <View style={[styles.row, styles.grow, styles.dayName]}>
                   <AppText
-                    variant="subhead"
+                    variant="caption"
                     style={
                       today
                         ? { color: t.colors.accentText, fontFamily: t.type.headline.fontFamily }
@@ -193,7 +193,7 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                     day.periods.map(period => (
                       <AppText
                         key={period}
-                        variant="subhead"
+                        variant="caption"
                         tabular
                         style={{ fontFamily: t.type.headline.fontFamily }}
                       >
@@ -202,7 +202,7 @@ const OpeningHoursCard = ({ hours }: OpeningHoursCardProps) => {
                     ))
                   ) : (
                     <AppText
-                      variant="subhead"
+                      variant="caption"
                       style={{ color: t.colors.dangerText, fontFamily: t.type.headline.fontFamily }}
                     >
                       {OPENING_COPY.closed}
@@ -259,8 +259,8 @@ export default OpeningHoursCard;
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: layout.hairline, overflow: 'hidden' },
-  top: { gap: space[3], padding: space[4] },
-  head: { gap: space[3] },
+  top: { gap: space[2] + space.half, padding: space[3] },
+  head: { gap: space[2] + space.half },
   mark: { width: MARK, height: MARK, borderRadius: radius.pill },
   pill: {
     gap: space[1] + space.half,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
-  timeline: { gap: space[2], paddingTop: space[1] },
+  timeline: { gap: space[1] + space.half, paddingTop: space[1] },
   track: { height: TRACK, borderRadius: radius.pill, overflow: 'hidden' },
   segment: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
   now: {
@@ -283,17 +283,17 @@ const styles = StyleSheet.create({
   ticks: { justifyContent: 'space-between' },
   toggle: {
     gap: space[2],
-    paddingHorizontal: space[4],
-    paddingVertical: space[3],
+    paddingHorizontal: space[3],
+    paddingVertical: space[2] + space.half,
     borderTopWidth: layout.hairline,
   },
   flip: { transform: [{ rotate: '180deg' }] },
-  week: { paddingHorizontal: space[2], paddingBottom: space[3] },
+  week: { paddingHorizontal: space[1] + space.half, paddingBottom: space[2] },
   day: {
     alignItems: 'flex-start',
     gap: space[3],
     paddingHorizontal: space[2],
-    paddingVertical: space[3],
+    paddingVertical: space[2] - space.half,
     borderTopWidth: layout.hairline,
     borderRadius: radius.control,
   },
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   specialRow: {
     gap: space[2],
     paddingHorizontal: space[3],
-    paddingVertical: space[2] + space.half,
+    paddingVertical: space[2],
     borderRadius: radius.control,
   },
   row: {
