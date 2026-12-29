@@ -51,6 +51,8 @@ const ChargerIdChip = ({ id, onCopy }: ChargerIdChipProps) => {
         variant="caption"
         tabular
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
         style={[styles.shrink, { color: t.colors.textSecondary }]}
       >
         {id}

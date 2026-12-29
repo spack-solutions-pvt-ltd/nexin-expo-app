@@ -6,7 +6,7 @@ import { sessionStore } from '@/core/session';
 import { GuardedStack, StartRedirect } from '@/features/auth';
 import { ProfileScreen } from '@/features/profile';
 import { authApi } from '@/features/auth/api/auth.api';
-import { markOnboardingDone } from '@/features/auth/utils/authFlow';
+import { markOnboardingDone } from '@/features/auth/utils/setupProgress';
 
 import { AppProviders } from '../helpers/render';
 

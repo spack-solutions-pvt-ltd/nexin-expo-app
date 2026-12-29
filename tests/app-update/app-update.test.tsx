@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { usePathname } from 'expo-router';
 
 import { AppUpdatePrompt } from '@/features/app-update';
-import { appUpdateApi, toAppUpdate } from '@/features/app-update/api/appUpdate.api';
+import { appUpdateApi } from '@/features/app-update/api/appUpdate.api';
+import { toAppUpdate } from '@/features/app-update/mappers/appUpdate.mapper';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';

@@ -52,20 +52,20 @@ export function toConnectorStatus(raw: string | null | undefined): ConnectorStat
 }
 
 export type StatusInk =
-  'successText' | 'accentText' | 'warningText' | 'dangerText' | 'textSecondary';
+  'successText' | 'chargingText' | 'warningText' | 'caution' | 'dangerText' | 'textSecondary';
 
 // Shared by Station Details and Charging Summary, so a status reads the same.
 const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
-  charging: 'accentText',
-  finishing: 'accentText',
-  engaged: 'accentText',
-  preparing: 'warningText',
-  suspendedEv: 'warningText',
-  suspendedEvse: 'warningText',
+  charging: 'chargingText',
+  finishing: 'successText',
+  engaged: 'chargingText',
+  preparing: 'chargingText',
+  suspendedEv: 'caution',
+  suspendedEvse: 'caution',
   reserved: 'warningText',
-  unavailable: 'dangerText',
-  faulted: 'dangerText',
+  unavailable: 'textSecondary',
+  faulted: 'textSecondary',
   offline: 'dangerText',
   unknown: 'textSecondary',
 };
@@ -107,13 +107,15 @@ export function timeToFull(minutes: number | null): string | null {
   return rest ? `${hours} h ${rest} min to full` : `${hours} h to full`;
 }
 
+export function batteryPercent(connector: Connector): string | null {
+  if (connector.state !== 'charging' || connector.socPercent === null) return null;
+  return `${connector.socPercent}%`;
+}
+
 export function chargingProgress(connector: Connector): string | null {
   if (connector.state !== 'charging') return null;
 
-  const parts = [
-    connector.socPercent !== null ? `${connector.socPercent}%` : null,
-    timeToFull(connector.minutesToFull),
-  ];
+  const parts = [batteryPercent(connector), timeToFull(connector.minutesToFull)];
   const text = parts.filter(Boolean).join(' · ');
   return text || null;
 }

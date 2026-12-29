@@ -8,7 +8,7 @@ import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { connectorTitle, DETAILS_COPY } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import { canStartCharging, chargingProgress } from '../utils/connector';
+import { batteryPercent, canStartCharging, chargingProgress } from '../utils/connector';
 
 type ConnectorRowProps = {
   charger: Charger;
@@ -24,7 +24,8 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const charging = connector.state === 'charging';
   const type = connector.portType ?? DETAILS_COPY.unknownType;
   const main = t.colors.status.connector[connector.state].main;
-  const progress = chargingProgress(connector);
+  const battery = batteryPercent(connector);
+  const progress = chargingProgress(connector) ?? connectorTitle(connector.connectorId);
 
   return (
     <AppPressable
@@ -51,9 +52,12 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
           {type}
         </AppText>
         <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-          {charging
-            ? (progress ?? connectorTitle(connector.connectorId))
-            : connectorTitle(connector.connectorId)}
+          {battery ? (
+            <AppText variant="caption" tabular style={{ color: t.colors.chargingText }}>
+              {battery}
+            </AppText>
+          ) : null}
+          {battery ? progress.slice(battery.length) : progress}
         </AppText>
       </View>
 

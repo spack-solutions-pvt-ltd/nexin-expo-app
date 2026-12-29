@@ -4,8 +4,9 @@ import { brand } from '@/core/config';
 import { log } from '@/core/log';
 import { KV_KEYS, kv } from '@/core/storage';
 
-import { clientConfigApi, fallbackClientConfig } from '../api/clientConfig.api';
+import { clientConfigApi } from '../api/clientConfig.api';
 import { CLIENT_CONFIG_BOOT_TIMEOUT_MS } from '../constants/clientConfig.constants';
+import { fallbackClientConfig } from '../mappers/clientConfig.mapper';
 import type { ClientConfig } from '../types/clientConfig.types';
 import { fromCache, toCache } from '../utils/cache';
 

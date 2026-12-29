@@ -4,7 +4,7 @@ export { AuthProvider, useAuth } from './hooks/useAuth';
 export { useBoot } from './hooks/useBoot';
 export { useLogoutConfirm } from './hooks/useLogoutConfirm';
 export type { ContactType, RouteGroup, SetupStep } from './types/auth.types';
-export { saveSetupStep } from './utils/authFlow';
+export { saveSetupStep } from './utils/setupProgress';
 export { formatContact } from './utils/contact';
 export { openLegal } from './utils/legal';
 export { default as GuardedStack } from './components/GuardedStack';

@@ -9,7 +9,8 @@ import { sessionStore, useSession } from '@/core/session';
 
 import { useAuth } from './useAuth';
 import type { GuardDecision, RouteGroup } from '../types/auth.types';
-import { guardRoute, setupStepFor } from '../utils/authFlow';
+import { setupStepFor } from '../utils/setupProgress';
+import { guardRoute } from '../utils/startRoute';
 
 export const useRouteGuard = (group: RouteGroup): GuardDecision => {
   const mode = useSession(s => s.mode);

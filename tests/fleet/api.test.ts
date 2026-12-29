@@ -1,4 +1,4 @@
-import { toDriverId, toFleetTokens, toFleetUser } from '@/features/fleet/api/fleet.api';
+import { toDriverId, toFleetTokens, toFleetUser } from '@/features/fleet/mappers/fleet.mapper';
 
 describe('toFleetUser', () => {
   it('maps ids to strings and drId to driverId', () => {

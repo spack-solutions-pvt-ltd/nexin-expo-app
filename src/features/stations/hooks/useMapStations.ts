@@ -8,7 +8,7 @@ import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/st
 import type { Coordinates, StationFilters } from '../types/stations.types';
 import { withNearbyStatus } from '../utils/status';
 
-// `enabled` waits for the user's location, so the nearby list loads once.
+// `enabled` is false until there is a real location; pins load anyway.
 export const useMapStations = (center: Coordinates, filters: StationFilters, enabled = true) => {
   const { latitude, longitude } = center;
 
@@ -38,8 +38,8 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
   const { refetch: refetchNearby } = nearby;
 
   const retry = useCallback(async () => {
-    await Promise.all([refetchPins(), refetchNearby()]);
-  }, [refetchPins, refetchNearby]);
+    await Promise.all([refetchPins(), enabled ? refetchNearby() : undefined]);
+  }, [refetchPins, refetchNearby, enabled]);
 
   useRefocus(() => {
     void refetchPins();

@@ -8,7 +8,7 @@ import { brand } from '@/core/config';
 import { sessionStore } from '@/core/session';
 import { GuardedStack, StartRedirect } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
-import { markOnboardingDone } from '@/features/auth/utils/authFlow';
+import { markOnboardingDone } from '@/features/auth/utils/setupProgress';
 import { EditProfileScreen, ProfileScreen } from '@/features/profile';
 import { profileApi } from '@/features/profile/api/profile.api';
 import { DIALOG_CLOSE_FALLBACK_MS } from '@/features/profile/constants/profile.constants';
@@ -102,7 +102,7 @@ describe('Profile tab', () => {
     expect(screen.getAllByText('Asha').length).toBeGreaterThan(0);
     expect(screen.getByText('ID CRZ1042')).toBeTruthy();
     expect(screen.getByText('No email provided')).toBeTruthy();
-    expect(screen.getByText(/^Cruze EV v/)).toBeTruthy();
+    expect(screen.getByText(/^Cruze EV v[^ ()]+$/)).toBeTruthy();
     expect(screen.queryByText(/undefined|null|NaN/)).toBeNull();
   });
 
@@ -148,6 +148,18 @@ describe('Profile tab', () => {
       () => expect(openBrowser).toHaveBeenCalledWith(brand.deleteAccountUrl, { createTask: false }),
       { timeout: DIALOG_CLOSE_FALLBACK_MS * 2 },
     );
+    expect(profileApi.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it('Delete Account: Cancel closes the dialog and does nothing else', async () => {
+    await renderProfile();
+
+    await fireEvent.press(screen.getByText('Delete Account'));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Cancel' })));
+
+    expect(screen.queryByText('Delete your account?')).toBeNull();
+    expect(openBrowser).not.toHaveBeenCalled();
+    expect(profileApi.deleteAccount).not.toHaveBeenCalled();
   });
 });
 

@@ -95,9 +95,12 @@ the driver find, start, watch or pay for a charge.
   soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
   all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
   33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
-- Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the `sheet` colour, a step
-  darker than the page, on Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
-  quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
+- Nearby stations on the map: a solid sheet in the `sheet` colour that runs under the floating tab
+  bar to the screen edge, square and borderless at the bottom, so the two read as one panel. Closed,
+  it shows only the heading row: "Charging Stations near you" with a round View all arrow. The
+  `AppChip` quick filters (Available, AC, DC; they narrow the loaded list only) and the cards fade
+  in as it opens, and the cards fade out under the tab bar. With location off the arrow becomes
+  an "Enable location" pill and the open sheet says "Location is off". Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
   station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
   (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
@@ -210,12 +213,15 @@ the driver find, start, watch or pay for a charge.
   `t.colors.status.connector.<state>` with `main` (pill dot) and `tint` (card wash); labels
   follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged), except Offline, which says
   "Offline". A sub-status keeps its detail ("Faulted-DoorOpen" -> "Faulted - Door Open").
-  Status text uses one shade per colour family (`statusInk`) on every screen.
+  Status text uses one shade per colour family (`statusInk`) on every screen; in Station Details
+  the Charging, Preparing and Engaged text uses the dot's own colour.
 
 ## Splash, onboarding, auth and first-run setup (flat)
 - Completely flat: no shadows, glows or blurs. Shape comes from flat fills (accent,
   accentSoft, surfaceSunken) and 1 pt lines.
-- `SplashOverlay` pixel-matches the native splash. If boot takes over 700 ms a thin accent
+- `AppSplashOverlay` first matches the native splash, which follows the phone's theme. It then
+  fades to the app's theme at the same size, and only then moves the logo. Status bar icons
+  follow the phone first, then the app. If boot takes over 700 ms a thin accent
   line sweeps near the bottom. When ready the logo docks into the auth top bar's logo slot
   (`layout.topBarHeight` / `layout.logoHeight`) while the backdrop fades, so login appears to
   grow out of the splash.

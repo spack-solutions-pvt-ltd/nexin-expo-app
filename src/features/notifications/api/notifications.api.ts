@@ -1,23 +1,8 @@
 import { api, toPage, type Envelope, type Page } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
 
-import { KIND_LABEL, NOTIFICATIONS_COPY } from '../constants/notifications.constants';
+import { toNotification } from '../mappers/notifications.mapper';
 import type { AppNotification, NotificationDto } from '../types/notifications.types';
-import { toKind } from '../utils/notifications';
-
-const text = (v: string | null | undefined) => v?.trim() ?? '';
-
-export const toNotification = (dto: NotificationDto): AppNotification => {
-  const kind = toKind(dto.type);
-  return {
-    id: String(dto.id),
-    kind,
-    title: text(dto.title) || KIND_LABEL[kind] || NOTIFICATIONS_COPY.fallbackTitle,
-    message: text(dto.message),
-    createdAt: dto.createdAt?.trim() || null,
-    read: dto.isRead === true,
-  };
-};
 
 // TODO(backend): mark-as-read is unconfirmed, so reads stay on this device (OPEN_QUESTIONS #29).
 export const notificationsApi = {

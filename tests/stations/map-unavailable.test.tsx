@@ -17,7 +17,10 @@ jest.mock('@gorhom/bottom-sheet', () => ({
   ...jest.requireActual('@gorhom/bottom-sheet/mock'),
 }));
 jest.mock('expo-location', () => ({
-  getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
+  getForegroundPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  getLastKnownPositionAsync: jest.fn(async () => ({
+    coords: { latitude: 17.42, longitude: 78.37 },
+  })),
 }));
 jest.mock('@/features/stations/api/stations.api', () => ({
   ...jest.requireActual('@/features/stations/api/stations.api'),

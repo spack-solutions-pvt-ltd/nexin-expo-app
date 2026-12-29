@@ -1,4 +1,4 @@
-import { toNearbyStation } from '@/features/stations/api/stations.api';
+import { toNearbyStation } from '@/features/stations/mappers/stations.mapper';
 import {
   formatAgo,
   formatLastUsed,

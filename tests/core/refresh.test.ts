@@ -7,6 +7,7 @@ import {
 } from 'axios';
 
 import { createApiClient } from '@/core/api';
+import { classifySessionError } from '@/features/auth/utils/session';
 
 jest.mock('@/core/log');
 
@@ -128,12 +129,28 @@ describe('401 refresh queue', () => {
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
   });
 
-  it('refresh 5xx or network failure keeps the session', async () => {
-    const refreshAdapter: AxiosAdapter = async config => fail(config, 503);
-    const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
-    await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status: 401 });
+  it.each([503, 408, 429])(
+    'refresh %s is temporary: keeps the session and says so',
+    async status => {
+      const refreshAdapter: AxiosAdapter = async config => fail(config, status);
+      const { client, onSessionExpired, tokens } = setup({ refreshAdapter });
+      // Not the original 401: the startup check would read that as a rejected session and sign out.
+      await expect(client.get('/a')).rejects.toMatchObject({ kind: 'http', status });
+      expect(onSessionExpired).not.toHaveBeenCalled();
+      expect(tokens().refreshToken).toBe('old-refresh');
+    },
+  );
+
+  it('offline during a refresh: the startup check offers retry and keeps the login', async () => {
+    const refreshAdapter: AxiosAdapter = async config => {
+      throw new AxiosError('Network Error', 'ERR_NETWORK', config);
+    };
+    const { client, onSessionExpired } = setup({ refreshAdapter });
+    const error = await client.get('/a').catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ kind: 'network' });
+    expect(classifySessionError(error)).toBe('retryable');
     expect(onSessionExpired).not.toHaveBeenCalled();
-    expect(tokens().refreshToken).toBe('old-refresh');
   });
 
   it('an explicit authToken is sent as-is and a 401 never triggers a refresh', async () => {

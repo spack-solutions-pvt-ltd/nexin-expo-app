@@ -14,7 +14,7 @@ import { riseIn } from '@/shared/utils/motion';
 
 import { CARD_COPY, DETAILS_COPY, routeLabel } from '../constants/stations.constants';
 import type { StationDetails } from '../types/stations.types';
-import { canStartCharging } from '../utils/connector';
+import { canStartCharging, isOutOfService } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
 
 const GLOW = 0.14;
@@ -143,7 +143,7 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
           >
             {connectors.map(connector => {
               const color = t.colors.status.connector[connector.state].main;
-              const lit = canStartCharging(connector.state) || connector.state === 'charging';
+              const lit = !isOutOfService(connector.state);
               return (
                 <View
                   key={connector.id}
@@ -154,8 +154,8 @@ const StationSummary = ({ station, distance, eta, onDirections }: StationSummary
                       height: grid.size,
                       borderRadius: grid.size / 3,
                       backgroundColor: lit ? color : withAlpha(color, BUSY),
+                      boxShadow: `0 0 ${grid.size / 2}px ${withAlpha(color, lit ? 0.6 : 0.6 * BUSY)}`,
                     },
-                    lit ? { boxShadow: `0 0 ${grid.size / 2}px ${withAlpha(color, 0.6)}` } : null,
                   ]}
                 />
               );

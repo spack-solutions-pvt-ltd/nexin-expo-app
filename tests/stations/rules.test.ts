@@ -1,4 +1,4 @@
-import { toNearbyStation, toStationPin } from '@/features/stations/api/stations.api';
+import { toNearbyStation, toStationPin } from '@/features/stations/mappers/stations.mapper';
 import {
   clusterExpansionRegion,
   createClusterIndex,

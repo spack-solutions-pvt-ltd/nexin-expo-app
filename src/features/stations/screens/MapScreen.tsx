@@ -126,14 +126,16 @@ const MapScreen = () => {
       <NearbySheet
         stations={map.nearby}
         loading={map.loadingNearby}
+        locationOff={map.locationOff}
         hasFilters={map.activeFilterCount > 0}
         collapsed={map.selectedId !== null}
         topInset={top}
-        bottomInset={tabBarHeight}
+        tabBarHeight={tabBarHeight}
         onExpand={map.clearSelection}
         onPressStation={map.openStation}
         onDirections={map.openDirections}
         onViewAll={map.openStationList}
+        onEnableLocation={map.onLocate}
         onClearFilters={map.onClearFilters}
         animatedIndex={sheetIndex}
       />

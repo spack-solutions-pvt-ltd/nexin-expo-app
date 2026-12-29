@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import * as Location from 'expo-location';
 
@@ -35,7 +35,7 @@ export const useUserLocation = () => {
   const [location, setLocation] = useState<Coordinates | null>(null);
   const [locating, setLocating] = useState(false);
   const [permission, setPermission] = useState<LocationPermission>('checking');
-  // Allowed but no fix (e.g. GPS off): callers use the brand's default region.
+  // Allowed but no fix, e.g. GPS off.
   const [readFailed, setReadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -66,6 +66,16 @@ export const useUserLocation = () => {
     if (!location) setAttempt(n => n + 1);
   });
 
+  // The user may allow location in Settings and come back. Not for GPS off: on Android its dialog
+  // would reopen each time.
+  useEffect(() => {
+    if (permission !== 'off' || locating) return;
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') setAttempt(n => n + 1);
+    });
+    return () => sub.remove();
+  }, [permission, locating]);
+
   const locate = useCallback(async (): Promise<Coordinates | null> => {
     if (locating) return null;
 
@@ -78,11 +88,13 @@ export const useUserLocation = () => {
         return null;
       }
 
+      setReadFailed(false);
       const position = await readPosition();
       setLocation(position);
       return position;
     } catch (error) {
       log.warn('locate failed', { error: String(error) });
+      setReadFailed(true);
       toast.error(MAP_COPY.locationError);
       return null;
     } finally {

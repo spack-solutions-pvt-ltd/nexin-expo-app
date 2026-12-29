@@ -35,6 +35,10 @@ export type Palette = {
   dangerSoft: string;
   dangerText: string;
   onDanger: string;
+  // The brand's yellow as sent, for paused connectors.
+  caution: string;
+  // The Charging colour, dark (or light) enough to read as text.
+  chargingText: string;
   connector: Record<ConnectorStatus, string>;
   // Picked by contrast for text on a connector-coloured fill (map pins).
   onConnector: Record<ConnectorStatus, string>;
@@ -153,6 +157,7 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
   const success = status(c.success, surfaces, surface, scheme);
   const warning = status(c.warning, surfaces, surface, scheme);
   const danger = status(c.error, surfaces, surface, scheme);
+  const charging = status(brand.connectorStatusColors.charging.main, surfaces, surface, scheme);
 
   return {
     scheme,
@@ -191,6 +196,8 @@ export function buildPalette(brand: BrandConfig, scheme: ColorScheme): Palette {
     dangerSoft: danger.soft,
     dangerText: danger.text,
     onDanger: onFill(danger.base, darkText),
+    caution: c.caution,
+    chargingText: charging.text,
     connector: brand.connectorColors,
     onConnector: Object.fromEntries(
       Object.entries(brand.connectorColors).map(([key, fill]) => [key, onFill(fill, darkText)]),

@@ -1,4 +1,4 @@
-import { toFavouriteIds, toStationDetails } from '@/features/stations/api/stations.api';
+import { toFavouriteIds, toStationDetails } from '@/features/stations/mappers/stations.mapper';
 import type { Charger } from '@/features/stations/types/stations.types';
 import {
   canStartCharging,
@@ -18,16 +18,16 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
   // [raw OCPP code, state, CruzeEV label, main colour, card tint]
   it.each([
     ['Available', 'available', 'Available', '#16A34A', '#22C55E'],
-    ['Preparing', 'preparing', 'Preparing', '#F59E0B', '#F59E0B'],
+    ['Preparing', 'preparing', 'Preparing', '#0DD5E3', '#00C8D0'],
     ['Charging', 'charging', 'Charging', '#0DD5E3', '#00C8D0'],
-    ['SuspendedEV', 'suspendedEv', 'Suspended EV', '#F59E0B', '#F59E0B'],
-    ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#F59E0B', '#F59E0B'],
-    ['Finishing', 'finishing', 'Finishing', '#1A8F99', '#00C8D0'],
+    ['SuspendedEV', 'suspendedEv', 'Suspended EV', '#EAB308', '#FACC15'],
+    ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#EAB308', '#FACC15'],
+    ['Finishing', 'finishing', 'Finishing', '#16A34A', '#22C55E'],
     ['Reserved', 'reserved', 'Reserved', '#F59E0B', '#F59E0B'],
-    ['Engaged', 'engaged', 'Engaged', '#1A8F99', '#00C8D0'],
-    ['Unavailable', 'unavailable', 'Unavailable', '#EF4444', '#D32F2F'],
-    ['Faulted', 'faulted', 'Faulted', '#D32F2F', '#D32F2F'],
-    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#D32F2F', '#D32F2F'],
+    ['Engaged', 'engaged', 'Engaged', '#0DD5E3', '#00C8D0'],
+    ['Unavailable', 'unavailable', 'Unavailable', '#9CA3AF', '#9CA3AF'],
+    ['Faulted', 'faulted', 'Faulted', '#9CA3AF', '#9CA3AF'],
+    ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#9CA3AF', '#9CA3AF'],
     ['Offline', 'offline', 'Offline', '#D32F2F', '#D32F2F'],
   ])('%s -> %s "%s"', (raw, state, label, main, tint) => {
     const status = toConnectorStatus(raw);
@@ -49,15 +49,20 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 
   it('text colour follows the dot colour family, the same on every screen', () => {
     expect(statusInk('available')).toBe('successText');
-    expect(statusInk('charging')).toBe('accentText');
-    expect(statusInk('finishing')).toBe('accentText');
-    for (const s of ['preparing', 'suspendedEv', 'suspendedEvse', 'reserved'] as const) {
-      expect(statusInk(s)).toBe('warningText');
+    expect(statusInk('charging')).toBe('chargingText');
+    expect(statusInk('preparing')).toBe('chargingText');
+    expect(statusInk('finishing')).toBe('successText');
+    expect(statusInk('engaged')).toBe('chargingText');
+    expect(statusInk('reserved')).toBe('warningText');
+    for (const s of ['suspendedEv', 'suspendedEvse'] as const) {
+      expect(statusInk(s)).toBe('caution');
     }
     for (const s of ['unavailable', 'faulted', 'offline'] as const) {
-      expect(statusInk(s)).toBe('dangerText');
       expect(isOutOfService(s)).toBe(true);
     }
+    expect(statusInk('unavailable')).toBe('textSecondary');
+    expect(statusInk('faulted')).toBe('textSecondary');
+    expect(statusInk('offline')).toBe('dangerText');
     expect(isOutOfService('charging')).toBe(false);
     expect(statusInk('unknown')).toBe('textSecondary');
   });

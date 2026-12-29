@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Image } from 'react-native';
 
+import { useTheme } from '@/shared/theme';
+
 import { brand } from '@/core/config';
 import { images } from '@/shared/assets/images';
 
@@ -17,6 +19,8 @@ function assetRatio(): number {
 }
 
 const AppBrandLogo = ({ height = 40, uri, label }: AppBrandLogoProps) => {
+  const t = useTheme();
+  const local = t.scheme === 'dark' ? images.logoDark : images.logo;
   const [measured, setMeasured] = useState<{ uri: string; ratio: number } | null>(null);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const remote = uri && uri !== failedUri ? uri : null;
@@ -37,7 +41,7 @@ const AppBrandLogo = ({ height = 40, uri, label }: AppBrandLogoProps) => {
 
   return (
     <Image
-      source={remote ? { uri: remote } : images.logo}
+      source={remote ? { uri: remote } : local}
       onError={() => remote && setFailedUri(remote)}
       accessibilityRole="image"
       accessibilityLabel={label ?? brand.appName}

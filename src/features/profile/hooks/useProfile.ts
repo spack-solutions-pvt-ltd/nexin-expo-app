@@ -68,7 +68,7 @@ export const useProfile = () => {
     openHistory: () => router.push(PROFILE_HREF.history),
     openFavourites: () => router.push(PROFILE_HREF.favourites),
     openNotifications: () => router.push(PROFILE_HREF.notifications),
-    versionLabel: PROFILE_COPY.version(config.brandName, appVersion.version, appVersion.build),
+    versionLabel: PROFILE_COPY.version(config.brandName, appVersion),
     showDevTools: isDevToolsEnabled(APP_ENV),
     openUiKit: () => router.push('/dev/ui'),
     openCookieCheck: () => router.push('/dev/cookie-check'),

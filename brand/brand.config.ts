@@ -46,25 +46,12 @@ const brandConfig = {
     Reserved: '#C98208',
     Unknown: '#78909B',
   },
-  connectorStatusColors: {
-    available: { main: '#159A67', tint: '#159A67' },
-    preparing: { main: '#C98208', tint: '#C98208' },
-    charging: { main: '#287FBE', tint: '#287FBE' },
-    suspendedEv: { main: '#C98208', tint: '#C98208' },
-    suspendedEvse: { main: '#C98208', tint: '#C98208' },
-    finishing: { main: '#C98208', tint: '#C98208' },
-    reserved: { main: '#C98208', tint: '#C98208' },
-    engaged: { main: '#287FBE', tint: '#287FBE' },
-    unavailable: { main: '#D63F3F', tint: '#D63F3F' },
-    faulted: { main: '#D63F3F', tint: '#D63F3F' },
-    offline: { main: '#D63F3F', tint: '#D63F3F' },
-    unknown: { main: '#78909B', tint: '#78909B' },
-  },
+  // connectorStatusColors uses the schema default.
 
   appearance: 'light',
   mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#0B5A82' },
-  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
+  splash: { imageWidth: 176, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
 
   fontFamily: 'Inter',
   locale: 'en-IN',

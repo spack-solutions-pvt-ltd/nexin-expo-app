@@ -67,6 +67,13 @@ export function statusOf(error: unknown): number | undefined {
   return undefined;
 }
 
+// The server said no (4xx). Network errors, timeouts, 5xx, 408 and 429 are temporary.
+export function isRejected(error: unknown): boolean {
+  const status = statusOf(error);
+  if (status === undefined || status === 408 || status === 429) return false;
+  return status >= 400 && status < 500;
+}
+
 export type Envelope<T> = {
   success?: boolean;
   message?: string;
@@ -161,8 +168,8 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
       await deps.saveTokens(tokens);
       return tokens.accessToken;
     } catch (error) {
-      const status = (error as AxiosError).response?.status;
-      if (status !== undefined && status >= 400 && status < 500) {
+      const status = statusOf(error);
+      if (isRejected(error)) {
         log.warn('refresh rejected; ending session', { status });
         await deps.onSessionExpired();
       } else {
@@ -208,8 +215,10 @@ export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
     }
     try {
       await refreshing;
-    } catch {
-      throw toApiError(error);
+    } catch (refreshError) {
+      // Offline or server down: the login is still good, so report that, not the 401.
+      const temporary = isAxiosError(refreshError) && !isRejected(refreshError);
+      throw toApiError(temporary ? refreshError : error);
     }
     return client.request(config);
   });

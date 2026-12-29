@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, useColorScheme } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
-import * as SplashScreen from 'expo-splash-screen';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,12 +13,14 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useTheme, withAlpha } from '@/shared/theme';
+import { useTheme, withAlpha, type ColorScheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
+import { hideNativeSplash, markSplashThemed, useSplash } from '@/core/splash';
 import { images } from '@/shared/assets/images';
 
 const TRACK = 120;
+const THEME_FADE_MS = 220;
 
 function splashSize() {
   const s = Image.resolveAssetSource(images.splash);
@@ -28,14 +29,23 @@ function splashSize() {
   return { width, height: s?.width && s.height ? (width * s.height) / s.width : width };
 }
 
-// Matches the native splash, then docks the logo into the auth top bar.
+const { backgroundColor, darkBackgroundColor } = brand.splash;
+
+// What app.config.ts gives the native splash for this theme.
+const lookFor = (scheme: ColorScheme) =>
+  scheme === 'dark' && darkBackgroundColor
+    ? { background: darkBackgroundColor, image: images.splashDark }
+    : { background: backgroundColor, image: images.splash };
+
 type AppSplashOverlayProps = {
   ready: boolean;
 };
 
+// First frame: the native splash, which follows the phone. Then it fades to the app's theme at the
+// same size, and only then docks the logo into the auth top bar.
 const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
   const t = useTheme();
-  const device = useColorScheme();
+  const { phoneScheme, nativeHidden, themed } = useSplash();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const [done, setDone] = useState(false);
@@ -47,11 +57,11 @@ const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
   const dock = useSharedValue(0);
   const backdrop = useSharedValue(1);
   const logoOpacity = useSharedValue(1);
+  const theme = useSharedValue(0);
 
-  const background =
-    device === 'dark' && brand.splash.darkBackgroundColor
-      ? brand.splash.darkBackgroundColor
-      : brand.splash.backgroundColor;
+  const phone = lookFor(phoneScheme);
+  const app = lookFor(t.scheme);
+  const sameLook = phone.background === app.background;
 
   const scale = t.layout.logoHeight / size.height;
   const dx = t.layout.screenPadding + (size.width * scale) / 2 - box.width / 2;
@@ -67,7 +77,18 @@ const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
   }, [ready, reduceMotion, loader, sweep]);
 
   useEffect(() => {
-    if (!ready || box.height === 0) return;
+    if (!nativeHidden || themed) return;
+    if (sameLook) {
+      markSplashThemed();
+      return;
+    }
+    theme.set(
+      withTiming(1, { duration: THEME_FADE_MS }, ok => ok && scheduleOnRN(markSplashThemed)),
+    );
+  }, [nativeHidden, themed, sameLook, theme]);
+
+  useEffect(() => {
+    if (!ready || !themed || box.height === 0) return;
     const finish = () => setDone(true);
     const ease = Easing.bezier(0.65, 0, 0.35, 1);
     loader.set(withTiming(0, { duration: 150 }));
@@ -84,7 +105,7 @@ const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
         withTiming(0, { duration: 180 }, ok => ok && scheduleOnRN(finish)),
       ),
     );
-  }, [ready, box.height, reduceMotion, loader, dock, backdrop, logoOpacity]);
+  }, [ready, themed, box.height, reduceMotion, loader, dock, backdrop, logoOpacity]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
   const logo = useAnimatedStyle(() => ({
@@ -95,6 +116,8 @@ const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
       { scale: 1 + (scale - 1) * dock.value },
     ],
   }));
+  const phoneLogo = useAnimatedStyle(() => ({ opacity: 1 - theme.value }));
+  const appTheme = useAnimatedStyle(() => ({ opacity: theme.value }));
   const track = useAnimatedStyle(() => ({ opacity: loader.value }));
   const bar = useAnimatedStyle(() => ({
     transform: [{ translateX: -TRACK * 0.35 + TRACK * 1.35 * sweep.value }],
@@ -104,18 +127,43 @@ const AppSplashOverlay = ({ ready }: AppSplashOverlayProps) => {
 
   return (
     <Animated.View
+      testID="splash-overlay"
       pointerEvents={ready ? 'none' : 'auto'}
       onLayout={e => {
         const { width, height } = e.nativeEvent.layout;
         setBox({ width, height });
-        void SplashScreen.hideAsync();
+        void hideNativeSplash();
       }}
       style={[StyleSheet.absoluteFill, styles.center]}
     >
-      <Animated.View
-        style={[StyleSheet.absoluteFill, { backgroundColor: background }, backdropStyle]}
-      />
-      <Animated.Image source={images.splash} resizeMode="contain" style={[size, logo]} />
+      <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
+        <View
+          testID="splash-phone-background"
+          style={[StyleSheet.absoluteFill, { backgroundColor: phone.background }]}
+        />
+        {sameLook ? null : (
+          <Animated.View
+            testID="splash-app-background"
+            style={[StyleSheet.absoluteFill, { backgroundColor: app.background }, appTheme]}
+          />
+        )}
+      </Animated.View>
+      <Animated.View testID="splash-logo" style={[size, logo]}>
+        <Animated.Image
+          testID="splash-phone-logo"
+          source={phone.image}
+          resizeMode="contain"
+          style={[styles.layer, size, phoneLogo]}
+        />
+        {sameLook ? null : (
+          <Animated.Image
+            testID="splash-app-logo"
+            source={app.image}
+            resizeMode="contain"
+            style={[styles.layer, size, appTheme]}
+          />
+        )}
+      </Animated.View>
       <Animated.View
         style={[
           styles.track,
@@ -136,6 +184,7 @@ export default AppSplashOverlay;
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', zIndex: 100 },
+  layer: { position: 'absolute', top: 0, left: 0 },
   track: { position: 'absolute', width: TRACK, height: 3, borderRadius: 2, overflow: 'hidden' },
   bar: { width: TRACK * 0.35, height: 3, borderRadius: 2 },
 });

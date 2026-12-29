@@ -218,6 +218,10 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
         enableBackgroundRemoteNotifications: iosPush,
       },
     ],
+    'expo-image',
+    // The app never asks for biometrics, so no Face ID text in Info.plist.
+    ['expo-secure-store', { faceIDPermission: false }],
+    'expo-sharing',
   ],
 
   experiments: {

@@ -18,15 +18,14 @@ type StatusLabelProps = {
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
   const main = t.colors.status.connector[state].main;
+  const ink = statusInk(state);
+  // Charging text matches its dot.
+  const color = ink === 'chargingText' ? main : t.colors[ink];
 
   return (
     <View style={styles.row}>
       <StatusDot color={main} glow live={state === 'charging'} />
-      <AppText
-        variant="caption"
-        numberOfLines={1}
-        style={[styles.shrink, { color: t.colors[statusInk(state)] }]}
-      >
+      <AppText variant="caption" numberOfLines={1} style={[styles.shrink, { color }]}>
         {label}
       </AppText>
     </View>

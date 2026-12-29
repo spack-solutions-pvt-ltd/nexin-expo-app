@@ -38,8 +38,7 @@ export const PROFILE_COPY = {
   deleteAccount: 'Delete Account',
   loadError: "Couldn't load your account details",
   retry: 'Retry',
-  version: (brandName: string, version: string, build: string | null) =>
-    build ? `${brandName} v${version} (${build})` : `${brandName} v${version}`,
+  version: (brandName: string, version: string) => `${brandName} v${version}`,
   developer: 'Developer',
   uiKit: 'UI kit',
   cookieCheck: 'Cookie check',

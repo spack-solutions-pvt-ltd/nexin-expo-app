@@ -5,21 +5,8 @@ import * as Application from 'expo-application';
 import { ENDPOINTS } from '@/core/endpoints';
 import { isExpoGo } from '@/core/storage';
 
-import { FORCED_PRIORITY } from '../constants/appUpdate.constants';
-import type { AppUpdate, UpdateInfoDto } from '../types/appUpdate.types';
-
-const NONE: AppUpdate = { available: false, version: null, forced: false };
-
-export const toAppUpdate = (info: UpdateInfoDto, os: typeof Platform.OS): AppUpdate => {
-  if (!info.updateAvailable) return NONE;
-
-  const android = os === 'android';
-  return {
-    available: true,
-    version: android ? null : info.storeVersion?.trim() || null,
-    forced: android && (info.serverPriority ?? 0) >= FORCED_PRIORITY,
-  };
-};
+import { NONE, toAppUpdate } from '../mappers/appUpdate.mapper';
+import type { AppUpdate } from '../types/appUpdate.types';
 
 // Loaded on demand: Expo Go has no Google Play / StoreKit module.
 const nativeModule = () =>

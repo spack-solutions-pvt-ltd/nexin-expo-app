@@ -5,6 +5,7 @@ import { Linking } from 'react-native';
 
 import { DIALOG_CLOSE_FALLBACK_MS } from '@/features/profile/constants/profile.constants';
 import { useDeleteAccount } from '@/features/profile/hooks/useDeleteAccount';
+import { toast } from '@/shared/utils/toast';
 
 import { AppProviders } from '../helpers/render';
 
@@ -69,6 +70,21 @@ describe('Delete Account per brand', () => {
     jest.useRealTimers();
   });
 
+  it('Cancel closes the dialog and opens nothing, now or later', async () => {
+    mockBrand.deleteAccountUrl = 'https://voltcharge.example/delete-account';
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useDeleteAccount(), { wrapper });
+    await act(async () => result.current.ask());
+    expect(result.current.open).toBe(true);
+    await act(async () => result.current.cancel());
+    await act(async () => result.current.closed());
+    await act(async () => jest.advanceTimersByTime(DIALOG_CLOSE_FALLBACK_MS * 2));
+
+    expect(result.current.open).toBe(false);
+    expect(openBrowser).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
   beforeEach(() => jest.clearAllMocks());
 
   it("opens the current brand's own deletion page", async () => {
@@ -81,6 +97,15 @@ describe('Delete Account per brand', () => {
       }),
     );
     expect(JSON.stringify(openBrowser.mock.calls)).not.toContain('cruzeev');
+  });
+
+  it('says so when the page cannot be opened', async () => {
+    mockBrand.deleteAccountUrl = 'https://voltcharge.example/delete-account';
+    openBrowser.mockRejectedValueOnce(new Error('no browser'));
+    openBrowser.mockRejectedValueOnce(new Error('no browser'));
+    await confirmDelete();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Unable to open link'));
   });
 
   it('a brand without a page offers support instead, never cruzeev.in', async () => {

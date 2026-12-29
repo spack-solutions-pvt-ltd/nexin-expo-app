@@ -1,4 +1,4 @@
-import { toTokens, toUser } from '@/features/auth/api/auth.api';
+import { toTokens, toUser } from '@/features/auth/mappers/auth.mapper';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 describe('toTokens', () => {

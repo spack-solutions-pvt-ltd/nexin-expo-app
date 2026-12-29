@@ -2,14 +2,13 @@ import { KV_KEYS, kv } from '@/core/storage';
 
 import { checkPermission } from '@/core/permissions';
 import {
-  guardRoute,
   isOnboardingDone,
   markOnboardingDone,
-  resolveStartRoute,
   saveSetupStep,
   setupPermissionsGranted,
   setupStepFor,
-} from '@/features/auth/utils/authFlow';
+} from '@/features/auth/utils/setupProgress';
+import { guardRoute, resolveStartRoute } from '@/features/auth/utils/startRoute';
 import type { GuardDecision, RouteGroup, SetupStep } from '@/features/auth/types/auth.types';
 
 jest.mock('@/core/log');

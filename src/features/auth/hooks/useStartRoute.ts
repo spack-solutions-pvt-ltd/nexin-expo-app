@@ -8,14 +8,14 @@ import { sessionStore } from '@/core/session';
 
 import { useAuth } from './useAuth';
 import { START_HREF } from '../constants/auth.constants';
+import { classifySessionError } from '../utils/session';
 import {
-  classifySessionError,
   isOnboardingDone,
-  resolveStartRoute,
   saveSetupStep,
   setupPermissionsGranted,
   setupStepFor,
-} from '../utils/authFlow';
+} from '../utils/setupProgress';
+import { resolveStartRoute } from '../utils/startRoute';
 
 type PermissionCheck = { userId: string; granted: boolean };
 

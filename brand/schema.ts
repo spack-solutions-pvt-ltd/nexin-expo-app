@@ -77,15 +77,15 @@ const statusColor = z.object({ main: hex, tint: hex });
  */
 const DEFAULT_CONNECTOR_STATUS_COLORS: Record<ConnectorState, { main: string; tint: string }> = {
   available: { main: '#16A34A', tint: '#22C55E' },
-  preparing: { main: '#F59E0B', tint: '#F59E0B' },
+  preparing: { main: '#0DD5E3', tint: '#00C8D0' },
   charging: { main: '#0DD5E3', tint: '#00C8D0' },
-  suspendedEv: { main: '#F59E0B', tint: '#F59E0B' },
-  suspendedEvse: { main: '#F59E0B', tint: '#F59E0B' },
-  finishing: { main: '#1A8F99', tint: '#00C8D0' },
+  suspendedEv: { main: '#EAB308', tint: '#FACC15' },
+  suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
+  finishing: { main: '#16A34A', tint: '#22C55E' },
   reserved: { main: '#F59E0B', tint: '#F59E0B' },
-  engaged: { main: '#1A8F99', tint: '#00C8D0' },
-  unavailable: { main: '#EF4444', tint: '#D32F2F' },
-  faulted: { main: '#D32F2F', tint: '#D32F2F' },
+  engaged: { main: '#0DD5E3', tint: '#00C8D0' },
+  unavailable: { main: '#9CA3AF', tint: '#9CA3AF' },
+  faulted: { main: '#9CA3AF', tint: '#9CA3AF' },
   offline: { main: '#D32F2F', tint: '#D32F2F' },
   unknown: { main: '#9CA3AF', tint: '#9CA3AF' },
 };
@@ -169,6 +169,8 @@ const BrandObjectSchema = z.object({
     success: hex,
     warning: hex,
     error: hex,
+    /** Yellow for paused connectors (Suspended EV and EVSE). */
+    caution: hex.default('#EAB308'),
     /**
      * Brand colour as TEXT or ICONS on light surfaces (links, selected tab label).
      * Must reach 4.5:1 on white and on `background`. If omitted, it is derived by

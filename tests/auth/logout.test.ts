@@ -1,6 +1,6 @@
 import { createSessionStore, signOutThen } from '@/core/session';
 import type { SecureStorage } from '@/core/storage';
-import { serverLogout } from '@/features/auth/utils/authFlow';
+import { serverLogout } from '@/features/auth/utils/session';
 
 jest.mock('@/core/log');
 jest.mock('@/features/fleet', () => ({

@@ -2,7 +2,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 
 import { sessionStore } from '@/core/session';
 import { authApi } from '@/features/auth/api/auth.api';
-import { markOnboardingDone } from '@/features/auth/utils/authFlow';
+import { markOnboardingDone } from '@/features/auth/utils/setupProgress';
 import type { User } from '@/features/auth/types/auth.types';
 
 const mockSecureMap = new Map([['app_env', 'development']]);

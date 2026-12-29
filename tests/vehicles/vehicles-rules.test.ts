@@ -1,5 +1,5 @@
 import { ENDPOINTS } from '@/core/endpoints';
-import { toVehicle } from '@/features/vehicles/api/vehicles.api';
+import { toVehicle } from '@/features/vehicles/mappers/vehicles.mapper';
 import type { Vehicle } from '@/features/vehicles/types/vehicles.types';
 import {
   canAutoCharge,

@@ -23,6 +23,9 @@ type AmountHeroProps = {
   onPick: (amountPaise: number) => void;
 };
 
+// Android can measure the input as 0 high after the first digit.
+const AMOUNT_ROW = 52;
+
 const AmountHero = ({
   amountText,
   amountPaise,
@@ -138,6 +141,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    alignSelf: 'stretch',
     paddingVertical: 0,
   },
   overline: {
@@ -153,6 +157,6 @@ const styles = StyleSheet.create({
   header: { gap: space[3] },
   balance: { gap: space[1] + space.half },
   field: { gap: space[2] },
-  amount: { gap: space[1] },
+  amount: { gap: space[1], minHeight: AMOUNT_ROW },
   underline: { height: 1.5, borderRadius: 1 },
 });

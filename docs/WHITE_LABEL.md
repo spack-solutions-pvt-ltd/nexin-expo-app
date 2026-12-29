@@ -24,6 +24,9 @@ every asset exists at the right size, and fails if any value still contains `CHA
 **Build-time** values are baked into the binary from `brand/` by `app.config.ts`. Changing them
 needs a new build. The native ones cannot be changed any other way:
 
+- `splash.imageWidth`: Android 12+ shows the splash only inside a circle 192dp wide, so a wide
+  logo must be narrower than that. `npm run brand:check` fails when it does not fit and names the
+  largest width (184 for a 1600 x 458 logo).
 - App name, slug, scheme, bundle id / package, deep-link domains, icons and splash
 - Colours, font, locale, currency, phone rules, tax model, amounts, default map region
 - API host, socket URL and client token (per `APP_ENV`)

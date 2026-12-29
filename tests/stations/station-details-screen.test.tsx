@@ -4,7 +4,8 @@ import * as Clipboard from 'expo-clipboard';
 import { Linking } from 'react-native';
 
 import { StationDetailsScreen } from '@/features/stations';
-import { stationsApi, toStationDetails } from '@/features/stations/api/stations.api';
+import { stationsApi } from '@/features/stations/api/stations.api';
+import { toStationDetails } from '@/features/stations/mappers/stations.mapper';
 import type { StationDetails } from '@/features/stations/types/stations.types';
 import {
   clearStationCache,

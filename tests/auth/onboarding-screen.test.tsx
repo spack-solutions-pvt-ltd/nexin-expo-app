@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { OnboardingScreen } from '@/features/auth';
 import { START_HREF } from '@/features/auth/constants/auth.constants';
-import { isOnboardingDone } from '@/features/auth/utils/authFlow';
+import { isOnboardingDone } from '@/features/auth/utils/setupProgress';
 
 import { renderWithApp } from '../helpers/render';
 
