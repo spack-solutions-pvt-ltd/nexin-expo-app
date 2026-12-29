@@ -27,6 +27,7 @@ import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
 import { configureReachability } from '@/core/network';
+import { useSplash } from '@/core/splash';
 import { screenStatusBar } from '@/shared/utils/statusBar';
 import { AppToaster } from '@/shared/utils/toast';
 
@@ -75,10 +76,13 @@ function AppShell() {
   const t = useTheme();
   const boot = useBoot();
   const loading = boot.status === 'loading';
+  const { phoneScheme, themed } = useSplash();
+  // Over the splash the icons follow the phone, like the splash itself; then the app.
+  const scheme = themed ? t.scheme : phoneScheme;
 
   return (
     <>
-      <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {loading ? null : boot.status === 'error' ? (
         <BootErrorScreen onRetry={boot.retry} retrying={boot.retrying} />
       ) : (

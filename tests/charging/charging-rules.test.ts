@@ -1,10 +1,6 @@
 import { apiError } from '@/core/api';
-import {
-  chargerNotFound,
-  isChargerNotFound,
-  isMissingConnector,
-  toChargerSummary,
-} from '@/features/charging/api/charging.api';
+import { chargerNotFound, isChargerNotFound } from '@/features/charging/api/charging.api';
+import { isMissingConnector, toChargerSummary } from '@/features/charging/mappers/charging.mapper';
 import { BATTERY_DEFAULT } from '@/features/charging/constants/charging.constants';
 import type { ChargeInputs } from '@/features/charging/types/charging.types';
 import {

@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { contrastWarnings } from './lib/contrast-warnings';
 import { readPngInfo } from './lib/png';
+import { splashFitProblem } from './lib/splash-circle';
 
 const ROOT = join(__dirname, '..');
 const BRAND_DIR = join(ROOT, 'brand');
@@ -107,6 +108,10 @@ for (const [name, rule] of Object.entries(ASSETS)) {
   }
   if (rule.kind === 'minWidth' && size.width < rule.width) {
     errors.push(`brand/assets/${name} is ${actual}, expected at least ${rule.width}px wide`);
+  }
+  if (name.startsWith('splash') && parsed.success) {
+    const problem = splashFitProblem(name, size, parsed.data.splash.imageWidth);
+    if (problem) errors.push(problem);
   }
   if (rule.opaque && size.hasTransparency) {
     errors.push(

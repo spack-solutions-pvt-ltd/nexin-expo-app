@@ -1,5 +1,5 @@
 import { ENDPOINTS } from '@/core/endpoints';
-import { toInvoice, toSession, toStatus } from '@/features/history/api/history.api';
+import { toInvoice, toSession, toStatus } from '@/features/history/mappers/history.mapper';
 import type { ChargingSession } from '@/features/history/types/history.types';
 import {
   filterSessions,

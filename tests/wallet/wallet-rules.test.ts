@@ -1,5 +1,9 @@
 import { brand } from '@/core/config';
-import { toActiveCoupons, toPaymentOrder, toTransaction } from '@/features/wallet/api/wallet.api';
+import {
+  toActiveCoupons,
+  toPaymentOrder,
+  toTransaction,
+} from '@/features/wallet/mappers/wallet.mapper';
 import type { Coupon, WalletTransaction } from '@/features/wallet/types/wallet.types';
 import {
   amountSchema,
@@ -70,6 +74,13 @@ describe('wallet mappers', () => {
       amountPaise: 50000,
       currency: 'INR',
     });
+  });
+
+  it('a payment order with a missing or zero amount is refused', () => {
+    const order = { keyId: 'k', orderId: 'o' };
+    expect(() => toPaymentOrder(order)).toThrow('missing its amount');
+    expect(() => toPaymentOrder({ ...order, amount: null })).toThrow('missing its amount');
+    expect(() => toPaymentOrder({ ...order, amount: 0 })).toThrow('missing its amount');
   });
 });
 

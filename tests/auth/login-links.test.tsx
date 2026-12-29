@@ -3,10 +3,8 @@ import { router } from 'expo-router';
 
 import { brand } from '@/core/config';
 import { LoginScreen } from '@/features/auth';
-import {
-  clientConfigApi,
-  fallbackClientConfig,
-} from '@/features/client-config/api/clientConfig.api';
+import { clientConfigApi } from '@/features/client-config/api/clientConfig.api';
+import { fallbackClientConfig } from '@/features/client-config/mappers/clientConfig.mapper';
 import type { ClientConfig } from '@/features/client-config';
 
 import { renderWithApp } from '../helpers/render';

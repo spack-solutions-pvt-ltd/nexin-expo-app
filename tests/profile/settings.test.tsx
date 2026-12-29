@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { checkPermission, requestPermission } from '@/core/permissions';
 import { sessionStore } from '@/core/session';
+import { useSplash } from '@/core/splash';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import { KV_KEYS, kv } from '@/core/storage';
@@ -59,6 +60,8 @@ beforeEach(() => {
 describe('Settings & preferences', () => {
   it('Appearance: the choice is saved and handed to the native side', async () => {
     check.mockResolvedValue('granted');
+    // The native side is left alone until the splash has gone; no splash runs here.
+    useSplash.setState({ nativeHidden: true });
     const setScheme = jest.spyOn(Appearance, 'setColorScheme');
     await renderWithApp(<ProfileScreen />);
 

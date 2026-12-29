@@ -21,7 +21,7 @@ import {
 
 import { ONBOARDING_SLIDES, START_HREF } from '../constants/auth.constants';
 import type { OnboardingSlide } from '../types/auth.types';
-import { markOnboardingDone } from '../utils/authFlow';
+import { markOnboardingDone } from '../utils/setupProgress';
 
 const finishOnboarding = (): void => {
   markOnboardingDone();

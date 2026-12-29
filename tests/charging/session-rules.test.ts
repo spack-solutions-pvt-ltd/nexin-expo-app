@@ -1,4 +1,4 @@
-import { toActiveSession } from '@/features/charging/api/charging.api';
+import { toActiveSession } from '@/features/charging/mappers/charging.mapper';
 import { kv, KV_KEYS } from '@/core/storage';
 import {
   batteryRange,

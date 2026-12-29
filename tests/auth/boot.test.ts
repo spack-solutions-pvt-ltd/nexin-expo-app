@@ -13,7 +13,7 @@ import {
   bootTimeoutError,
   checkSession,
   classifySessionError,
-} from '@/features/auth/utils/authFlow';
+} from '@/features/auth/utils/session';
 
 jest.mock('@/core/log');
 jest.mock('@/features/client-config', () => ({ usePrimeClientConfig: jest.fn() }));

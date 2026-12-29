@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react-native';
 
 import { AccessBadge } from '@/features/stations';
-import { toNearbyStation, toStationPin } from '@/features/stations/api/stations.api';
+import { toNearbyStation, toStationPin } from '@/features/stations/mappers/stations.mapper';
 import { toStationAccess } from '@/features/stations/utils/access';
 
 import { renderWithApp } from '../helpers/render';

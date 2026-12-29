@@ -1,5 +1,5 @@
 import { ENDPOINTS } from '@/core/endpoints';
-import { toProfileStats } from '@/features/profile/api/profile.api';
+import { toProfileStats } from '@/features/profile/mappers/profile.mapper';
 import type { EditProfileForm } from '@/features/profile/types/profile.types';
 import {
   changedFields,

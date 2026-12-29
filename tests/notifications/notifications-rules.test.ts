@@ -1,4 +1,4 @@
-import { toNotification } from '@/features/notifications/api/notifications.api';
+import { toNotification } from '@/features/notifications/mappers/notifications.mapper';
 import { NOTIFICATIONS_COPY } from '@/features/notifications/constants/notifications.constants';
 import type { AppNotification } from '@/features/notifications/types/notifications.types';
 import {

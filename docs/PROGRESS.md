@@ -26,6 +26,64 @@ Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance are merged
 (PR #10).
 
+## 2026-12-29: CharZ EV sync, map sheet, splash and Expo 58.1
+
+Branch `feat/charz-sync`. Merged by hand from CharZ EV; Nexin EV's brand, routes,
+receipts, invoice, station cards and filters are unchanged.
+
+- **Map sheet**: it runs under the floating tab bar to the screen edge, square and borderless at
+  the bottom (`NearbySheet.tsx`). Closed, it shows only the heading. The chips and cards fade in as
+  it opens. The heading is "Charging Stations near you", with no number.
+- **Profile**: the version line has no build number, and falls back to the iOS version on iPhone
+  (`profile/utils/version.ts`). Delete Account already worked; tests were added.
+- **Splash**: `splash.imageWidth` went from 200 to 176, because Android 12+ cut the corners (184 is
+  the most that fits). `brand:check` now checks this (`scripts/lib/splash-circle.ts`).
+  `AppSplashOverlay.tsx` handles phone and app themes separately, and `ThemeProvider.tsx` sets the
+  app's theme natively only once the native splash is hidden (`src/core/splash.ts`).
+- **Fixes**: the typed Add Money amount stays visible on Android; long charger IDs shrink to fit;
+  battery % uses `chargingText`; a payment order with no amount throws,
+  so checkout never opens; nearby stations load only from the user's real location, with "Location
+  is off" and "Enable location" otherwise.
+- **Connector status colours** now equal CharZ EV's: Nexin EV's own values were removed from
+  `brand/brand.config.ts` and the defaults in `brand/schema.ts` match (owner asked). Map pins and
+  station cards still use Nexin EV's `connectorColors`.
+- **Login**: a token refresh that fails offline, or with a 5xx, 408 or 429, keeps the login. Before,
+  408 and 429 signed the user out, and the startup check read the others as a rejected session
+  (`src/core/api.ts`).
+- **Cleanup**: mappers moved to `mappers/<feature>.mapper.ts`; `authFlow.ts` split into
+  `startRoute.ts`, `setupProgress.ts` and `session.ts`. Storage keys, endpoints and routes are the
+  same. File and line references in AUDIT.md are from before this.
+- **Expo 58.1**: Expo `~58.1.5`, React Native `0.88.2`, jest-expo `~58.0.18`; config plugins
+  `expo-image`, `expo-secure-store` (no Face ID text) and `expo-sharing` added.
+
+**Merged with `main` (2026-12-29)**, where the notes above differ, this wins (owner's choice):
+
+- From `main`: no filter chips in the map sheet, the station count in its heading, a View all
+  button, the battery gauge on charging rows, `main`'s connector colours (no `chargingText`), the
+  copy button beside the charger ID, `main`'s API client, no Sentry, no Developer section.
+- From this branch: "Location is off" and Enable location, and nearby stations only from a real
+  location; the Engaged connector status, now blue like Charging. Power Loss stays removed.
+- `main`'s newer station mapping (access, opening hours, connector groups) moved to
+  `stations/mappers/stations.mapper.ts`.
+- Verified: tsc, expo lint, jest (106 suites, 988 tests). Not run on a device. Native packages
+  changed (Expo 58.1, `react-native-keyboard-controller`), so rebuild the dev client.
+
+**Different from CharZ EV**: the filter chips stay and fade in with the cards; half open is
+measured above the tab bar; a closed sheet takes no taps on its hidden cards; View all stays a round
+arrow; there is no Status guide sheet; the tab bar does not hide on scroll.
+`src/core/api.ts` is not split, because its token refresh code differs from CharZ EV's.
+
+**Open**: `logo-dark.png` and `splash-dark.png` wait for the owner's approval. Until then dark mode
+shows the light logo and the native splash is always light. Not decided: the `api.ts` split, the
+next versions, the keystore. The Stations list still falls back to the brand's default region when
+the location read fails (`useStationList.ts`).
+
+**Verified**: tsc, expo lint, brand check, expo-doctor (20/20), jest (99 suites, 888 tests; 93 and
+851 before). Nothing was run on a device. To test on a phone: the sheet and tab bar closed, half
+and fully open; Delete Account; the version line; the splash with phone and app each light and dark,
+on Android 12+ and iPhone; Add Money typing; the map with location off, then on; login, OTP and
+logout; a full charge; QR scan; the invoice; push.
+
 ## Pending
 
 **Phase 6b: charging (the core flow)**

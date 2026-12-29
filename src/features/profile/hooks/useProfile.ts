@@ -60,7 +60,7 @@ export const useProfile = () => {
     openHistory: () => router.push(PROFILE_HREF.history),
     openFavourites: () => router.push(PROFILE_HREF.favourites),
     openNotifications: () => router.push(PROFILE_HREF.notifications),
-    versionLabel: PROFILE_COPY.version(config.brandName, appVersion.version, appVersion.build),
+    versionLabel: PROFILE_COPY.version(config.brandName, appVersion),
     appearance,
     setAppearance,
     notifications,

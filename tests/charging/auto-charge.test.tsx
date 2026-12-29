@@ -5,11 +5,8 @@ import { api } from '@/core/api';
 import { sessionStore } from '@/core/session';
 import { authApi } from '@/features/auth/api/auth.api';
 import { ActiveChargingScreen, AutoChargeVehicleScreen } from '@/features/charging';
-import {
-  chargingApi,
-  toActiveSession,
-  toAutoChargeBody,
-} from '@/features/charging/api/charging.api';
+import { chargingApi } from '@/features/charging/api/charging.api';
+import { toActiveSession, toAutoChargeBody } from '@/features/charging/mappers/charging.mapper';
 import {
   autoChargeSchema,
   canLinkAutoCharge,

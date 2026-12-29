@@ -5,7 +5,7 @@ import { useFleet } from '@/features/fleet';
 
 import { useAuth } from './useAuth';
 import type { BootStatus } from '../types/auth.types';
-import { checkSession, classifySessionError, restoreSession } from '../utils/authFlow';
+import { checkSession, classifySessionError, restoreSession } from '../utils/session';
 
 type Boot = { status: BootStatus; retrying: boolean; retry: () => void };
 

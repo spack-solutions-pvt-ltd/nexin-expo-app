@@ -1,4 +1,4 @@
-import { toActiveSession } from '@/features/charging/api/charging.api';
+import { toActiveSession } from '@/features/charging/mappers/charging.mapper';
 import { receiptBilling, toSessionReceipt } from '@/features/charging/utils/receipt';
 
 const DTO = {

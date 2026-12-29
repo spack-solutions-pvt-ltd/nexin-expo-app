@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Location from 'expo-location';
@@ -31,15 +32,26 @@ jest.mock('expo-router', () => ({
       };
     }, [effect]),
 }));
-jest.mock('@gorhom/bottom-sheet', () => ({
-  __esModule: true,
-  ...jest.requireActual('@gorhom/bottom-sheet/mock'),
-}));
+// The closed sheet takes no taps on its cards, so tests open it the way a drag would.
+let mockSheetChange: (index: number) => void = () => undefined;
+const openSheet = () => act(async () => mockSheetChange(1));
+
+jest.mock('@gorhom/bottom-sheet', () => {
+  const mock = jest.requireActual('@gorhom/bottom-sheet/mock');
+  const { createElement } = jest.requireActual('react');
+  const MockSheet = (props: { children: unknown; onChange: (index: number) => void }) => {
+    mockSheetChange = props.onChange;
+    return createElement(mock.default, null, props.children);
+  };
+  return { __esModule: true, ...mock, default: MockSheet };
+});
 jest.mock('expo-location', () => ({
   Accuracy: { Balanced: 3 },
-  getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
+  getForegroundPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
   requestForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: false })),
-  getLastKnownPositionAsync: jest.fn(async () => null),
+  getLastKnownPositionAsync: jest.fn(async () => ({
+    coords: { latitude: 17.42, longitude: 78.37 },
+  })),
   getCurrentPositionAsync: jest.fn(),
 }));
 
@@ -97,12 +109,116 @@ const PINS = [
 ];
 const NEARBY = [nearby('1', 'Hub One', 17.42, 78.37), nearby('2', 'Hub Two', 17.44, 78.39)];
 
+type Permission = Awaited<ReturnType<typeof Location.getForegroundPermissionsAsync>>;
+const permission = (granted: boolean, canAskAgain = true) =>
+  ({ granted, canAskAgain }) as Permission;
+
+// Location off: the screen's own check and the one made before asking both say no.
+const locationOff = () =>
+  jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission(false));
+
 describe('MapScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useStationFilters.getState().clear();
     getLocations.mockResolvedValue(PINS);
     getNearby.mockResolvedValue(NEARBY);
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission(true));
+  });
+
+  it('location off: loads no nearby stations and offers to enable location', async () => {
+    locationOff();
+    await renderWithApp(<MapScreen />);
+
+    expect(await screen.findByText('Location is off')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enable location' })).toBeTruthy();
+    expect(screen.getByLabelText('Hub One, Available')).toBeTruthy();
+    await refocus();
+    expect(getNearby).not.toHaveBeenCalled();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('Enable location asks, then shows the stations around the user', async () => {
+    locationOff();
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce(permission(true));
+    await renderWithApp(<MapScreen />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Enable location' }));
+
+    expect(await screen.findByLabelText('Hub One, 2/4 Free')).toBeTruthy();
+    expect(screen.queryByText('Location is off')).toBeNull();
+    expect(screen.getByRole('link', { name: 'View all' })).toBeTruthy();
+    expect(getNearby).toHaveBeenCalledTimes(1);
+    expect(getNearby).toHaveBeenCalledWith(
+      { latitude: 17.42, longitude: 78.37 },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('location allowed in Settings: nearby stations load on coming back to the app', async () => {
+    locationOff();
+    await renderWithApp(<MapScreen />);
+    await screen.findByText('Location is off');
+
+    jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission(true));
+    await act(async () => {
+      for (const [event, listener] of jest.mocked(AppState.addEventListener).mock.calls) {
+        if (event === 'change') listener('active');
+      }
+    });
+
+    expect(await screen.findByLabelText('Hub One, 2/4 Free')).toBeTruthy();
+  });
+
+  it('a failed location read offers Enable location instead of the brand region', async () => {
+    jest.mocked(Location.getLastKnownPositionAsync).mockRejectedValueOnce(new Error('GPS off'));
+    await renderWithApp(<MapScreen />);
+
+    expect(await screen.findByRole('button', { name: 'Enable location' })).toBeTruthy();
+    expect(getNearby).not.toHaveBeenCalled();
+  });
+
+  it('GPS off: coming back to the app does not read the location again', async () => {
+    jest.mocked(Location.getLastKnownPositionAsync).mockRejectedValueOnce(new Error('GPS off'));
+    await renderWithApp(<MapScreen />);
+    await screen.findByText('Location is off');
+
+    const reads = jest.mocked(Location.getLastKnownPositionAsync).mock.calls.length;
+    await act(async () => {
+      for (const [event, listener] of jest.mocked(AppState.addEventListener).mock.calls) {
+        if (event === 'change') listener('active');
+      }
+    });
+
+    expect(Location.getLastKnownPositionAsync).toHaveBeenCalledTimes(reads);
+    expect(screen.getByText('Location is off')).toBeTruthy();
+  });
+
+  it('allowed but GPS off: Enable location ends on "Location is off", not on loading', async () => {
+    locationOff();
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce(permission(true));
+    jest.mocked(Location.getLastKnownPositionAsync).mockRejectedValueOnce(new Error('GPS off'));
+    await renderWithApp(<MapScreen />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Enable location' }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Couldn't find your location. Please try again."),
+    );
+    expect(screen.getByText('Location is off')).toBeTruthy();
+    expect(getNearby).not.toHaveBeenCalled();
+  });
+
+  it('Retry with location off reloads the pins only', async () => {
+    locationOff();
+    getLocations.mockRejectedValueOnce(new Error('down'));
+    await renderWithApp(<MapScreen />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(getLocations).toHaveBeenCalledTimes(2));
+    expect(getNearby).not.toHaveBeenCalled();
   });
 
   it('shows pins and the nearby sheet without asking for location', async () => {
@@ -112,7 +228,7 @@ describe('MapScreen', () => {
       await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available'),
     ).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
-    expect(screen.getByText('2 charging stations near you')).toBeTruthy();
+    expect(screen.getByRole('header', { name: '2 charging stations near you' })).toBeTruthy();
     expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all' }));
@@ -153,7 +269,7 @@ describe('MapScreen', () => {
     );
   });
 
-  it('no fix in time: opens on the brand region instead of waiting forever', async () => {
+  it('no fix in time: the map stops waiting, but nearby never uses the brand region', async () => {
     jest.useFakeTimers();
     try {
       jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({
@@ -171,8 +287,10 @@ describe('MapScreen', () => {
       await act(async () => {
         jest.advanceTimersByTime(4000);
       });
-      expect(screen.queryByLabelText('Finding your location')).toBeNull();
-      expect(getNearby).toHaveBeenCalledTimes(1);
+      expect(await screen.findByTestId('station-map')).toBeTruthy();
+      expect(screen.getByText('Finding stations around you')).toBeTruthy();
+      expect(screen.queryByText('Location is off')).toBeNull();
+      expect(getNearby).not.toHaveBeenCalled();
     } finally {
       jest.useRealTimers();
     }
@@ -261,6 +379,7 @@ describe('MapScreen', () => {
     await renderWithApp(<MapScreen />);
     await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
+    await openSheet();
     await fireEvent.press(screen.getByLabelText('Hub One, 2/4 Free'));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
@@ -281,8 +400,9 @@ describe('MapScreen', () => {
   });
 
   it('my-location asks only on tap, and a denial explains how to turn it on', async () => {
+    locationOff();
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
+    await screen.findByLabelText('Hub One, Available');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Go to my location' }));
 
@@ -293,10 +413,9 @@ describe('MapScreen', () => {
   });
 
   it('my-location moves the map once, even for the first fix', async () => {
-    const permission = { granted: true, canAskAgain: true } as Awaited<
-      ReturnType<typeof Location.requestForegroundPermissionsAsync>
-    >;
-    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce(permission);
+    locationOff();
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce(permission(true));
+    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValueOnce(null);
     jest.mocked(Location.getCurrentPositionAsync).mockResolvedValueOnce({
       coords: { latitude: 12.97, longitude: 77.59 },
     } as Awaited<ReturnType<typeof Location.getCurrentPositionAsync>>);
@@ -342,7 +461,9 @@ describe('MapScreen', () => {
     getNearby.mockResolvedValue([]);
     await renderWithApp(<MapScreen />);
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Clear filters' }));
+    await screen.findByRole('button', { name: 'Clear filters' });
+    await openSheet();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
     expect(useStationFilters.getState().filters.minPowerKw).toBeNull();
   });
 });

@@ -1,11 +1,13 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
 import { sessionStore } from '@/core/session';
 import { openCheckout, type PaymentError } from '@/core/payments';
 import { authApi } from '@/features/auth/api/auth.api';
 import { AddMoneyScreen, WalletHistoryScreen, WalletScreen } from '@/features/wallet';
 import { walletApi } from '@/features/wallet/api/wallet.api';
+import { toPaymentOrder } from '@/features/wallet/mappers/wallet.mapper';
 import type { WalletTransaction } from '@/features/wallet/types/wallet.types';
 import { toast } from '@/shared/utils/toast';
 
@@ -225,6 +227,27 @@ describe('AddMoneyScreen', () => {
     expect(await screen.findByText('Payment Not Confirmed')).toBeTruthy();
     expect(screen.getByText(/Please don't pay again/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull();
+  });
+
+  it('an order without an amount never opens checkout', async () => {
+    createOrder.mockImplementation(async () =>
+      toPaymentOrder({ keyId: 'k', orderId: 'o', amount: 0 }),
+    );
+    await renderWithApp(<AddMoneyScreen initialAmount="500" />);
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Add ₹500' })));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(checkout).not.toHaveBeenCalled();
+  });
+
+  // Android measured the field as 0 high after the first digit, so the amount vanished.
+  it('the amount field keeps its height, so the typed amount stays visible', async () => {
+    await renderWithApp(<AddMoneyScreen initialAmount="500" />);
+
+    const input = screen.getByDisplayValue('500');
+    expect(StyleSheet.flatten(input.props.style).alignSelf).toBe('stretch');
+    expect(StyleSheet.flatten(input.parent?.props.style).minHeight).toBeGreaterThan(0);
   });
 
   it('a build without Razorpay says to update instead of crashing', async () => {

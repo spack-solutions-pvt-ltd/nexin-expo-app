@@ -6,7 +6,8 @@ import { sessionStore } from '@/core/session';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import { ResumeChargingBar, ResumeChargingOverlay, useRunningSessions } from '@/features/charging';
-import { chargingApi, toActiveSession } from '@/features/charging/api/charging.api';
+import { chargingApi } from '@/features/charging/api/charging.api';
+import { toActiveSession } from '@/features/charging/mappers/charging.mapper';
 import { saveSessionLimit } from '@/features/charging/utils/sessionLimit';
 import { kv, KV_KEYS } from '@/core/storage';
 

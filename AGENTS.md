@@ -57,7 +57,7 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 - Routes live in `src/app/`, typed routes are on (`experiments.typedRoutes`).
 - Four route groups, each with a one-line `_layout.tsx` that renders `GuardedStack`:
   `(auth)` signed out, `(setup)` signed in but first-run steps open, `(app)` consumer,
-  `(fleet)` driver. The session decides the group (`auth/utils/authFlow.ts`), so a signed-out
+  `(fleet)` driver. The session decides the group (`auth/utils/startRoute.ts`), so a signed-out
   deep link can never open a signed-in screen. `(auth)/(fleet-auth)` adds the fleet flag check.
 - `/` is only the root `StartRedirect`. Never put an `index.tsx` directly inside a group: groups
   add nothing to the URL, so it would also be `/` and loop the guard redirect.
@@ -80,8 +80,9 @@ This file is the single rulebook. When another doc disagrees with it, this file 
    paths with params). Never write a URL string anywhere else.
 3. `api/<feature>.api.ts`: every network call of the feature, and nothing else. It exports one
    object, `<feature>Api = { getUser, ... }`. Each call returns a domain model, never raw
-   `response.data`; its DTO mapper (`toUser`, `toFleetUser`, ...) is a separate named export in
-   the same file, used by the api object and by tests. Components never see raw API shapes.
+   `response.data`. The DTO mappers (`toUser`, `toFleetUser`, ...) are named exports of
+   `mappers/<feature>.mapper.ts`, used by the api object and by tests. Components never see raw
+   API shapes.
 4. `hooks/`: one hook per file (`useLoginForm.ts`). A context provider sits in the file of its
    hook (`useAuth.tsx` holds `AuthProvider` + `useAuth`). Write a hook when the logic loads
    data, runs effects, is shared, or needs its own test. Simple screen-only state (a toggle,
@@ -97,7 +98,8 @@ This file is the single rulebook. When another doc disagrees with it, this file 
    A file that also reads storage or calls the API says so in its first comment. A helper
    with one caller stays in that caller's file; move it to `utils/` when a second caller
    appears or it needs its own test.
-6. Zustand = client state only (the token store in src/core/session.ts, filters). Server data
+6. Zustand = client state only (the token store in src/core/session.ts, the splash
+   phase in src/core/splash.ts, filters). Server data
    lives in the contexts (user, driver, client config) or in a screen's `useRequest`. Contexts
    reset on every session change and drop responses for the previous session.
 7. Errors: `apiError` + `isX` guards from src/core/api.ts, shown with `getErrorMessage` and
@@ -152,7 +154,7 @@ scripts/                  brand and release preflight checks (tsx)
 src/app/                  expo-router route files (thin, default exports)
 src/core/*.ts             infrastructure, flat files: api, config, endpoints, log, maps,
                           network, payments, permissions, request, session, socket,
-                          storage
+                          splash, storage
 src/shared/
   components/             App* kit (AppText, AppButton, AppScreen...) + connectors/, index.ts
   theme/                  tokens, palette, color, ThemeProvider, fonts
@@ -160,11 +162,12 @@ src/shared/
   assets/images.ts        every image the app require()s
 src/types/                ambient module declarations (fonts, images)
 src/features/<feature>/   only the subfolders it needs, never empty ones
-  api/<feature>.api.ts    network calls + DTO mappers
+  api/<feature>.api.ts    network calls
+  mappers/<feature>.mapper.ts   server data to app models (toUser, toVehicle)
   hooks/useXxx.ts         one hook (or provider + hook) per file; .tsx only if it has JSX
   types/<feature>.types.ts      DTOs, models, unions
   constants/<feature>.constants.ts   copy, timeouts, lengths, route hrefs; no UI imports
-  utils/<topic>.ts        pure rules (contact.ts, authFlow.ts, form.ts)
+  utils/<topic>.ts        pure rules (contact.ts, startRoute.ts, form.ts)
   screens/                screen components (default exports)
   components/             UI used only by this feature (default exports)
   index.ts                public exports; src/app and other features import only from here
@@ -182,6 +185,7 @@ history, home (tab bar), notifications, profile, setup, stations, vehicles, wall
 | Feature component | PascalCase, default export                  | `OtpInput.tsx`                       |
 | Shared component  | `App` prefix, default export                | `AppButton.tsx`                      |
 | API file          | `<feature>.api.ts`, exports `<feature>Api`  | `auth.api.ts` -> `authApi`           |
+| Mapper file       | `<feature>.mapper.ts`, exports `toX`        | `auth.mapper.ts` -> `toUser`         |
 | Types file        | `<feature>.types.ts`                        | `vehicles.types.ts`                  |
 | Constants file    | `<feature>.constants.ts`                    | `setup.constants.ts`                 |
 | Hook file         | `useXxx.ts`, named export                   | `useOtpForm.ts`                      |

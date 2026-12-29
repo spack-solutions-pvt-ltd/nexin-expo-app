@@ -3,11 +3,8 @@ import { router } from 'expo-router';
 
 import { apiError } from '@/core/api';
 import { FavouriteSpotsScreen } from '@/features/stations';
-import {
-  stationsApi,
-  toFavouriteStation,
-  toStationDetails,
-} from '@/features/stations/api/stations.api';
+import { stationsApi } from '@/features/stations/api/stations.api';
+import { toFavouriteStation, toStationDetails } from '@/features/stations/mappers/stations.mapper';
 import type { FavouriteStation } from '@/features/stations/types/stations.types';
 import { toFavouriteCard } from '@/features/stations/utils/favourites';
 import { clearStationCache } from '@/features/stations/utils/stationCache';

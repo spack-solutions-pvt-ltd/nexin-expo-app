@@ -23,12 +23,13 @@ describe('StatusInfoSheet', () => {
       'Suspended EV',
       'Suspended EVSE',
       'Finishing',
+      'Engaged',
       'Unavailable',
       'Faulted',
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    for (const label of ['Engaged', 'Power Loss', 'Reserved']) {
+    for (const label of ['Power Loss', 'Reserved']) {
       expect(screen.queryByText(label)).toBeNull();
     }
     expect(screen.getByLabelText('Faulted. Technical fault')).toBeTruthy();

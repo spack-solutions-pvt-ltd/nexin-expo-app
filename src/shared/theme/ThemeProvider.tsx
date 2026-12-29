@@ -3,6 +3,7 @@ import { Appearance, useColorScheme } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { brand } from '@/core/config';
+import { useSplash } from '@/core/splash';
 import { KV_KEYS, kv } from '@/core/storage';
 
 import { buildPalette, type ColorScheme, type Palette } from './palette';
@@ -87,10 +88,14 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const [appearance, setAppearanceState] = useState<AppearancePreference>(readAppearance);
   const scheme = resolveScheme(appearance, device, schemeOverride);
 
-  // Native parts (switches, keyboard, alerts) follow the same choice.
+  const nativeSplashHidden = useSplash(s => s.nativeHidden);
+
+  // Native parts (switches, keyboard, alerts) follow the same choice, but only once the native
+  // splash is gone: iOS would restyle it while it still shows.
   useEffect(() => {
+    if (!nativeSplashHidden) return;
     Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
-  }, [appearance]);
+  }, [appearance, nativeSplashHidden]);
 
   const value = useMemo<ThemeContextType>(
     () => ({

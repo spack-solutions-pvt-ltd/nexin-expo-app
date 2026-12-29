@@ -51,6 +51,7 @@ const brandConfig = {
     suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
     finishing: { main: '#159A67', tint: '#159A67' },
     reserved: { main: '#C98208', tint: '#C98208' },
+    engaged: { main: '#2E7CF6', tint: '#4F93F8' },
     unavailable: { main: '#78909B', tint: '#78909B' },
     faulted: { main: '#78909B', tint: '#78909B' },
     offline: { main: '#D63F3F', tint: '#D63F3F' },
@@ -60,7 +61,7 @@ const brandConfig = {
   appearance: 'light',
   mapStyle: 'grayscale',
   adaptiveIcon: { backgroundColor: '#0B5A82' },
-  splash: { imageWidth: 200, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
+  splash: { imageWidth: 176, backgroundColor: '#FFFFFF', darkBackgroundColor: '#0A0E0F' },
 
   fontFamily: 'Inter',
   locale: 'en-IN',

@@ -5,7 +5,7 @@ import { sessionStore, signOutThen, useSession, type SessionMode } from '@/core/
 
 import { authApi } from '../api/auth.api';
 import type { User } from '../types/auth.types';
-import { serverLogout } from '../utils/authFlow';
+import { serverLogout } from '../utils/session';
 
 type AuthContextType = {
   mode: SessionMode;

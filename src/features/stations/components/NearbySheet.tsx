@@ -6,10 +6,11 @@ import BottomSheet, {
   useBottomSheetSpringConfigs,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
-import { ArrowUpRight, FilterX, MapPinOff } from 'lucide-react-native';
+import { ArrowUpRight, FilterX, LocateFixed, MapPinOff } from 'lucide-react-native';
 import Animated, {
   Easing,
   cancelAnimation,
+  interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -17,28 +18,32 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
-import { AppEmptyState, AppPressable, AppText } from '@/shared/components';
+import { AppEmptyState, AppFade, AppPressable, AppText } from '@/shared/components';
 
 import StationListCard from './StationListCard';
 
 import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
-import { MAP_COPY } from '../constants/stations.constants';
+import { LIST_COPY, MAP_COPY } from '../constants/stations.constants';
 import type { NearbyStation } from '../types/stations.types';
 
 type NearbySheetProps = {
   stations: NearbyStation[];
   loading: boolean;
+  locationOff: boolean;
   hasFilters: boolean;
   // Snaps back to the header, e.g. when a pin is picked on the map.
   collapsed: boolean;
   topInset: number;
-  bottomInset: number;
+  // The tab bar floats over the sheet's bottom, so the two read as one panel.
+  tabBarHeight: number;
   onExpand: () => void;
   onPressStation: (stationId: string) => void;
   onDirections: (station: NearbyStation) => void;
   onViewAll: () => void;
+  onEnableLocation: () => void;
   onClearFilters: () => void;
   // 0 at the peek, 1 when opened; the map fades its controls with it.
   animatedIndex?: SharedValue<number>;
@@ -50,6 +55,9 @@ const BUTTON = 40;
 
 // Handle, heading row and refresh line.
 export const NEARBY_SHEET_PEEK = space[12] + space[8];
+
+// How far the sheet opens (0 = peek, 1 = half) before the cards are fully shown.
+const CARDS_IN = 0.4;
 
 // Solid: a blur over the live map redraws on every frame while panning.
 const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
@@ -105,21 +113,45 @@ const RefreshLine = ({ active }: { active: boolean }) => {
 const NearbySheet = ({
   stations,
   loading,
+  locationOff,
   hasFilters,
   collapsed,
   topInset,
-  bottomInset,
+  tabBarHeight,
   onExpand,
   onPressStation,
   onDirections,
   onViewAll,
+  onEnableLocation,
   onClearFilters,
   animatedIndex,
 }: NearbySheetProps) => {
   const t = useTheme();
   const ref = useRef<BottomSheet>(null);
-  const waiting = loading && !stations.length;
+  const HeaderIcon = locationOff ? LocateFixed : ArrowUpRight;
+  const buttonLabel = locationOff ? LIST_COPY.enableLocation : MAP_COPY.viewAll;
+  const heading = locationOff
+    ? MAP_COPY.nearbyHeadingOff
+    : loading && !stations.length
+      ? MAP_COPY.nearbyLoading
+      : MAP_COPY.nearbyHeading(stations.length);
   const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
+  const { height } = useSafeAreaFrame();
+  // Half of the space above the tab bar, so a tall bar never swallows this stop.
+  const half = tabBarHeight + (height - topInset - tabBarHeight) / 2;
+  const [open, setOpen] = useState(false);
+  const ownIndex = useSharedValue(0);
+  const index = animatedIndex ?? ownIndex;
+
+  // At the peek only the heading shows; the cards appear as the sheet opens.
+  const cards = useAnimatedStyle(() => ({
+    opacity: interpolate(index.get(), [0, CARDS_IN], [0, 1], 'clamp'),
+  }));
+
+  const onChange = (next: number) => {
+    setOpen(next > 0);
+    if (next > 0) onExpand();
+  };
 
   useEffect(() => {
     if (collapsed) ref.current?.snapToIndex(0);
@@ -128,6 +160,15 @@ const NearbySheet = ({
   const empty = () => {
     // The heading and the sweeping line say it's loading; no placeholder cards.
     if (loading) return undefined;
+    if (locationOff) {
+      return (
+        <AppEmptyState
+          icon={MapPinOff}
+          title={LIST_COPY.locationOffTitle}
+          description={LIST_COPY.locationOffBody}
+        />
+      );
+    }
     return (
       <AppEmptyState
         icon={MapPinOff}
@@ -141,73 +182,87 @@ const NearbySheet = ({
   };
 
   return (
-    <BottomSheet
-      ref={ref}
-      index={0}
-      // Full goes up to the search bar, via topInset.
-      snapPoints={[NEARBY_SHEET_PEEK, '50%', '100%']}
-      enableDynamicSizing={false}
-      animationConfigs={animationConfigs}
-      animatedIndex={animatedIndex}
-      enableOverDrag={false}
-      topInset={topInset}
-      bottomInset={bottomInset}
-      onChange={index => index > 0 && onExpand()}
-      backgroundComponent={SheetBackground}
-      handleIndicatorStyle={[styles.handle, { backgroundColor: t.colors.borderStrong }]}
-    >
-      <View style={styles.header}>
-        <View style={[styles.row, styles.headingRow]}>
-          <AppText
-            variant="headline"
-            accessibilityRole="header"
-            numberOfLines={1}
-            style={styles.grow}
-          >
-            {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading(stations.length)}
-          </AppText>
-          <AppPressable
-            onPress={onViewAll}
-            feedback="scale"
-            accessibilityRole="link"
-            accessibilityLabel={MAP_COPY.viewAll}
-            style={[
-              styles.row,
-              styles.button,
-              {
-                borderColor: t.colors.borderStrong,
-                backgroundColor: t.colors.surfaceRaised,
-              },
-            ]}
-          >
-            <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
-              {MAP_COPY.viewAll}
+    <>
+      <BottomSheet
+        ref={ref}
+        index={0}
+        // Full goes up to the search bar, via topInset.
+        snapPoints={[NEARBY_SHEET_PEEK + tabBarHeight, half, '100%']}
+        enableDynamicSizing={false}
+        animationConfigs={animationConfigs}
+        animatedIndex={index}
+        enableOverDrag={false}
+        topInset={topInset}
+        onChange={onChange}
+        backgroundComponent={SheetBackground}
+        handleIndicatorStyle={[styles.handle, { backgroundColor: t.colors.borderStrong }]}
+      >
+        <View style={styles.header}>
+          <View style={[styles.row, styles.headingRow]}>
+            <AppText
+              variant="headline"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={styles.grow}
+            >
+              {heading}
             </AppText>
-            <ArrowUpRight color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
-          </AppPressable>
+            <AppPressable
+              onPress={locationOff ? onEnableLocation : onViewAll}
+              feedback="scale"
+              accessibilityRole={locationOff ? 'button' : 'link'}
+              accessibilityLabel={buttonLabel}
+              style={[
+                styles.row,
+                styles.button,
+                {
+                  borderColor: t.colors.borderStrong,
+                  backgroundColor: t.colors.surfaceRaised,
+                },
+              ]}
+            >
+              <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
+                {buttonLabel}
+              </AppText>
+              <HeaderIcon color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
+            </AppPressable>
+          </View>
+          <RefreshLine active={loading} />
         </View>
-        <RefreshLine active={loading} />
-      </View>
 
-      <BottomSheetFlatList
-        data={stations}
-        keyExtractor={(station: NearbyStation) => station.id}
-        renderItem={({ item }: { item: NearbyStation }) => (
-          <StationListCard
-            station={item}
-            compact
-            onPress={onPressStation}
-            onDirections={onDirections}
+        {/* Invisible at the peek, so nothing here may be tapped through the gap by the tab bar. */}
+        <Animated.View
+          testID="nearby-cards"
+          pointerEvents={open ? 'auto' : 'none'}
+          style={[styles.grow, cards]}
+        >
+          <BottomSheetFlatList
+            testID="nearby-list"
+            data={stations}
+            keyExtractor={(station: NearbyStation) => station.id}
+            renderItem={({ item }: { item: NearbyStation }) => (
+              <StationListCard
+                station={item}
+                compact
+                onPress={onPressStation}
+                onDirections={onDirections}
+              />
+            )}
+            ListEmptyComponent={empty()}
+            showsVerticalScrollIndicator={false}
+            // A short list: render it all at once, nothing mounts mid-scroll.
+            initialNumToRender={10}
+            windowSize={5}
+            contentContainerStyle={[styles.list, { paddingBottom: tabBarHeight + space[4] }]}
           />
-        )}
-        ListEmptyComponent={empty()}
-        showsVerticalScrollIndicator={false}
-        // A short list: render it all at once, nothing mounts mid-scroll.
-        initialNumToRender={10}
-        windowSize={5}
-        contentContainerStyle={styles.list}
-      />
-    </BottomSheet>
+        </Animated.View>
+      </BottomSheet>
+
+      {/* Cards fade out under the tab bar; in the sheet colour, so the bar sits on one panel. */}
+      <View pointerEvents="none" style={[styles.underBar, { height: tabBarHeight }]}>
+        <AppFade id="nearby-under-bar" color={t.colors.sheet} from={1} to={0} />
+      </View>
+    </>
   );
 };
 
@@ -221,7 +276,13 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
-  background: { borderRadius: radius.sheet, borderWidth: layout.hairline },
+  // Square, borderless bottom: it runs under the tab bar to the screen edge.
+  background: {
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    borderTopWidth: layout.hairline,
+  },
+  underBar: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden' },
   line: { overflow: 'hidden', height: LINE, marginHorizontal: layout.screenPadding },
   sweep: { position: 'absolute', top: 0, left: 0, height: LINE, borderRadius: radius.pill },
   handle: { width: space[8] + space[1], height: space[1] + 1 },
@@ -231,8 +292,6 @@ const styles = StyleSheet.create({
     gap: space[2] + space.half,
     paddingTop: space[1],
     paddingHorizontal: layout.screenPadding,
-    // The sheet already ends above the tab bar (bottomInset).
-    paddingBottom: space[4],
   },
   button: {
     height: BUTTON,

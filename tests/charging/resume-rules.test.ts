@@ -1,8 +1,5 @@
-import {
-  chargingApi,
-  toActiveSession,
-  toRunningSessions,
-} from '@/features/charging/api/charging.api';
+import { chargingApi } from '@/features/charging/api/charging.api';
+import { toActiveSession, toRunningSessions } from '@/features/charging/mappers/charging.mapper';
 import { showResumeBar } from '@/features/charging/utils/resume';
 
 describe('toRunningSessions (#37: array per BLUEPRINT, object per the old app)', () => {

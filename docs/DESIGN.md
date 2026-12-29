@@ -101,8 +101,8 @@ the driver find, start, watch or pay for a charge.
   group at a time, fading in, in a two-column grid of `StatusLegendItem` tiles:
   a diagonal gradient of the status colour (16% to 3%) over `surfaceRaised`, a 1 pt edge at 28%, an 8 pt dot with a soft glow (or
   the circled P for type), the name in caption SemiBold and a few words on one caption line. The Connector tab
-  lists the nine OCPP states (Available, Preparing, Charging, Suspended EV, Suspended EVSE,
-  Finishing, Reserved, Unavailable, Faulted). The full sentence for each state is
+  lists ten states (Available, Preparing, Charging, Suspended EV, Suspended EVSE,
+  Finishing, Reserved, Engaged, Unavailable, Faulted). The full sentence for each state is
   `CONNECTOR_MEANING`, shown in Station Details' busy-connector toast and the Charging Summary
   card. No colours of
   its own: each comes from the app's mapper (`toConnectorStatus`, `toStationStatus` +
@@ -132,9 +132,11 @@ the driver find, start, watch or pay for a charge.
   the screen under the top bar and the spare height goes into the tear-line gaps.
   `invoiceDensity` (history/utils/receipt.ts) counts the rows: when they don't fit, the card
   drops the barcode first, then falls back to 12 pt rows.
-- Nearby stations on the map: a sheet above the tab bar (Liquid Glass on iOS, the `sheet` colour, a step
-  darker than the page, on Android) titled "5 charging stations near you" with a round View all arrow and `AppChip`
-  quick filters (Available, AC, DC; they narrow the loaded list only). Stations use the
+- Nearby stations on the map: a solid sheet in the `sheet` colour that runs under the floating tab
+  bar to the screen edge, square and borderless at the bottom, so the two read as one panel. Closed,
+  it shows only the heading row: "5 charging stations near you" with a View all button. The cards
+  fade in as it opens and fade out under the tab bar. With location off the button becomes
+  "Enable location" and the open sheet says "Location is off". Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
   station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
   (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
@@ -248,12 +250,15 @@ the driver find, start, watch or pay for a charge.
   `t.colors.status.connector.<state>` with `main` (pill dot) and `tint` (card wash); labels
   follow the CruzeEV app (Suspended EV, Suspended EVSE), except Offline, which says
   "Offline". A sub-status keeps its detail ("Faulted-DoorOpen" -> "Faulted - Door Open").
-  Status text uses one shade per colour family (`statusInk`) on every screen.
+  Status text uses one shade per colour family (`statusInk`) on every screen; in Station Details
+  the Charging, Preparing and Engaged text uses the dot's own colour.
 
 ## Splash, onboarding, auth and first-run setup (flat)
 - Completely flat: no shadows, glows or blurs. Shape comes from flat fills (accent,
   accentSoft, surfaceSunken) and 1 pt lines.
-- `SplashOverlay` pixel-matches the native splash. If boot takes over 700 ms a thin accent
+- `AppSplashOverlay` first matches the native splash, which follows the phone's theme. It then
+  fades to the app's theme at the same size, and only then moves the logo. Status bar icons
+  follow the phone first, then the app. If boot takes over 700 ms a thin accent
   line sweeps near the bottom. When ready the logo docks into the auth top bar's logo slot
   (`layout.topBarHeight` / `layout.logoHeight`) while the backdrop fades, so login appears to
   grow out of the splash.

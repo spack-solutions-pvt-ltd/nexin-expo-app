@@ -49,7 +49,8 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
 
 ## Tabs and discovery (features: home, stations, wallet, profile)
 
-10. **Map** `/home`: clustered stations, filters, nearby sheet, my location, resume-charging
+10. **Map** `/home`: clustered stations, filters, nearby sheet (runs under the tab bar;
+    nearby stations load only from the user's real location), my location, resume-charging
     bar. API: GET /station/locations, GET /station, GET /device-transactions/running-transaction.
     States: thin sliding loading bar above the tab bar (locating, loading stations; map stays
     usable), E.

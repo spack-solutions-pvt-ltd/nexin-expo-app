@@ -41,7 +41,8 @@ Sizes now: auth `hooks.tsx` 309 lines, `session.ts` 159; fleet `hooks.tsx` 43; c
 ## Decisions and deviations
 
 - `hooks.tsx`, not `hooks.ts`: providers use JSX (owner approved).
-- DTO mappers stay in `api.ts` next to their call; calls return models (owner approved).
+- DTO mappers live in `mappers/<feature>.mapper.ts`; calls return models (owner asked,
+  2026-12-29).
 - Optional `<topic>.ts` for pure rules (owner approved for auth as `session.ts`). Fleet and
   client-config don't need one: their pure logic is a mapper (api.ts) or the cache schema,
   which lives in client-config `hooks.tsx` (no UI imports, so tests load it directly).

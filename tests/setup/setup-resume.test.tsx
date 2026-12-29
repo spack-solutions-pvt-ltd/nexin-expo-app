@@ -8,7 +8,11 @@ import { KV_KEYS, kv } from '@/core/storage';
 import { GuardedStack, StartRedirect } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import type { User } from '@/features/auth/types/auth.types';
-import { markOnboardingDone, saveSetupStep, setupStepFor } from '@/features/auth/utils/authFlow';
+import {
+  markOnboardingDone,
+  saveSetupStep,
+  setupStepFor,
+} from '@/features/auth/utils/setupProgress';
 import { PermissionsScreen, ProfileSetupScreen, VehicleSetupScreen } from '@/features/setup';
 import { vehiclesApi } from '@/features/vehicles/api/vehicles.api';
 

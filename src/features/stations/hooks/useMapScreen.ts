@@ -51,15 +51,17 @@ export const useMapScreen = () => {
   const { location, locating, locate, permission, readFailed } = useUserLocation();
   const center: Coordinates = location ?? DEFAULT_REGION;
   const [gaveUp, setGaveUp] = useState(false);
-  // Nearby stations load once the map knows where the user is (or that it can't).
-  const located = location !== null || permission === 'off' || readFailed || gaveUp;
+  // The map stops waiting once it knows where the user is (or that it can't).
+  const locationOff = !location && (permission === 'off' || readFailed);
+  const located = location !== null || locationOff || gaveUp;
 
   useEffect(() => {
     const timer = setTimeout(() => setGaveUp(true), LOCATION_WAIT_MS);
     return () => clearTimeout(timer);
   }, []);
 
-  const stations = useMapStations(center, filters, located);
+  // The default region only places the map; nearby stations need a real location.
+  const stations = useMapStations(center, filters, location !== null);
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -140,7 +142,8 @@ export const useMapScreen = () => {
         : null,
     mapItems: clusters.items,
     nearby: stations.nearby,
-    loadingNearby: stations.loadingNearby,
+    locationOff,
+    loadingNearby: !locationOff && stations.loadingNearby,
     failed: stations.failed,
     retry: stations.retry,
     selectedId,

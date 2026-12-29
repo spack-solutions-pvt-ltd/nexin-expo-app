@@ -15,6 +15,7 @@ const OCPP: Record<string, ConnectorStatus> = {
   suspendedevse: { state: 'suspendedEvse', label: 'Suspended EVSE' },
   finishing: { state: 'finishing', label: 'Finishing' },
   reserved: { state: 'reserved', label: 'Reserved' },
+  engaged: { state: 'engaged', label: 'Engaged' },
   unavailable: { state: 'unavailable', label: 'Unavailable' },
   faulted: { state: 'faulted', label: 'Faulted' },
 };
@@ -54,6 +55,7 @@ const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
   charging: 'accentText',
   finishing: 'successText',
+  engaged: 'accentText',
   preparing: 'accentText',
   suspendedEv: 'caution',
   suspendedEvse: 'caution',
@@ -93,6 +95,7 @@ const GROUP_OF: Partial<Record<ConnectorState, keyof ConnectorGroups>> = {
   finishing: 'availableFinish',
   preparing: 'chargingPreparing',
   charging: 'chargingPreparing',
+  engaged: 'chargingPreparing',
   suspendedEv: 'suspended',
   suspendedEvse: 'suspended',
   unavailable: 'unavailableFaulted',

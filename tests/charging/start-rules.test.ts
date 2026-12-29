@@ -1,4 +1,4 @@
-import { toStartedSessionId } from '@/features/charging/api/charging.api';
+import { toStartedSessionId } from '@/features/charging/mappers/charging.mapper';
 import type { Estimate } from '@/features/charging/types/charging.types';
 import { clock, startBody } from '@/features/charging/utils/start';
 

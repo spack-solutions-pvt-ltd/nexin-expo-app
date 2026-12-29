@@ -6,11 +6,9 @@ import { brand } from '@/core/config';
 import { sessionStore } from '@/core/session';
 import FleetOtpRoute from '@/app/(auth)/(fleet-auth)/fleet-otp';
 import { FleetLoginScreen, GuardedStack, LoginScreen, StartRedirect } from '@/features/auth';
-import { markOnboardingDone } from '@/features/auth/utils/authFlow';
-import {
-  clientConfigApi,
-  fallbackClientConfig,
-} from '@/features/client-config/api/clientConfig.api';
+import { markOnboardingDone } from '@/features/auth/utils/setupProgress';
+import { clientConfigApi } from '@/features/client-config/api/clientConfig.api';
+import { fallbackClientConfig } from '@/features/client-config/mappers/clientConfig.mapper';
 import { fleetApi } from '@/features/fleet/api/fleet.api';
 
 import { AppProviders } from '../helpers/render';

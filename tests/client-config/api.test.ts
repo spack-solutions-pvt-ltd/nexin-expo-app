@@ -4,7 +4,7 @@ import {
   fallbackClientConfig,
   toClientConfig,
   webUrl,
-} from '@/features/client-config/api/clientConfig.api';
+} from '@/features/client-config/mappers/clientConfig.mapper';
 
 // The staging response (2026-11-25), with the logo shortened.
 const FULL = {

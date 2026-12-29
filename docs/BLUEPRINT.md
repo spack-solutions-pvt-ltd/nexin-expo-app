@@ -732,7 +732,7 @@ export function useNearbyStations(p: NearbyParams) {
 export default function AppLayout() {
   return <GuardedStack group="app" />;
 }
-// GuardedStack (auth/components) calls useRouteGuard -> guardRoute (auth/utils/authFlow.ts):
+// GuardedStack (auth/components) calls useRouteGuard -> guardRoute (auth/utils/startRoute.ts):
 // allow -> <Stack />, redirect -> <Redirect href="/" />, end-session -> sign out.
 ```
 

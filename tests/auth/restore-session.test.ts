@@ -1,4 +1,4 @@
-import { restoreSession } from '@/features/auth/utils/authFlow';
+import { restoreSession } from '@/features/auth/utils/session';
 
 const calls: string[] = [];
 

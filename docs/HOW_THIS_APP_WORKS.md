@@ -42,6 +42,7 @@ Every feature uses the same folders. It only creates the ones it needs.
 ```
 features/<name>/
   api/<name>.api.ts           network calls, as one object: authApi = { requestOtp, ... }
+  mappers/<name>.mapper.ts    server data to app models: toUser, toVehicle
   hooks/useXxx.ts             one hook per file: state, logic, effects
   types/<name>.types.ts       types for API data (DTOs) and for the app (models)
   constants/<name>.constants.ts   copy, timeouts, lengths, route hrefs
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
 | A new screen           | `features/<name>/screens/XScreen.tsx`, export it from `index.ts`  |
 | A new route            | a `src/app/...` file that only does `export default XScreen`      |
 | An API path            | `src/core/endpoints.ts`. Nowhere else                             |
-| An API call            | the feature's `api/<name>.api.ts` object, with a `toX` mapper     |
+| An API call            | the feature's `api/<name>.api.ts`; its `toX` is in `mappers/`     |
 | Form logic, state      | `features/<name>/hooks/useXxx.ts` (react-hook-form + zod)         |
 | A reusable component   | `src/shared/components/AppX.tsx`, export it from `index.ts` there |
 | An image               | `src/shared/assets/images.ts`, then use `images.name`             |
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
    the tokens with `sessionStore.signIn` (`src/core/session.ts`).
 7. **Where next.** The session changed, so the route guard (`hooks/useRouteGuard.ts`) sends the
    user to `/`. `useStartRoute` loads the user and picks the setup step or home with
-   `resolveStartRoute` (`utils/authFlow.ts`). See "Startup and first-run setup" below.
+   `resolveStartRoute` (`utils/startRoute.ts`). See "Startup and first-run setup" below.
 
 Every feature works this way: **route → screen → hook → api**.
 
@@ -157,8 +158,8 @@ alone: the session mode and the saved setup step decide.
   With no saved step, `isFirstLogin` decides (`profile` or `done`).
 - The guards back this up: `(app)` only opens when setup is done, `(setup)` only opens the
   current step, so a finished step (like Vehicle) can't be opened again.
-- Rules: `setupStepFor`, `saveSetupStep`, `resolveStartRoute` and `guardRoute` in
-  `features/auth/utils/authFlow.ts`. Tests: `tests/auth/routes.test.ts` and
+- Rules: `resolveStartRoute` and `guardRoute` in `features/auth/utils/startRoute.ts`,
+  `setupStepFor` and `saveSetupStep` in `setupProgress.ts`. Tests: `tests/auth/routes.test.ts` and
   `tests/setup/setup-resume.test.tsx`.
 
 ## Fleet login
@@ -185,7 +186,7 @@ example, steps inside one screen, like the vehicle wizard).
 - [ ] Add the API paths to `src/core/endpoints.ts`.
 - [ ] Create `features/<name>/` with only the folders you need.
 - [ ] Write `api/<name>.api.ts` first: one object, one function per endpoint, each returning a
-      model through a `toX` mapper.
+      model through a `toX` mapper in `mappers/<name>.mapper.ts`.
 - [ ] Put the logic in `hooks/`, one hook per file. Load data with `useRequest`, send data with
       `useAction` (`src/core/request.ts`).
 - [ ] Build the screen from `App*` components and `useTheme()` tokens. No raw colours.

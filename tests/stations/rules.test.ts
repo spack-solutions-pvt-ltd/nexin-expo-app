@@ -2,7 +2,7 @@ import {
   toConnectorGroups,
   toNearbyStation,
   toStationPin,
-} from '@/features/stations/api/stations.api';
+} from '@/features/stations/mappers/stations.mapper';
 import {
   clusterExpansionRegion,
   createClusterIndex,
