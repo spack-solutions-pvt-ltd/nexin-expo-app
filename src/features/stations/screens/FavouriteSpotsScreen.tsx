@@ -30,7 +30,6 @@ import { useFavouriteSpots } from '../hooks/useFavouriteSpots';
 const SKELETONS = 4;
 const CARD_HEIGHT = space[12] * 2 + space[4];
 
-// Favourite Spots (BLUEPRINT E7).
 const FavouriteSpotsScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

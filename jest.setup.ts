@@ -58,6 +58,11 @@ jest.mock('react-native-reanimated/src/initializers', () => ({
 }));
 jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
 
+// The library's own mock; screens use the plain ScrollView path here (no native module).
+jest.mock('react-native-keyboard-controller', () =>
+  jest.requireActual('react-native-keyboard-controller/jest'),
+);
+
 // sonner-native ships ESM only. Tests assert on these spies instead of rendering toasts.
 jest.mock('@/shared/utils/toast', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn(), promise: jest.fn() },
@@ -110,11 +115,4 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponseAsync: jest.fn(async () => null),
-}));
-
-// The real SDK starts timers on import that keep Jest from exiting; tests only need the calls.
-jest.mock('@sentry/react-native', () => ({
-  init: jest.fn(),
-  wrap: <T>(component: T) => component,
-  captureMessage: jest.fn(),
 }));

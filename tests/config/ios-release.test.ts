@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,17 +47,6 @@ describe('applyReleaseEnv', () => {
   it('fixes APP_ENV for release builds and leaves debug builds alone', () => {
     expect(appEnvIn('Release')).toBe('production');
     expect(appEnvIn('Debug')).toBe('development');
-  });
-
-  it('skips the Sentry upload only when there is no token', () => {
-    const uploadOff = (token: string) =>
-      execFileSync('bash', ['-c', `${patched}\necho "$SENTRY_DISABLE_AUTO_UPLOAD"`], {
-        encoding: 'utf8',
-        env: { ...process.env, CONFIGURATION: 'Release', SENTRY_AUTH_TOKEN: token },
-      }).trim();
-
-    expect(uploadOff('')).toBe('true');
-    expect(uploadOff('abc')).toBe('');
   });
 
   it('is idempotent', () => {

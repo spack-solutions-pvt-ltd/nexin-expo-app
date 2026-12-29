@@ -1,6 +1,5 @@
 import { api, toPage, unwrap, type Envelope, type Page } from '@/core/api';
 import { ENDPOINTS } from '@/core/endpoints';
-import { log } from '@/core/log';
 
 import {
   toStationPin,
@@ -30,7 +29,6 @@ const FAVOURITES_WINDOW = 100;
 export const FAVOURITES_PAGE_SIZE = 10;
 
 export const stationsApi = {
-  // TODO(backend): accept map bounds so we stop loading every station at once.
   getLocations: async (filters: StationFilters): Promise<StationPin[]> => {
     const res = await api.get<Envelope<StationPinDto[] | null>>(ENDPOINTS.STATIONS.LOCATIONS, {
       params: toFilterParams(filters),
@@ -72,7 +70,6 @@ export const stationsApi = {
       },
       signal,
     });
-    log.info(`station search raw response\n${JSON.stringify(res.data, null, 2)}`);
     return (unwrap(res) ?? []).map(toNearbyStation).filter(isPresent);
   },
 
@@ -99,7 +96,6 @@ export const stationsApi = {
     };
   },
 
-  // The new state, not a toggle (the old app always sent false).
   setFavourite: async (stationId: string, isFavourite: boolean): Promise<void> => {
     await api.post(ENDPOINTS.STATIONS.FAVOURITE(stationId), { isFavourite });
   },

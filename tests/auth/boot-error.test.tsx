@@ -124,3 +124,30 @@ it('a user load that fails right after sign-in shows Try Again, then Home', asyn
   expect(screen).toHavePathname('/home');
   expect(screen.getByTestId('station-map')).toBeTruthy();
 }, 30000);
+
+it('retrying the user load keeps the error screen with a spinner and ignores a second tap', async () => {
+  await renderRouter('./src/app', { initialUrl: '/' });
+  await settle();
+
+  jest.mocked(getUser).mockRejectedValueOnce(new Error('network down'));
+  await act(() =>
+    sessionStore.getState().signIn('consumer', { accessToken: 'a', refreshToken: 'r' }),
+  );
+  await settle();
+  expect(screen.getByText("Can't connect right now")).toBeTruthy();
+
+  let answer!: (user: User) => void;
+  jest.mocked(getUser).mockImplementation(() => new Promise<User>(r => (answer = r)));
+  const button = screen.getByRole('button', { name: 'Try Again' });
+  await fireEvent.press(button);
+  await settle(3);
+  await fireEvent.press(button);
+  await settle(3);
+
+  expect(screen.getByText("Can't connect right now")).toBeTruthy();
+  expect(getUser).toHaveBeenCalledTimes(2);
+
+  await act(async () => answer(USER));
+  await settle();
+  expect(screen).toHavePathname('/home');
+}, 30000);

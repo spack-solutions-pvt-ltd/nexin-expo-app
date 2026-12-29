@@ -1,4 +1,4 @@
-// Reads and writes kv: the live session carries only `targetKwh` (#36).
+// Reads and writes kv: the live session carries only `targetKwh`.
 import { kv, KV_KEYS } from '@/core/storage';
 
 import type { ChargeMode } from '../types/charging.types';

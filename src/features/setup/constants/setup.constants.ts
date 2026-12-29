@@ -18,7 +18,7 @@ export const PROFILE_COPY = {
   namePlaceholder: 'John Doe',
 };
 
-// One screen for both permissions (owner decision; BLUEPRINT A7 + A8).
+// One screen for both permissions (owner decision).
 export const PERMISSIONS_COPY = {
   title: 'Allow access',
   subtitle: 'Turn these on to find chargers near you and get charging updates.',

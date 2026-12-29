@@ -2,7 +2,7 @@ import { formatRate } from '@/shared/utils/money';
 import type { ConnectorState } from '@brand/schema';
 
 import { CARD_COPY } from '../constants/stations.constants';
-import type { Charger, Connector } from '../types/stations.types';
+import type { Charger, Connector, ConnectorGroups } from '../types/stations.types';
 
 export type ConnectorStatus = { state: ConnectorState; label: string };
 
@@ -30,11 +30,7 @@ const key = (value: string) => value.toLowerCase().replace(/[\s_-]/g, '');
 
 const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').trim();
 
-/**
- * Raw OCPP status -> what the driver sees. A sub-status ("Faulted - Door Open",
- * "Faulted-DoorOpen") keeps its detail with the main status's colours; codes nobody knows show
- * their raw text in the unknown grey.
- */
+// A sub-status ("Faulted - Door Open") keeps its detail; unknown codes show raw text in grey.
 export function toConnectorStatus(raw: string | null | undefined): ConnectorStatus {
   const text = (raw ?? '').trim();
   const direct = OCPP[key(text)];
@@ -52,15 +48,15 @@ export function toConnectorStatus(raw: string | null | undefined): ConnectorStat
 }
 
 export type StatusInk =
-  'successText' | 'chargingText' | 'warningText' | 'caution' | 'dangerText' | 'textSecondary';
+  'successText' | 'accentText' | 'warningText' | 'caution' | 'dangerText' | 'textSecondary';
 
 // Shared by Station Details and Charging Summary, so a status reads the same.
 const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
-  charging: 'chargingText',
+  charging: 'accentText',
   finishing: 'successText',
-  engaged: 'chargingText',
-  preparing: 'chargingText',
+  engaged: 'accentText',
+  preparing: 'accentText',
   suspendedEv: 'caution',
   suspendedEvse: 'caution',
   reserved: 'warningText',
@@ -76,6 +72,43 @@ export function statusInk(state: ConnectorState): StatusInk {
 
 export function isOutOfService(state: ConnectorState): boolean {
   return state === 'unavailable' || state === 'faulted' || state === 'offline';
+}
+
+// Card cells run green, blue, yellow, grey; any other state is left out.
+export const CONNECTOR_GROUP_ORDER = [
+  'availableFinish',
+  'chargingPreparing',
+  'suspended',
+  'unavailableFaulted',
+] as const satisfies (keyof ConnectorGroups)[];
+
+// The state whose colour each group's cells take.
+export const CONNECTOR_GROUP_COLOR: Record<keyof ConnectorGroups, ConnectorState> = {
+  availableFinish: 'available',
+  chargingPreparing: 'charging',
+  suspended: 'suspendedEv',
+  unavailableFaulted: 'unavailable',
+};
+
+const GROUP_OF: Partial<Record<ConnectorState, keyof ConnectorGroups>> = {
+  available: 'availableFinish',
+  finishing: 'availableFinish',
+  preparing: 'chargingPreparing',
+  charging: 'chargingPreparing',
+  engaged: 'chargingPreparing',
+  suspendedEv: 'suspended',
+  suspendedEvse: 'suspended',
+  unavailable: 'unavailableFaulted',
+  faulted: 'unavailableFaulted',
+};
+
+export function countConnectorGroups(states: ConnectorState[]): ConnectorGroups {
+  const groups = { availableFinish: 0, chargingPreparing: 0, suspended: 0, unavailableFaulted: 0 };
+  for (const state of states) {
+    const group = GROUP_OF[state];
+    if (group) groups[group]++;
+  }
+  return groups;
 }
 
 // Same rule as the old app.
@@ -107,17 +140,13 @@ export function timeToFull(minutes: number | null): string | null {
   return rest ? `${hours} h ${rest} min to full` : `${hours} h to full`;
 }
 
-export function batteryPercent(connector: Connector): string | null {
-  if (connector.state !== 'charging' || connector.socPercent === null) return null;
-  return `${connector.socPercent}%`;
-}
-
-export function chargingProgress(connector: Connector): string | null {
+// The car's battery on a charging connector; 0% is real, anything outside 0-100 is not.
+export function batteryPercent(connector: Connector): number | null {
   if (connector.state !== 'charging') return null;
 
-  const parts = [batteryPercent(connector), timeToFull(connector.minutesToFull)];
-  const text = parts.filter(Boolean).join(' · ');
-  return text || null;
+  const soc = connector.socPercent;
+  if (soc === null || !Number.isFinite(soc) || soc < 0 || soc > 100) return null;
+  return Math.round(soc);
 }
 
 export function chargerSpecs(charger: Charger): string {

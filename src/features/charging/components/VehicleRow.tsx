@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Car, ChevronRight, Plus } from 'lucide-react-native';
+import { Car, Plus } from 'lucide-react-native';
 
-import { AppPressable, AppSkeleton, AppText } from '@/shared/components';
+import { AppChevron, AppPressable, AppSkeleton, AppText } from '@/shared/components';
 
 import { vehicleTitle, type Vehicle } from '@/features/vehicles';
 
@@ -67,7 +67,7 @@ const VehicleRow = ({ vehicle, loading, onPress }: VehicleRowProps) => {
           </>
         )}
       </View>
-      <ChevronRight color={t.colors.textTertiary} size={icon.meta} strokeWidth={icon.stroke} />
+      <AppChevron />
     </AppPressable>
   );
 };

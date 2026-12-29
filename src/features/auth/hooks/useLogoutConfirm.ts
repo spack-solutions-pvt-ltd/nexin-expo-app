@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { toast } from '@/shared/utils/toast';
-
 import { useAuth } from './useAuth';
 import { LOGOUT_DIALOG_EXIT_MS } from '../constants/auth.constants';
 
@@ -15,12 +13,8 @@ export const useLogoutConfirm = () => {
 
     setLeaving(true);
     setOpen(false);
-    setTimeout(() => {
-      logout().catch(() => {
-        setLeaving(false);
-        toast.error('Could not log out');
-      });
-    }, LOGOUT_DIALOG_EXIT_MS);
+    // logout never rejects: the phone is cleared first and a server failure is only logged.
+    setTimeout(() => void logout(), LOGOUT_DIALOG_EXIT_MS);
   };
 
   return {

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRefocus, useRequest } from '@/core/request';
+import { useRefocus, useRefresh, useRequest } from '@/core/request';
 import { toast } from '@/shared/utils/toast';
 
 import { vehiclesApi } from '../api/vehicles.api';
@@ -21,7 +21,6 @@ export const useMyVehicles = () => {
   const [sheetFor, setSheetFor] = useState<Vehicle | null>(null);
   const [deleteFor, setDeleteFor] = useState<Vehicle | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const { refetch } = request;
 
   const reload = useCallback(async () => {
@@ -101,13 +100,7 @@ export const useMyVehicles = () => {
     }
   };
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await reload();
-    setRefreshing(false);
-  };
+  const { refreshing, refresh } = useRefresh(reload);
 
   return {
     vehicles,

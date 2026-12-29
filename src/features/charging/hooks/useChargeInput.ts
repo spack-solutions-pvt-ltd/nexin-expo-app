@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Keyboard } from 'react-native';
 
 import { brand } from '@/core/config';
 
@@ -43,7 +44,11 @@ export const useChargeInput = ({
   return {
     mode,
     modes,
-    setMode: setPicked,
+    // The battery mode has no text field, so the keyboard must not stay up.
+    setMode: (next: ChargeMode) => {
+      Keyboard.dismiss();
+      setPicked(next);
+    },
     inputs,
     setAmount: (text: string) =>
       setInputs(current => ({ ...current, amount: cleanDecimal(text, AMOUNT_MAX_LENGTH) })),

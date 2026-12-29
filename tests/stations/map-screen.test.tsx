@@ -10,6 +10,7 @@ import { usePermissionBlocked } from '@/core/permissions';
 import { MapScreen, useStationFilters } from '@/features/stations';
 import { stationsApi } from '@/features/stations/api/stations.api';
 import { useMapScreen } from '@/features/stations/hooks/useMapScreen';
+import { clearStationCache } from '@/features/stations/utils/stationCache';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -57,9 +58,13 @@ jest.mock('expo-location', () => ({
 const pin = (id: string, name: string, latitude: number, longitude: number) => ({
   id,
   name,
+  address: `${name} Road`,
   latitude,
   longitude,
   status: 'available' as const,
+  access: null,
+  availableConnectors: null,
+  totalConnectors: null,
 });
 
 const nearby = (id: string, name: string, latitude: number, longitude: number) => ({
@@ -69,6 +74,7 @@ const nearby = (id: string, name: string, latitude: number, longitude: number) =
   latitude,
   longitude,
   distanceKm: 1.2,
+  access: null,
   availableConnectors: 2,
   totalConnectors: 4,
   connectorTypes: ['CCS2'],
@@ -77,6 +83,8 @@ const nearby = (id: string, name: string, latitude: number, longitude: number) =
   status: 'available' as const,
   lastUsedAt: null,
   open24x7: null,
+  openingHours: null,
+  connectorGroups: null,
 });
 
 jest.mock('@/features/stations/api/stations.api', () => ({
@@ -118,26 +126,6 @@ describe('MapScreen', () => {
     jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission(true));
   });
 
-  it('the sheet chips narrow the list to free, AC or DC stations', async () => {
-    getNearby.mockResolvedValue([
-      NEARBY[0],
-      { ...NEARBY[1], availableConnectors: 0, connectorTypes: ['Type 2'] },
-    ]);
-    await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
-
-    await openSheet();
-    await fireEvent.press(screen.getByRole('button', { name: 'AC' }));
-    expect(screen.queryByRole('button', { name: 'Directions to Hub One' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Available' }));
-    expect(screen.getByText('No stations match these filters')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Show all' }));
-    expect(screen.getByRole('button', { name: 'Directions to Hub One' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Directions to Hub Two' })).toBeTruthy();
-  });
-
   it('location off: loads no nearby stations and offers to enable location', async () => {
     locationOff();
     await renderWithApp(<MapScreen />);
@@ -159,7 +147,7 @@ describe('MapScreen', () => {
 
     expect(await screen.findByLabelText('Hub One, 2/4 Free')).toBeTruthy();
     expect(screen.queryByText('Location is off')).toBeNull();
-    expect(screen.getByRole('link', { name: 'View all stations' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'View all' })).toBeTruthy();
     expect(getNearby).toHaveBeenCalledTimes(1);
     expect(getNearby).toHaveBeenCalledWith(
       { latitude: 17.42, longitude: 78.37 },
@@ -236,12 +224,14 @@ describe('MapScreen', () => {
   it('shows pins and the nearby sheet without asking for location', async () => {
     await renderWithApp(<MapScreen />);
 
-    expect(await screen.findByLabelText('Hub One, Available')).toBeTruthy();
+    expect(
+      await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available'),
+    ).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
-    expect(screen.getByRole('header', { name: 'Charging Stations near you' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: '2 charging stations near you' })).toBeTruthy();
     expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'View all stations' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'View all' }));
     expect(router.navigate).toHaveBeenCalledWith('/(app)/(tabs)/stations');
     expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     expect(getLocations).toHaveBeenCalledWith({
@@ -251,7 +241,7 @@ describe('MapScreen', () => {
     });
   });
 
-  it('location first: waits for the fix, then opens on the user and loads nearby once', async () => {
+  it('location first: the map is usable at once, then pans to the fix and loads nearby once', async () => {
     jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValueOnce({
       granted: true,
       canAskAgain: true,
@@ -263,18 +253,14 @@ describe('MapScreen', () => {
     await renderWithApp(<MapScreen />);
 
     expect(await screen.findByLabelText('Finding your location')).toBeTruthy();
-    expect(screen.queryByTestId('station-map')).toBeNull();
+    expect(screen.getByTestId('station-map').props.minZoomLevel).toBeUndefined();
     expect(getNearby).not.toHaveBeenCalled();
     expect(screen.getByText('Finding stations around you')).toBeTruthy();
 
     await act(async () => fix({ coords: { latitude: 12.97, longitude: 77.59 } }));
 
-    expect(await screen.findByTestId('station-map')).toBeTruthy();
-    expect(screen.getByTestId('station-map').props.initialRegion).toMatchObject({
-      latitude: 12.97,
-      longitude: 77.59,
-    });
-    expect(screen.getByTestId('station-map').props.minZoomLevel).toBeGreaterThan(10);
+    await waitFor(() => expect(screen.queryByLabelText('Finding your location')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Loading stations')).toBeNull());
     expect(getNearby).toHaveBeenCalledTimes(1);
     expect(getNearby).toHaveBeenCalledWith(
       { latitude: 12.97, longitude: 77.59 },
@@ -295,6 +281,8 @@ describe('MapScreen', () => {
         .mockImplementationOnce(() => new Promise(() => undefined) as never);
       await renderWithApp(<MapScreen />);
       expect(screen.getByLabelText('Finding your location')).toBeTruthy();
+
+      expect(screen.getByTestId('station-map')).toBeTruthy();
 
       await act(async () => {
         jest.advanceTimersByTime(4000);
@@ -327,7 +315,7 @@ describe('MapScreen', () => {
 
   it('the search pill opens the Stations tab with the search field focused', async () => {
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await fireEvent.press(screen.getByLabelText('Search stations'));
     expect(router.navigate).toHaveBeenCalledWith({
@@ -336,29 +324,51 @@ describe('MapScreen', () => {
     });
   });
 
-  it('a pin outside the nearby list shows its own card; that card opens the station', async () => {
+  it('the info button opens the status guide sheet', async () => {
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Status guide' }));
+    expect(await screen.findByLabelText('Charging. Charging now')).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('a pin outside the nearby list shows a full card at once; the card opens the station', async () => {
+    await renderWithApp(<MapScreen />);
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await fireEvent.press(screen.getByLabelText('Far Hub, Available'));
-    const peek = screen.getByLabelText('Far Hub, Available. View details');
+    expect(screen.queryByRole('button', { name: 'Directions to Far Hub' })).toBeNull();
 
-    await fireEvent.press(peek);
+    await fireEvent.press(screen.getByRole('button', { name: 'Far Hub, Available' }));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '3' },
     });
   });
 
+  it('pressing a pin outside the nearby list makes no details call', async () => {
+    clearStationCache();
+    await renderWithApp(<MapScreen />);
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
+
+    await fireEvent.press(screen.getByLabelText('Far Hub, Available'));
+
+    expect(screen.getByRole('button', { name: 'Far Hub, Available' })).toBeTruthy();
+    expect(screen.getByText('Far Hub Road')).toBeTruthy();
+    expect(stationsApi.getDetails).not.toHaveBeenCalled();
+  });
+
   it('a pin in the nearby list floats its card above the sheet; the card opens the station', async () => {
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
-    await fireEvent.press(screen.getByLabelText('Hub Two, Available'));
+    await fireEvent.press(screen.getByLabelText('Hub Two, Available, 2 of 4 connectors available'));
     expect(screen.queryByText('View details')).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
 
-    await fireEvent.press(screen.getByLabelText('Hub Two, 2 Available'));
+    // The floating card and the sheet's list card read the same; the card comes first.
+    await fireEvent.press(screen.getAllByLabelText('Hub Two, 2/4 Free')[0]!);
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/(app)/station/[stationId]',
       params: { stationId: '2' },
@@ -367,7 +377,7 @@ describe('MapScreen', () => {
 
   it('a station in the sheet opens its details', async () => {
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await openSheet();
     await fireEvent.press(screen.getByLabelText('Hub One, 2/4 Free'));
@@ -430,7 +440,7 @@ describe('MapScreen', () => {
 
   it('applied filters reload the map and show a count on the filter button', async () => {
     await renderWithApp(<MapScreen />);
-    await screen.findByLabelText('Hub One, Available');
+    await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available');
 
     await act(async () =>
       useStationFilters.getState().apply({ minPowerKw: 50, access: 'public', connectorTypes: [] }),

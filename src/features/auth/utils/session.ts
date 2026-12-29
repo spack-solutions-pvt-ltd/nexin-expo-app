@@ -4,7 +4,7 @@ import type { StoreApi } from 'zustand';
 
 import { fleetApi } from '@/features/fleet';
 
-import { isRejected, statusOf } from '@/core/api';
+import { endsSession } from '@/core/api';
 import { APP_ENV } from '@/core/config';
 import { log } from '@/core/log';
 import { sessionStore, type SessionMode, type SessionState } from '@/core/session';
@@ -36,7 +36,7 @@ export async function restoreSession(): Promise<void> {
 }
 
 export function classifySessionError(error: unknown): 'expired' | 'retryable' {
-  return isRejected(error) ? 'expired' : 'retryable';
+  return endsSession(error) ? 'expired' : 'retryable';
 }
 
 export const bootTimeoutError = (): Error =>
@@ -71,7 +71,6 @@ export async function checkSession(
     return 'ready';
   } catch (error) {
     if (classifySessionError(error) === 'expired') {
-      log.info('stored session rejected; signing out', { status: statusOf(error) });
       await store.getState().signOut();
       return 'ready';
     }

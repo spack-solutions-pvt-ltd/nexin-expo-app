@@ -1,6 +1,7 @@
-// Not pure: in-memory cache plus API calls; GET /station/:id takes 1.3-1.6 s (#41).
+// Not pure: in-memory cache plus API calls; GET /station/:id takes 1.3-1.6 s.
 import { sessionStore } from '@/core/session';
 
+import { toStationAccess } from './access';
 import { stationsApi } from '../api/stations.api';
 import type { FavouriteStation, NearbyStation, StationDetails } from '../types/stations.types';
 
@@ -30,11 +31,13 @@ export const toStationSeed = (station: NearbyStation | FavouriteStation): Statio
     longitude: coords.longitude,
     phone: null,
     accessType: null,
+    access: 'access' in station ? station.access : toStationAccess(station.stationType),
     amenities: [],
     imageUrls: [],
     chargers: [],
     lastUsedAt: 'lastUsedAt' in station ? station.lastUsedAt : null,
     open24x7: 'open24x7' in station ? station.open24x7 : null,
+    openingHours: 'openingHours' in station ? station.openingHours : null,
   };
 };
 

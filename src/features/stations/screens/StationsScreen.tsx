@@ -2,22 +2,25 @@ import { useContext, useRef, type ComponentRef } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
 
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
+import { Info } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppFade, AppSearchBar, AppText } from '@/shared/components';
+import { AppFade, AppIconButton, AppSearchBar, AppText } from '@/shared/components';
 
 import StationListCard from '../components/StationListCard';
 import StationsEmpty from '../components/StationsEmpty';
 import StationsHeaderArt from '../components/StationsHeaderArt';
 import StationSkeletons from '../components/StationSkeletons';
+import StatusInfoSheet from '../components/StatusInfoSheet';
 
 import { layout, space, useTheme } from '@/shared/theme';
 
 import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
 
-import { LIST_COPY, LOAD_MORE_THRESHOLD } from '../constants/stations.constants';
+import { LIST_COPY, LOAD_MORE_THRESHOLD, STATUS_INFO_COPY } from '../constants/stations.constants';
 import { useStationList } from '../hooks/useStationList';
+import { useStatusInfoSheet } from '../hooks/useStatusInfoSheet';
 
 type StationsScreenProps = {
   focusSearch?: boolean;
@@ -29,6 +32,7 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const list = useStationList({ focusSearch, inputRef });
+  const statusInfo = useStatusInfoSheet();
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
@@ -44,10 +48,13 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
             </AppText>
           </Animated.View>
           <Animated.View entering={riseIn(1)}>
+            <AppIconButton icon={Info} label={STATUS_INFO_COPY.open} onPress={statusInfo.show} />
+          </Animated.View>
+          <Animated.View entering={riseIn(2)}>
             <StationsHeaderArt size={space[12] + space[4]} />
           </Animated.View>
         </View>
-        <Animated.View entering={dropIn(2)}>
+        <Animated.View entering={dropIn(3)}>
           <AppSearchBar
             ref={inputRef}
             value={list.query}
@@ -98,6 +105,8 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
           />
         }
       />
+
+      <StatusInfoSheet open={statusInfo.open} onClose={statusInfo.hide} />
     </View>
   );
 };

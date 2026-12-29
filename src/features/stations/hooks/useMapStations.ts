@@ -6,6 +6,7 @@ import { toast } from '@/shared/utils/toast';
 import { stationsApi } from '../api/stations.api';
 import { ERROR_TOAST_COOLDOWN_MS, MAP_COPY, NEARBY_LIMIT } from '../constants/stations.constants';
 import type { Coordinates, StationFilters } from '../types/stations.types';
+import { filterPins, matchesFilters } from '../utils/filters';
 import { withNearbyStatus } from '../utils/status';
 
 // `enabled` is false until there is a real location; pins load anyway.
@@ -46,10 +47,13 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
     if (enabled) void refetchNearby();
   });
 
-  const nearbyList = useMemo(() => nearby.data ?? [], [nearby.data]);
+  const nearbyList = useMemo(
+    () => (nearby.data ?? []).filter(station => matchesFilters(station, filters)),
+    [nearby.data, filters],
+  );
   const pinList = useMemo(
-    () => withNearbyStatus(pins.data ?? [], nearbyList),
-    [pins.data, nearbyList],
+    () => withNearbyStatus(filterPins(pins.data ?? [], nearby.data ?? [], filters), nearbyList),
+    [pins.data, nearby.data, nearbyList, filters],
   );
 
   return {
@@ -57,6 +61,7 @@ export const useMapStations = (center: Coordinates, filters: StationFilters, ena
     nearby: nearbyList,
     // A reload keeps the stations on screen.
     loadingNearby: !enabled || (nearby.loading && !nearby.data),
+    fetching: pins.loading || (enabled && nearby.loading),
     failed,
     retry,
   };

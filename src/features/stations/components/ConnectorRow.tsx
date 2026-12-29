@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppConnectorIcon, AppPressable, AppText } from '@/shared/components';
 
+import BatteryGauge from './BatteryGauge';
 import StatusLabel from './StatusLabel';
 
 import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { connectorTitle, DETAILS_COPY } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import { batteryPercent, canStartCharging, chargingProgress } from '../utils/connector';
+import { batteryPercent, canStartCharging, timeToFull } from '../utils/connector';
 
 type ConnectorRowProps = {
   charger: Charger;
@@ -25,14 +26,22 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const type = connector.portType ?? DETAILS_COPY.unknownType;
   const main = t.colors.status.connector[connector.state].main;
   const battery = batteryPercent(connector);
-  const progress = chargingProgress(connector) ?? connectorTitle(connector.connectorId);
+  const toFull = charging ? timeToFull(connector.minutesToFull) : null;
+  const ink = t.colors.accentText;
 
   return (
     <AppPressable
       onPress={() => onPress(charger, connector)}
       feedback="opacity"
       accessibilityRole="button"
-      accessibilityLabel={`${connectorTitle(connector.connectorId)}, ${type}, ${connector.label}`}
+      accessibilityLabel={[
+        connectorTitle(connector.connectorId),
+        type,
+        connector.label,
+        battery !== null ? DETAILS_COPY.battery(battery) : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityState={{ disabled: !startable }}
       style={styles.row}
     >
@@ -51,14 +60,27 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
         >
           {type}
         </AppText>
-        <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-          {battery ? (
-            <AppText variant="caption" tabular style={{ color: t.colors.chargingText }}>
-              {battery}
+        {battery !== null ? (
+          <View style={styles.battery}>
+            <BatteryGauge percent={battery} />
+            <AppText
+              variant="caption"
+              tabular
+              style={{ fontFamily: t.type.headline.fontFamily, color: ink }}
+            >
+              {`${battery}%`}
             </AppText>
-          ) : null}
-          {battery ? progress.slice(battery.length) : progress}
-        </AppText>
+            {toFull ? (
+              <AppText variant="caption" tone="tertiary" numberOfLines={1} style={styles.shrink}>
+                {`· ${toFull}`}
+              </AppText>
+            ) : null}
+          </View>
+        ) : (
+          <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
+            {toFull ?? connectorTitle(connector.connectorId)}
+          </AppText>
+        )}
       </View>
 
       <StatusLabel label={connector.label} state={connector.state} />
@@ -83,4 +105,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: space.half },
+  battery: { flexDirection: 'row', alignItems: 'center', gap: space.half + 1 },
+  shrink: { flexShrink: 1 },
 });

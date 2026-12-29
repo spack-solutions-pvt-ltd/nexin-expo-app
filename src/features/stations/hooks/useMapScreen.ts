@@ -12,11 +12,12 @@ import { useMapClusters } from './useMapClusters';
 import { useMapStations } from './useMapStations';
 import { useStationFilters } from './useStationFilters';
 import { useUserLocation } from './useUserLocation';
-import { MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
+import { MAP_COPY, MY_LOCATION_ZOOM_DELTA, STATIONS_HREF } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationFilters, StationPin } from '../types/stations.types';
 import { countActiveFilters } from '../utils/filters';
-import { regionAround } from '../utils/geo';
-import { prefetchStation, toStationSeed } from '../utils/stationCache';
+import { distanceKm, regionAround } from '../utils/geo';
+import { peekStation, prefetchStation, toStationSeed } from '../utils/stationCache';
+import { pinToCard, toStationCard } from '../utils/stationCard';
 
 const { lat, lng, latDelta, lngDelta } = brand.defaultRegion;
 
@@ -31,6 +32,13 @@ const PAN_DURATION_MS = 350;
 // How long the map waits for a first fix before opening on the brand's region.
 export const LOCATION_WAIT_MS = 4000;
 
+const pinCardFor = (pin: StationPin | null, from: Coordinates | null) => {
+  if (!pin) return null;
+  const distance = from ? distanceKm(from, pin) : null;
+  const cached = peekStation(pin.id);
+  return cached?.full ? toStationCard(cached.station, distance) : pinToCard(pin, distance);
+};
+
 export const useMapScreen = () => {
   const mapRef = useRef<MapView>(null);
   const latestRegion = useRef(DEFAULT_REGION);
@@ -43,7 +51,7 @@ export const useMapScreen = () => {
   const { location, locating, locate, permission, readFailed } = useUserLocation();
   const center: Coordinates = location ?? DEFAULT_REGION;
   const [gaveUp, setGaveUp] = useState(false);
-  // The map opens once it knows where the user is (or that it can't).
+  // The map stops waiting once it knows where the user is (or that it can't).
   const locationOff = !location && (permission === 'off' || readFailed);
   const located = location !== null || locationOff || gaveUp;
 
@@ -57,9 +65,12 @@ export const useMapScreen = () => {
   const clusters = useMapClusters(stations.pins, DEFAULT_REGION);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [peekPin, setPeekPin] = useState<StationPin | null>(null);
+  const [pressedPin, setPressedPin] = useState<StationPin | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+
+  // A pin outside the nearby list shows its own data, or cached details; no call on press.
+  const pinCard = pinCardFor(pressedPin, location);
 
   const initialRegion = { ...DEFAULT_REGION, ...location };
 
@@ -70,7 +81,7 @@ export const useMapScreen = () => {
     mapRef.current?.animateToRegion(region, PAN_DURATION_MS);
   }, []);
 
-  // A late fix moves the map once; animations sent before the map is ready are dropped.
+  // A late fix moves the map once, unless the user moved it; wait until the map is ready.
   useEffect(() => {
     if (!mapReady || !location || centeredOnUser.current) return;
     centeredOnUser.current = true;
@@ -85,7 +96,8 @@ export const useMapScreen = () => {
   const onPinPress = (pin: StationPin) => {
     haptics.selection();
     setSelectedId(pin.id);
-    setPeekPin(stations.nearby.some(station => station.id === pin.id) ? null : pin);
+    const nearbyCard = stations.nearby.find(station => station.id === pin.id);
+    setPressedPin(nearbyCard ? null : pin);
   };
 
   const onClusterPress = (clusterId: number, coordinate: Coordinates) => {
@@ -97,7 +109,7 @@ export const useMapScreen = () => {
 
   const onMapPress = (event: MapPressEvent) => {
     if (event.nativeEvent.action === 'marker-press') return;
-    setPeekPin(null);
+    setPressedPin(null);
     setSelectedId(null);
   };
 
@@ -123,6 +135,11 @@ export const useMapScreen = () => {
     // Read once on mount, so a later fix doesn't move the map.
     initialRegion,
     located,
+    loadingLabel: !located
+      ? MAP_COPY.locatingYou
+      : stations.fetching
+        ? MAP_COPY.loadingStations
+        : null,
     mapItems: clusters.items,
     nearby: stations.nearby,
     locationOff,
@@ -130,11 +147,10 @@ export const useMapScreen = () => {
     failed: stations.failed,
     retry: stations.retry,
     selectedId,
-    selectedStation: stations.nearby.find(station => station.id === selectedId) ?? null,
-    peekPin,
+    selectedStation: stations.nearby.find(station => station.id === selectedId) ?? pinCard,
     clearSelection: () => {
       setSelectedId(null);
-      setPeekPin(null);
+      setPressedPin(null);
     },
     locating,
     showUserDot: location !== null,
@@ -147,6 +163,9 @@ export const useMapScreen = () => {
       setMapReady(true);
     },
     onRegionChangeComplete,
+    onMapTouch: () => {
+      centeredOnUser.current = true;
+    },
     onPinPress,
     onClusterPress,
     onMapPress,
@@ -156,7 +175,8 @@ export const useMapScreen = () => {
     onApplyFilters,
     onClearFilters,
     openStation: (stationId: string) => {
-      const card = stations.nearby.find(station => station.id === stationId);
+      const nearbyCard = stations.nearby.find(station => station.id === stationId);
+      const card = nearbyCard ?? (pinCard?.id === stationId ? pinCard : undefined);
       prefetchStation(stationId, card ? toStationSeed(card) : null);
       router.push({ pathname: '/(app)/station/[stationId]', params: { stationId } });
     },

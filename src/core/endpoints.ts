@@ -30,7 +30,6 @@ export const ENDPOINTS = {
     UPDATE: '/profile',
     SEND_OTP: '/profile/send-otp',
     VERIFY_OTP: '/profile/verify-otp',
-    // TODO(backend): unconfirmed, not called yet (OPEN_QUESTIONS #19).
     DELETE: '/profile',
   },
   WALLET: {

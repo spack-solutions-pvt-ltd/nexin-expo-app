@@ -61,7 +61,6 @@ export async function ensureChannels(): Promise<void> {
 // FCM shows a push itself only in the background with a `notification` part.
 export async function presentPush(message: RemoteMessage): Promise<void> {
   const data = (message.data ?? {}) as Record<string, unknown>;
-  log.info('[push] received', { type: data.type, hasNotification: !!message.notification });
   const title = message.notification?.title ?? (typeof data.title === 'string' ? data.title : '');
   const body = message.notification?.body ?? (typeof data.body === 'string' ? data.body : '');
   if (!title && !body) {
@@ -77,15 +76,12 @@ export async function presentPush(message: RemoteMessage): Promise<void> {
 
 // A failed send isn't recorded, so the next launch tries again.
 export async function sendPushToken(accountId: string, token: string): Promise<void> {
-  // Debug builds print it, to send a test push from the Firebase console.
-  log.info(`[push] FCM token: ${token}`);
   const key = sentKey(accountId, token);
   if (kv.getString(KV_KEYS.pushTokenSent) === key) return;
 
   try {
     await authApi.registerPushToken(token);
     kv.setString(KV_KEYS.pushTokenSent, key);
-    log.info('push token sent');
   } catch (error) {
     log.warn('push token send failed', { error: String(error) });
   }
@@ -113,7 +109,6 @@ export function registerBackgroundPush() {
   if (!fb) return;
 
   fb.lib.setBackgroundMessageHandler(fb.messaging, async message => {
-    log.info('[push] received in background', { type: message.data?.type });
     if (!message.notification) await presentPush(message);
   });
 }

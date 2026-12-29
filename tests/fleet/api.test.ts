@@ -35,4 +35,20 @@ describe('toFleetTokens', () => {
     });
     expect(() => toFleetTokens({ message: 'ok' })).toThrow(/tokens/);
   });
+
+  it('uses the same rule as the consumer login: user* names first, trimmed, never blank', () => {
+    expect(
+      toFleetTokens({
+        userAccessToken: ' ua ',
+        accessToken: 'a',
+        userRefreshToken: 'ur',
+        refreshToken: 'r',
+      }),
+    ).toEqual({ accessToken: 'ua', refreshToken: 'ur' });
+    expect(toFleetTokens({ userAccessToken: ' ', accessToken: 'a', refreshToken: 'r' })).toEqual({
+      accessToken: 'a',
+      refreshToken: 'r',
+    });
+    expect(() => toFleetTokens({ userAccessToken: 'a', userRefreshToken: '  ' })).toThrow(/tokens/);
+  });
 });

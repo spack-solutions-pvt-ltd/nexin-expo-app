@@ -16,6 +16,7 @@ export const useBoot = (): Boot => {
   const [status, setStatus] = useState<BootStatus>('loading');
   const [retrying, setRetrying] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [reloadingUser, setReloadingUser] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -33,22 +34,29 @@ export const useBoot = (): Boot => {
   }, [primeConfig, loadUser, loadDriver, attempt]);
 
   const retry = useCallback(() => {
+    if (retrying) return;
     setRetrying(true);
     setAttempt(n => n + 1);
-  }, []);
+  }, [retrying]);
 
+  // Stays on the error screen, with a spinner, while a retry of the user load runs.
   const userLoadFailed =
     status === 'ready' &&
     mode === 'consumer' &&
     !user &&
-    userStatus === 'error' &&
-    classifySessionError(userError) !== 'expired';
+    (reloadingUser || (userStatus === 'error' && classifySessionError(userError) !== 'expired'));
 
   if (userLoadFailed) {
     return {
       status: 'error',
-      retrying: false,
-      retry: () => void loadUser().catch(() => undefined),
+      retrying: reloadingUser,
+      retry: () => {
+        if (reloadingUser) return;
+        setReloadingUser(true);
+        void loadUser()
+          .catch(() => undefined)
+          .finally(() => setReloadingUser(false));
+      },
     };
   }
 

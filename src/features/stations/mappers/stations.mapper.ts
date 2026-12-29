@@ -1,20 +1,25 @@
+import { brand } from '@/core/config';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import type {
   Charger,
   Connector,
+  ConnectorGroups,
   FavouriteDto,
   FavouriteStation,
   NearbyStation,
   NearbyStationDto,
   StationDetails,
   StationDetailsDto,
+  StationMetaDto,
   StationPin,
   StationPinDto,
 } from '../types/stations.types';
+import { toStationAccess } from '../utils/access';
 import { freeConnectors, toConnectorStatus } from '../utils/connector';
 import { readLastUsed, readOpen24x7 } from '../utils/meta';
-import { liveStationStatus, toStationStatus } from '../utils/status';
+import { parseOpeningTimes } from '../utils/openingHours';
+import { liveStationStatus, toStationStatus, withFreeCount } from '../utils/status';
 
 type NumberLike = number | string | null | undefined;
 
@@ -23,6 +28,9 @@ const toNumber = (value: NumberLike): number | null => {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 };
+
+const readOpeningHours = (dto: StationMetaDto) =>
+  parseOpeningTimes(dto.openingTimes, (dto.timeZone ?? dto.time_zone)?.trim() || brand.timeZone);
 
 const joinAddress = (...parts: (string | null | undefined)[]) =>
   parts
@@ -44,10 +52,35 @@ export const toStationPin = (dto: StationPinDto): StationPin | null => {
   return {
     id: String(dto.id),
     name: dto.name?.trim() || '—',
+    address: joinAddress(dto.stationLocation?.address, dto.stationLocation?.city),
     latitude,
     longitude,
     status: toStationStatus(dto.status ?? dto.stationStatus),
+    access: toStationAccess(dto.stationType),
+    availableConnectors: toNumber(dto.availableConnectors),
+    totalConnectors: toNumber(dto.totalConnectors),
   };
+};
+
+const toCount = (value: NumberLike) => {
+  const n = toNumber(value);
+  return n === null ? null : Math.max(0, Math.round(n));
+};
+
+export const toConnectorGroups = (dto: NearbyStationDto): ConnectorGroups | null => {
+  const availableFinish = toCount(dto.availableFinishConnectors);
+  const chargingPreparing = toCount(dto.chargingPreparingConnectors);
+  const suspended = toCount(dto.suspendedConnectors);
+  const unavailableFaulted = toCount(dto.unavailableFaultedConnectors);
+  if (
+    availableFinish === null ||
+    chargingPreparing === null ||
+    suspended === null ||
+    unavailableFaulted === null
+  ) {
+    return null;
+  }
+  return { availableFinish, chargingPreparing, suspended, unavailableFaulted };
 };
 
 export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => {
@@ -66,14 +99,18 @@ export const toNearbyStation = (dto: NearbyStationDto): NearbyStation | null => 
     latitude,
     longitude,
     distanceKm: toNumber(dto.distance),
+    access: toStationAccess(dto.stationType),
     availableConnectors,
     totalConnectors: toNumber(dto.totalConnectors),
+    connectorGroups: toConnectorGroups(dto),
     connectorTypes: splitList(dto.connectorTypes),
     maxPowerKw: toNumber(dto.maxPowerOutput),
     pricePerKwhPaise: price === null ? null : rupeesToPaise(price),
-    status: liveStationStatus(dto.status ?? dto.stationStatus, availableConnectors),
+    // As the API sends it, except "Available" with 0 free connectors.
+    status: withFreeCount(toStationStatus(dto.status ?? dto.stationStatus), availableConnectors),
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
+    openingHours: readOpeningHours(dto),
   };
 };
 
@@ -82,7 +119,6 @@ type ConnectorDto = NonNullable<ChargerDto['connectors']>[number];
 
 const text = (value: string | null | undefined) => value?.trim() || null;
 
-// Only http(s) links can be images; anything else renders as an empty box.
 const webUrl = (value: string | null | undefined) => {
   const url = text(value);
   return url && /^https?:\/\/\S+$/i.test(url) ? url : null;
@@ -116,7 +152,9 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
   const chargers = (dto.chargers ?? []).map(toCharger);
   const free = chargers.reduce((sum, charger) => sum + freeConnectors(charger), 0);
   const rawStatus = text(dto.status ?? dto.stationStatus) ?? '';
-  const status = liveStationStatus(rawStatus, free);
+  const total = chargers.reduce((sum, charger) => sum + charger.connectors.length, 0);
+  // Only a station that lists its connectors can be judged by them.
+  const status = withFreeCount(liveStationStatus(rawStatus, free), total ? free : null);
 
   return {
     id: String(dto.id),
@@ -129,11 +167,13 @@ export const toStationDetails = (dto: StationDetailsDto): StationDetails => {
     rawStatus: status === toStationStatus(rawStatus) ? rawStatus : '',
     phone: text(dto.helpNumber),
     accessType: text(dto.stationType),
+    access: toStationAccess(dto.stationType),
     amenities: (dto.amenities ?? []).map(item => text(item.name)).filter(isPresent),
     imageUrls: (dto.stationMedia ?? []).map(media => webUrl(media.url)).filter(isPresent),
     chargers,
     lastUsedAt: readLastUsed(dto),
     open24x7: readOpen24x7(dto),
+    openingHours: readOpeningHours(dto),
   };
 };
 

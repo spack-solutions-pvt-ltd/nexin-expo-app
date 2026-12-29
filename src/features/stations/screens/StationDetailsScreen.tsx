@@ -32,7 +32,7 @@ import { useHeroImages } from '../hooks/useHeroImages';
 import { useHeroParallax } from '../hooks/useHeroParallax';
 import { useStationDetails } from '../hooks/useStationDetails';
 import { useStickyTabs } from '../hooks/useStickyTabs';
-import { pinColorKey, STATUS_LABEL } from '../utils/status';
+import { stationColors, STATUS_LABEL } from '../utils/status';
 
 type StationDetailsScreenProps = {
   stationId: string;
@@ -51,7 +51,7 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const top = topBarSpace(insets.top);
   const [tabsY, setTabsY] = useState<number | null>(null);
   const stickAt = tabsY === null ? NOT_MEASURED : tabsY - top;
-  const header = useHeaderReveal(heroHeight - top + space[12], space[10]);
+  const header = useHeaderReveal(heroHeight - top + space[12]);
   const heroStyle = useHeroParallax(header.scrollY, heroHeight);
   const { tab, selectTab, scrollRef, pinnedStyle } = useStickyTabs<DetailsTab>(
     'chargers',
@@ -70,14 +70,15 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
   const topBar = (
     <DetailsTopBar
       title={station?.name ?? null}
-      subtitle={
+      status={
         station
-          ? [station.rawStatus || STATUS_LABEL[station.status], station.address]
-              .filter(Boolean)
-              .join(' · ')
+          ? {
+              label: station.rawStatus || STATUS_LABEL[station.status],
+              color: stationColors(station.status, t.colors).ink,
+            }
           : null
       }
-      statusColor={station ? t.colors.connector[pinColorKey(station.status)] : undefined}
+      subtitle={station?.address}
       isFavourite={details.isFavourite}
       barStyle={station ? header.barStyle : undefined}
       titleStyle={header.titleStyle}
@@ -185,7 +186,6 @@ const StationDetailsScreen = ({ stationId }: StationDetailsScreenProps) => {
         </View>
       </Animated.ScrollView>
 
-      {/* Screen readers use the tabs in the page; this copy is only the visual pin. */}
       <Animated.View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"

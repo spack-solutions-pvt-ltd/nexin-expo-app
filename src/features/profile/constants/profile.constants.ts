@@ -39,9 +39,6 @@ export const PROFILE_COPY = {
   loadError: "Couldn't load your account details",
   retry: 'Retry',
   version: (brandName: string, version: string) => `${brandName} v${version}`,
-  developer: 'Developer',
-  uiKit: 'UI kit',
-  cookieCheck: 'Cookie check',
 } as const;
 
 export const SETTINGS_COPY = {

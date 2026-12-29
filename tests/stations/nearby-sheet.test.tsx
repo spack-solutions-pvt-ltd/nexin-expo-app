@@ -77,13 +77,12 @@ describe('NearbySheet', () => {
     );
   });
 
-  it('closed, the hidden chips and cards take no taps; open, they do', async () => {
+  it('closed, the hidden cards take no taps; open, they do', async () => {
     const { onExpand } = await show();
     expect(screen.getByTestId('nearby-cards').props.pointerEvents).toBe('none');
 
     await act(async () => mockSheet.onChange(1));
     expect(screen.getByTestId('nearby-cards').props.pointerEvents).toBe('auto');
-    expect(screen.getByText('Available')).toBeTruthy();
     expect(onExpand).toHaveBeenCalledTimes(1);
 
     await act(async () => mockSheet.onChange(0));
@@ -91,9 +90,16 @@ describe('NearbySheet', () => {
     expect(onExpand).toHaveBeenCalledTimes(1);
   });
 
-  it('the heading has no number, and keeps its loading text', async () => {
+  it('location off: the heading shows no count and the button enables location', async () => {
+    await show({ locationOff: true });
+    expect(screen.getByRole('header', { name: 'Charging stations near you' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enable location' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'View all' })).toBeNull();
+  });
+
+  it('the heading counts the stations, and has its own loading text', async () => {
     await show();
-    expect(screen.getByRole('header', { name: 'Charging Stations near you' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: '0 charging stations near you' })).toBeTruthy();
 
     await screen.unmount();
     await show({ loading: true });

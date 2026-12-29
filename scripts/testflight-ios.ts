@@ -1,7 +1,4 @@
-/**
- * Archives the generated ios/ project, or uploads that archive to TestFlight for internal
- * testers only. Usage: npm run testflight:ios:archive, then npm run testflight:ios:upload.
- */
+// Archives ios/, or uploads the archive to TestFlight (internal testers only).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

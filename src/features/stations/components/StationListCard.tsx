@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArrowUpRight, Clock, Zap } from 'lucide-react-native';
+import { ArrowUpRight, Zap } from 'lucide-react-native';
 
-import { AppPressable, AppText } from '@/shared/components';
+import { AppChevron, AppPressable, AppText } from '@/shared/components';
+
+import AccessBadge from './AccessBadge';
+import OpeningBadge from './OpeningBadge';
 
 import { icon, layout, radius, space, useTheme, withAlpha, type Theme } from '@/shared/theme';
 
@@ -13,10 +16,10 @@ import { formatRate } from '@/shared/utils/money';
 import { CARD_COPY, moreCells } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
+import { CONNECTOR_GROUP_COLOR, CONNECTOR_GROUP_ORDER } from '../utils/connector';
 import { formatDistance } from '../utils/geo';
-import { listAvailability } from '../utils/list';
 import { initial } from '../utils/nearby';
-import type { Availability } from '../utils/status';
+import { availabilityOf, type Availability } from '../utils/status';
 
 type StationListCardProps = {
   station: NearbyStation;
@@ -31,7 +34,7 @@ type StationListCardProps = {
 
 type SpecTokenProps = {
   label: string;
-  icon?: 'bolt' | 'clock';
+  bolt?: boolean;
 };
 
 // More connectors than this collapse into a "+N".
@@ -39,14 +42,16 @@ const MAX_CELLS = 8;
 const CELL = 10;
 const LOGO = 40;
 const CELL_RADIUS = 3;
+// Unavailable and Faulted cells are a lighter grey so the working ones stand out.
+const OFF_ALPHA = 0.45;
 const TOKEN_ICON = icon.meta - 4;
 
 const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
     case 'success':
       return { dot: t.colors.success, ink: t.colors.successText };
-    case 'danger':
-      return { dot: t.colors.danger, ink: t.colors.dangerText };
+    case 'caution':
+      return { dot: t.colors.caution, ink: t.colors.caution };
     case 'warning':
       return { dot: t.colors.warning, ink: t.colors.warningText };
     default:
@@ -54,29 +59,20 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   }
 };
 
-// "Open 24/7" on soft green, so it reads as good news at a glance.
-const SpecToken = ({ label, icon }: SpecTokenProps) => {
+const SpecToken = ({ label, bolt = false }: SpecTokenProps) => {
   const t = useTheme();
-  const open = icon === 'clock';
-  const ink = open ? t.colors.successText : t.colors.accentText;
 
   return (
-    <View
-      style={[
-        styles.row,
-        styles.token,
-        { backgroundColor: open ? t.colors.successSoft : t.colors.surfaceSunken },
-      ]}
-    >
-      {icon === 'bolt' ? (
-        <Zap color={ink} fill={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} />
+    <View style={[styles.row, styles.token, { backgroundColor: t.colors.surfaceSunken }]}>
+      {bolt ? (
+        <Zap
+          color={t.colors.accentText}
+          fill={t.colors.accentText}
+          size={TOKEN_ICON}
+          strokeWidth={t.icon.stroke}
+        />
       ) : null}
-      {open ? <Clock color={ink} size={TOKEN_ICON} strokeWidth={t.icon.stroke} /> : null}
-      <AppText
-        variant="caption"
-        tabular
-        style={open ? { fontFamily: t.type.headline.fontFamily, color: ink } : undefined}
-      >
+      <AppText variant="caption" tabular>
         {label}
       </AppText>
     </View>
@@ -91,17 +87,32 @@ const StationListCard = ({
   compact = false,
 }: StationListCardProps) => {
   const t = useTheme();
-  const availability = listAvailability(station);
+  const availability = availabilityOf(station);
   const meta = useStationMeta(station);
   const hasSpecs =
-    station.maxPowerKw !== null || station.pricePerKwhPaise !== null || meta?.open24x7;
+    station.access !== null ||
+    station.maxPowerKw !== null ||
+    station.pricePerKwhPaise !== null ||
+    station.openingHours !== null ||
+    station.open24x7 === true;
   const tone = toneColors(t, availability.tone);
   const km = station.distanceKm;
   const cell = compact ? CELL - 2 : CELL;
   const { availableConnectors: free, totalConnectors: total } = station;
   const cells = total !== null && total > 0 ? Math.min(total, MAX_CELLS) : 0;
-  // Only free connectors on an open station light their cells.
-  const lit = availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0;
+  const groups = station.connectorGroups;
+  // Green, blue, yellow, grey cells; without the counts only free connectors light up.
+  const cellColors: { color: string; off: boolean }[] = groups
+    ? CONNECTOR_GROUP_ORDER.flatMap(group =>
+        Array.from({ length: Math.min(groups[group], cells) }, () => ({
+          color: t.colors.status.connector[CONNECTOR_GROUP_COLOR[group]].main,
+          off: group === 'unavailableFaulted',
+        })),
+      )
+    : Array.from(
+        { length: availability.tone === 'success' && free !== null ? Math.min(free, cells) : 0 },
+        () => ({ color: tone.dot, off: false }),
+      );
   const extra = total !== null && total > MAX_CELLS ? total - MAX_CELLS : 0;
 
   return (
@@ -134,13 +145,14 @@ const StationListCard = ({
           </View>
           {hasSpecs ? (
             <View style={[styles.row, styles.wrap, styles.specs]}>
+              <AccessBadge access={station.access} compact />
               {station.maxPowerKw !== null ? (
-                <SpecToken label={`${station.maxPowerKw} kW`} icon="bolt" />
+                <SpecToken label={`${station.maxPowerKw} kW`} bolt />
               ) : null}
               {station.pricePerKwhPaise !== null ? (
                 <SpecToken label={`${formatRate(station.pricePerKwhPaise)}${CARD_COPY.price}`} />
               ) : null}
-              {meta?.open24x7 ? <SpecToken label={CARD_COPY.open24x7} icon="clock" /> : null}
+              <OpeningBadge station={station} />
             </View>
           ) : null}
         </View>
@@ -159,25 +171,30 @@ const StationListCard = ({
             </AppText>
           </View>
         )}
+        <View style={[styles.center, styles.chevron]}>
+          <AppChevron />
+        </View>
       </View>
 
       <View style={[styles.row, styles.bottom]}>
         <View style={[styles.grow, styles.meter]}>
-          {cells ? (
+          {/* An upcoming station has no connectors to show yet. */}
+          {cells && station.status !== 'upcoming' ? (
             <View style={[styles.row, styles.cells]}>
               {Array.from({ length: cells }, (_, index) => {
-                const on = index < lit;
+                const on = cellColors[index];
                 return (
                   <View
                     key={index}
                     style={[
+                      styles.cell,
                       {
                         width: cell,
                         height: cell,
-                        borderRadius: CELL_RADIUS,
-                        backgroundColor: on ? tone.dot : withAlpha(t.colors.textPrimary, 0.08),
+                        backgroundColor: on?.color ?? withAlpha(t.colors.textPrimary, 0.08),
+                        boxShadow: on ? `0 0 6px ${withAlpha(on.color, 0.6)}` : undefined,
+                        opacity: on?.off ? OFF_ALPHA : 1,
                       },
-                      on ? { boxShadow: `0 0 6px ${withAlpha(tone.dot, 0.6)}` } : null,
                     ]}
                   />
                 );
@@ -268,6 +285,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[2],
     borderRadius: radius.pill,
   },
+  // Centred on the logo slot beside it.
+  chevron: { height: LOGO },
   logo: {
     width: LOGO,
     height: LOGO,
@@ -277,6 +296,7 @@ const styles = StyleSheet.create({
   bottom: { gap: space[3] },
   meter: { gap: space[1] + space.half },
   cells: { gap: space[1] - 1 },
+  cell: { borderRadius: CELL_RADIUS },
   pill: { gap: space[1], paddingRight: space[2] + space.half, borderRadius: radius.pill },
   pillRegular: { height: space[8] + space[1] },
   pillCompact: { height: space[8] },

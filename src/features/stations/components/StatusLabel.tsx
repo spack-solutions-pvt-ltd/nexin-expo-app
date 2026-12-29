@@ -1,8 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/shared/components';
-
-import StatusDot from './StatusDot';
+import { AppStatusDot, AppText } from '@/shared/components';
 
 import { space, useTheme } from '@/shared/theme';
 
@@ -18,14 +16,15 @@ type StatusLabelProps = {
 const StatusLabel = ({ label, state }: StatusLabelProps) => {
   const t = useTheme();
   const main = t.colors.status.connector[state].main;
-  const ink = statusInk(state);
-  // Charging text matches its dot.
-  const color = ink === 'chargingText' ? main : t.colors[ink];
 
   return (
     <View style={styles.row}>
-      <StatusDot color={main} glow live={state === 'charging'} />
-      <AppText variant="caption" numberOfLines={1} style={[styles.shrink, { color }]}>
+      <AppStatusDot color={main} />
+      <AppText
+        variant="caption"
+        numberOfLines={1}
+        style={[styles.shrink, { color: t.colors[statusInk(state)] }]}
+      >
         {label}
       </AppText>
     </View>
@@ -39,7 +38,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
-    gap: space[2] + space.half,
+    gap: space[1] + space.half,
   },
   shrink: {
     flexShrink: 1,

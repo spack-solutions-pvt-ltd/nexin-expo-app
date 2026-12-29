@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 
 import { useAuth } from '@/features/auth';
 
-import { useRequest } from '@/core/request';
+import { useRefresh, useRequest } from '@/core/request';
 
 import { walletApi } from '../api/wallet.api';
 import { TRANSACTIONS_PREVIEW, WALLET_HREF } from '../constants/wallet.constants';
@@ -16,7 +16,6 @@ export const useWallet = () => {
   const { user, loadUser } = useAuth();
   const recent = useRequest(loadRecent);
   const [hidden, setHidden] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const { refetch } = recent;
 
   useFocusEffect(
@@ -26,16 +25,9 @@ export const useWallet = () => {
     }, [loadUser, refetch]),
   );
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    try {
-      await Promise.all([loadUser().catch(() => undefined), refetch()]);
-    } finally {
-      setRefreshing(false);
-    }
-  };
+  const { refreshing, refresh } = useRefresh(() =>
+    Promise.all([loadUser().catch(() => undefined), refetch()]),
+  );
 
   const transactions = (recent.data?.items ?? []).slice(0, TRANSACTIONS_PREVIEW);
   const state = (() => {

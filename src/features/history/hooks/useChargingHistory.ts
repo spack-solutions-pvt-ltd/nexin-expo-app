@@ -3,18 +3,16 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { useRefocus, useRequest } from '@/core/request';
+import { useRefocus, useRefresh, useRequest } from '@/core/request';
 
 import { historyApi } from '../api/history.api';
 import { HISTORY_TABS } from '../constants/history.constants';
 import type { ChargingSession, HistoryTab } from '../types/history.types';
 import { filterSessions, groupByMonth, sortSessions } from '../utils/history';
 
-// The API has no paging, so the whole list loads and filters on the device.
 export const useChargingHistory = (initialTab: HistoryTab = 'all') => {
   const request = useRequest(historyApi.getSessions);
   const [tab, setTab] = useState<HistoryTab>(initialTab);
-  const [refreshing, setRefreshing] = useState(false);
   const { refetch } = request;
 
   useRefocus(refetch);
@@ -25,13 +23,7 @@ export const useChargingHistory = (initialTab: HistoryTab = 'all') => {
     HISTORY_TABS.map(key => [key, filterSessions(all, key).length]),
   ) as Record<HistoryTab, number>;
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
-  };
+  const { refreshing, refresh } = useRefresh(refetch);
 
   return {
     tab,

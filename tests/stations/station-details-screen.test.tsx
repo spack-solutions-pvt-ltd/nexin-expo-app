@@ -12,6 +12,8 @@ import {
   prefetchStation,
   toStationSeed,
 } from '@/features/stations/utils/stationCache';
+import { parseOpeningTimes } from '@/features/stations/utils/openingHours';
+import { brand } from '@/core/config';
 import { toast } from '@/shared/utils/toast';
 
 import { renderWithApp } from '../helpers/render';
@@ -86,6 +88,17 @@ const STATION = toStationDetails({
   ],
 });
 
+// The fixture's charging connector with a battery reading.
+const chargingAt = (soc: number | null): StationDetails => ({
+  ...STATION,
+  chargers: STATION.chargers.map(charger => ({
+    ...charger,
+    connectors: charger.connectors.map(connector =>
+      connector.state === 'charging' ? { ...connector, socPercent: soc } : connector,
+    ),
+  })),
+});
+
 const withImages = (urls: string[]): StationDetails => ({ ...STATION, imageUrls: urls });
 
 const renderStation = async (station: StationDetails = STATION) => {
@@ -110,7 +123,8 @@ describe('StationDetailsScreen', () => {
     expect(screen.getByRole('button', { name: 'Get Directions' })).toBeTruthy();
 
     expect(screen.getByRole('tab', { name: 'Chargers', selected: true })).toBeTruthy();
-    expect(screen.getByText('Charger 01')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'CRZ_01' })).toBeTruthy();
+    expect(screen.queryByText('Charger 01')).toBeNull();
     expect(screen.getByRole('button', { name: 'Charger ID CRZ_01' })).toBeTruthy();
     expect(screen.getByText('DC · 60 kW · ₹18.00/kWh')).toBeTruthy();
     expect(screen.getByText('1/2 free')).toBeTruthy();
@@ -157,6 +171,76 @@ describe('StationDetailsScreen', () => {
     });
   });
 
+  it('a charging connector shows the battery and time to full; 0% counts', async () => {
+    const withSoc = (soc: number | string | null) =>
+      toStationDetails({
+        id: 9,
+        name: 'Hub One',
+        status: 'Available',
+        stationLocation: { latitude: 17.4, longitude: 78.3 },
+        chargers: [
+          {
+            id: 1,
+            chargerId: 'CRZ_01',
+            connectors: [
+              {
+                id: 11,
+                connectorId: 1,
+                portType: 'CCS2',
+                status: 'Charging',
+                currentSoc: soc,
+                estimatedFullChargeMinutes: 30,
+              },
+              { id: 12, connectorId: 2, portType: 'CCS2', status: 'Available', currentSoc: 50 },
+            ],
+          },
+        ],
+      });
+
+    await renderStation(withSoc(65));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 65%')).toBeTruthy();
+    expect(screen.getByText('65%')).toBeTruthy();
+    expect(screen.getByText('· 30 min to full')).toBeTruthy();
+    // An available connector never shows a battery, even with a stale reading.
+    expect(screen.queryByText('50%')).toBeNull();
+  });
+
+  it('a valid 0% battery shows', async () => {
+    await renderStation(chargingAt(0));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 0%')).toBeTruthy();
+    expect(screen.getByText('0%')).toBeTruthy();
+  });
+
+  it('an out-of-range battery reading is hidden', async () => {
+    await renderStation(chargingAt(140));
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();
+    expect(screen.queryByText('140%')).toBeNull();
+  });
+
+  it('shows the opening status apart from the connectors, and the week on the Info tab', async () => {
+    const station = {
+      ...STATION,
+      openingHours: parseOpeningTimes(JSON.stringify({ twentyfourseven: true }), brand.timeZone),
+    };
+    await renderStation(station);
+
+    expect(screen.getByText('24/7 Open')).toBeTruthy();
+    expect(screen.queryByText('Open 24 hours')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Info' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /Show opening hours/ }));
+    expect(screen.getByText('Opening hours')).toBeTruthy();
+    // Only the seven day rows; the badge already says 24/7.
+    expect(screen.getAllByText('Open 24 hours')).toHaveLength(7);
+  });
+
+  it('hides the opening badge when the hours are missing', async () => {
+    await renderStation({ ...STATION, openingHours: null, open24x7: null });
+    expect(screen.queryByText('24/7 Open')).toBeNull();
+    expect(screen.queryByText('Open now')).toBeNull();
+    expect(screen.queryByText('Closed now')).toBeNull();
+  });
+
   it('Info tab lists every detail and amenity, and hides empty rows', async () => {
     await renderStation();
     expect(screen.queryByText('Lounge area')).toBeNull();
@@ -165,7 +249,8 @@ describe('StationDetailsScreen', () => {
 
     expect(await screen.findByText('Lounge area')).toBeTruthy();
     expect(screen.getByText('Wifi')).toBeTruthy();
-    expect(screen.getByText('Public')).toBeTruthy();
+    // Only in the Info rows: with no opening hours the summary hides the access badge.
+    expect(screen.getAllByText('Public')).toHaveLength(1);
     expect(screen.getByText('Connector type')).toBeTruthy();
     expect(screen.getByText('Connectors')).toBeTruthy();
     expect(screen.getByText('02')).toBeTruthy();
@@ -213,7 +298,9 @@ describe('StationDetailsScreen', () => {
     await renderStation();
 
     await fireEvent.press(screen.getByLabelText('Connector 1, CCS2, Charging'));
-    expect(toast.info).toHaveBeenCalledWith('Connector is currently Charging');
+    expect(toast.info).toHaveBeenCalledWith('Charging', {
+      description: 'Vehicle is actively charging.',
+    });
     expect(router.push).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByLabelText('Connector 2, CCS2, Available'));
@@ -236,7 +323,7 @@ describe('StationDetailsScreen', () => {
       })),
     });
 
-    expect(screen.getByText('Charger 01')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'CRZ_01' })).toBeTruthy();
     expect(screen.getByText('0/2 free')).toBeTruthy();
     expect(screen.getByLabelText('Connector 1, CCS2, Unavailable')).toBeTruthy();
     expect(screen.queryByText('Tap a connector to start charging')).toBeNull();
@@ -275,6 +362,7 @@ describe('StationDetailsScreen', () => {
       latitude: 17.4,
       longitude: 78.3,
       distanceKm: 2,
+      access: null,
       availableConnectors: 1,
       totalConnectors: 2,
       connectorTypes: ['CCS2'],
@@ -283,6 +371,8 @@ describe('StationDetailsScreen', () => {
       status: 'available' as const,
       lastUsedAt: null,
       open24x7: null,
+      openingHours: null,
+      connectorGroups: null,
     };
 
     it("shows the tapped card's name at once and the chargers when they land", async () => {

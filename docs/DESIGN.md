@@ -91,16 +91,52 @@ the driver find, start, watch or pay for a charge.
   Unavailable red, Under maintenance yellow, Upcoming amber, unknown grey. The same colour is
   used by the status badge on the card (`AppStatusChip` with `connector`) and by the map pin,
   and a pin in the nearby list takes the card's status so the two always match.
-- Map pins: a rounded-square tile (corner 30% of its size) in the station's status colour with a
-  soft surface-to-clear diagonal gradient, a surface ring, a filled bolt and a short pointer,
-  all drawn in one SVG so Android's marker snapshot always includes the icon. 25 pt at rest,
-  33 pt when selected. Bolt ink uses `onConnector`, picked by contrast.
+- Station access (`AccessBadge`): a pill with a circled P (lucide `CircleParking`) and "Public"
+  or "Private", on a soft diagonal gradient of its colour (24% to 6%) with a 32% edge:
+  `successText` (green) for Public, `accentText` (brand blue) for Private. It sits first in the list cards' spec
+  row and next to the status pill on the map card and the map peek card. Station Details
+  leaves it out: the Info tab's Access row already says it. No `stationType` means no badge.
+- Status guide (`StatusInfoSheet`): a small `AppSheet` from the Info button on the Map top bar
+  and the Stations header. An `AppSegmentedControl` (Connector / Station / Type) shows one
+  group at a time, fading in, in a two-column grid of `StatusLegendItem` tiles:
+  a diagonal gradient of the status colour (16% to 3%) over `surfaceRaised`, a 1 pt edge at 28%, an 8 pt dot with a soft glow (or
+  the circled P for type), the name in caption SemiBold and a few words on one caption line. The Connector tab
+  lists ten states (Available, Preparing, Charging, Suspended EV, Suspended EVSE,
+  Finishing, Reserved, Engaged, Unavailable, Faulted). The full sentence for each state is
+  `CONNECTOR_MEANING`, shown in Station Details' busy-connector toast and the Charging Summary
+  card. No colours of
+  its own: each comes from the app's mapper (`toConnectorStatus`, `toStationStatus` +
+  `pinColorKey`, `ACCESS_INK`), except Under Maintenance, which uses the brand's yellow
+  `caution` (map pins still show it red). Out of Service is not listed.
+- Map pins: a floating capsule (surfaceRaised, hairline borderStrong edge, no shadow) with a short
+  pointer. Inside, a round chip in the station's status colour holds a plug icon (`onConnector`
+  ink), followed by the free count in SemiBold and a muted "/total" ("2/4"). Without counts the
+  capsule is the chip alone. Selected flips it: a solid status-colour capsule with a light chip,
+  and a size up (chip 22 to 28). Chip and plug are one SVG so Android's marker snapshot always
+  includes the icon.
+- Session receipt: a receipt-shaped hero card drawn as one SVG path (surfaceRaised, hairline
+  border, 8 pt corners, half-circle bites cut evenly into all four edges, a soft
+  success or warning glow in the top-right corner) on the washed page. It is the one card
+  with a shadow (asked for by the owner, so it pops off the page): five faint copies of the
+  outline in `overlay`, each 1 pt lower and 2.5 pt wider, so the shadow follows the bites. Centred header: bolt in
+  an accentSoft circle, station name, "EV CHARGING RECEIPT" overline, `AppStatusChip`. Dashed
+  `border` dividers split label/value rows (secondary label left, SemiBold tabular value
+  right): session, energy, billing (one combined GST line). The total sits in a surfaceSunken panel ("Total amount paid", title2). A muted
+  decorative session-ID barcode and a thank-you line close it. It fills the screen; short
+  screens get a compact version without the barcode and thank-you, so nothing scrolls.
+- Invoice: the same receipt card (`InvoiceReceipt`, shared `ReceiptRow`, `ReceiptDivider`),
+  laid out like a till slip. `InvoiceHero` is centred: the "EV charging receipt" overline,
+  the station name, the total in `display` and the status chip. Below it the session,
+  location and billing lines in groups split by dashed tear lines (no section titles),
+  14 pt rows, the brand's GST split and a bold Total amount line, then the barcode. It fills
+  the screen under the top bar and the spare height goes into the tear-line gaps.
+  `invoiceDensity` (history/utils/receipt.ts) counts the rows: when they don't fit, the card
+  drops the barcode first, then falls back to 12 pt rows.
 - Nearby stations on the map: a solid sheet in the `sheet` colour that runs under the floating tab
   bar to the screen edge, square and borderless at the bottom, so the two read as one panel. Closed,
-  it shows only the heading row: "Charging Stations near you" with a round View all arrow. The
-  `AppChip` quick filters (Available, AC, DC; they narrow the loaded list only) and the cards fade
-  in as it opens, and the cards fade out under the tab bar. With location off the arrow becomes
-  an "Enable location" pill and the open sheet says "Location is off". Stations use the
+  it shows only the heading row: "5 charging stations near you" with a View all button. The cards
+  fade in as it opens and fade out under the tab bar. With location off the button becomes
+  "Enable location" and the open sheet says "Location is off". Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
   station's initial until the API sends a logo), and a diagonal `CardGradient` (status colour in the top-right corner blending into white)
   (green free, red unavailable, amber maintenance). Tapping a pin collapses the sheet and floats that station's card.
@@ -187,8 +223,9 @@ the driver find, start, watch or pay for a charge.
     them, and "1/2 free" as a soft pill with a dot on the right (success when something is
     free, sunken and tertiary when not), then a hairline. Each connector is a list row with dividers inset
     past the icon: the plug on a soft status-tinted circle, the type over a light line
-    ("Connector 1", or "20% · time to full" while charging; estimates past a day are
-    hidden), and on the right the status as a glowing dot plus coloured text, no pill (the
+    ("Connector 1"; while charging, a `BatteryCharging` icon and the battery % in
+    `accentText` SemiBold, then "· time to full" in tertiary; a valid 0% shows, a missing or
+    out-of-range reading or an estimate past a day hides), and on the right the status as a glowing dot plus coloured text, no pill (the
     dot pulses while charging). Tapping a free row opens charging. No Start pill, no ring,
     no slide-to-charge bar.
   - Info tab: a card with a drawn map hint (roads, route, accent pin, distance chip), the
@@ -211,7 +248,7 @@ the driver find, start, watch or pay for a charge.
   delete, bell). Delete Account is a red row on its own card.
 - Connector status colours come from `brand.connectorStatusColors` (CruzeEV defaults) as
   `t.colors.status.connector.<state>` with `main` (pill dot) and `tint` (card wash); labels
-  follow the CruzeEV app (Suspended EV, Suspended EVSE, Engaged), except Offline, which says
+  follow the CruzeEV app (Suspended EV, Suspended EVSE), except Offline, which says
   "Offline". A sub-status keeps its detail ("Faulted-DoorOpen" -> "Faulted - Door Open").
   Status text uses one shade per colour family (`statusInk`) on every screen; in Station Details
   the Charging, Preparing and Engaged text uses the dot's own colour.

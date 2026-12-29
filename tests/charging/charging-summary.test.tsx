@@ -348,7 +348,7 @@ describe('Charging Summary', () => {
     await act(async () => fakeSocket.serverEmit('status', { connectorId: 1 }));
 
     expect(getCharger.mock.calls.length).toBe(calls + 1);
-    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
+    expect(await screen.findByText('Vehicle is actively charging.')).toBeTruthy();
   });
 
   it('a busy connector cannot start', async () => {
@@ -358,7 +358,7 @@ describe('Charging Summary', () => {
       connectorLabel: 'Charging',
     });
     await open();
-    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
+    expect(await screen.findByText('Vehicle is actively charging.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '₹200' }));
     expect(screen.getByRole('button', { name: 'Pay ₹200 & start' })).toBeDisabled();
   });
@@ -384,19 +384,19 @@ describe('Charging Summary', () => {
     expect(getCharger.mock.calls.length).toBe(before.charger + 1);
     expect(getUser.mock.calls.length).toBe(before.user + 1);
     expect(getVehicles.mock.calls.length).toBe(before.vehicles + 1);
-    expect(await screen.findByText('This connector is busy right now')).toBeTruthy();
+    expect(await screen.findByText('Vehicle is actively charging.')).toBeTruthy();
   });
 
-  it('a faulted connector says it is out of service, not busy', async () => {
+  it('a faulted connector says it has a fault, not that it is charging', async () => {
     getCharger.mockResolvedValueOnce({
       ...CHARGER,
       connectorState: 'faulted',
       connectorLabel: 'Faulted - Door Open',
     });
     await open();
-    expect(await screen.findByText('This connector is out of service right now')).toBeTruthy();
+    expect(await screen.findByText('Connector has a technical fault.')).toBeTruthy();
     expect(screen.getByLabelText('Faulted - Door Open')).toBeTruthy();
-    expect(screen.queryByText('This connector is busy right now')).toBeNull();
+    expect(screen.queryByText('Vehicle is actively charging.')).toBeNull();
   });
 
   it('error with Retry, and an incomplete link', async () => {

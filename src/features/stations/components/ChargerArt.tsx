@@ -1,20 +1,18 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 import { useTheme, withAlpha } from '@/shared/theme';
 
 type ChargerArtProps = {
   size: number;
-  glow: string;
 };
 
 // 120 x 120 viewBox, theme colours only.
-const ChargerArt = ({ size, glow }: ChargerArtProps) => {
+const ChargerArt = ({ size }: ChargerArtProps) => {
   const t = useTheme();
   const ink = t.colors.textPrimary;
 
   return (
     <Svg width={size} height={size} viewBox="0 0 120 120">
-      <Circle cx={66} cy={64} r={50} fill={withAlpha(glow, 0.16)} />
       <Rect
         x={30}
         y={18}

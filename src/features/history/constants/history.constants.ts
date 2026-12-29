@@ -36,6 +36,26 @@ export const STATUS_COPY: Record<SessionStatus, string> = {
   failed: 'Failed',
 };
 
+export const RECEIPT_COPY = {
+  overline: 'EV charging receipt',
+  completed: 'Charging session completed',
+  stopped: 'Charging session stopped',
+  thanks: 'Your vehicle has been charged.\nThank you for charging with us!',
+  thanksStopped: 'Thank you for charging with us!',
+  sessionId: 'Session ID',
+  charger: 'Charger',
+  connector: 'Connector',
+  start: 'Start',
+  end: 'End',
+  duration: 'Duration',
+  energy: 'Energy Delivered',
+  battery: 'Battery',
+  rate: 'Rate',
+  ratePerKwh: (rate: string) => `${rate}/kWh`,
+  chargingCost: 'Charging cost',
+  totalPaid: 'Total amount paid',
+} as const;
+
 export const INVOICE_COPY = {
   title: 'Invoice',
   subtitle: 'Your charging receipt',
@@ -43,7 +63,7 @@ export const INVOICE_COPY = {
   sessionId: 'Session ID',
   session: 'Session',
   dateTime: 'Date & time',
-  energy: 'Energy used',
+  energy: 'Energy Delivered',
   duration: 'Charging time',
   battery: 'Battery',
   soc: (start: number, stop: number) => `${start}% → ${stop}%`,

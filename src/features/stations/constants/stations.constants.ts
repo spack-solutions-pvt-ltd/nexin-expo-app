@@ -1,4 +1,6 @@
-import type { StationAccess, StationFilters } from '../types/stations.types';
+import type { ConnectorState } from '@brand/schema';
+
+import type { StationAccess, StationAccessType, StationFilters } from '../types/stations.types';
 
 export const NEARBY_LIMIT = 5;
 
@@ -37,7 +39,7 @@ export const STATIONS_HREF = {
   scan: '/(app)/scan',
 } as const;
 
-// The old app's 5 flashed skeletons on every scroll (OPEN_QUESTIONS #17).
+// The old app's 5 flashed skeletons on every scroll.
 export const STATIONS_PAGE_SIZE = 10;
 export const SEARCH_DEBOUNCE_MS = 500;
 export const LOAD_MORE_THRESHOLD = 0.4;
@@ -66,7 +68,7 @@ export const MAP_COPY = {
   searchPlaceholder: 'Search stations',
   filters: 'Filters',
   myLocation: 'Go to my location',
-  viewAll: 'View all stations',
+  viewAll: 'View all',
   loadError: "Couldn't load charging stations. Please try again.",
   loadErrorShort: "Couldn't load stations",
   retry: 'Retry',
@@ -74,15 +76,15 @@ export const MAP_COPY = {
   emptyFiltered: 'Try clearing your filters',
   clearFilters: 'Clear filters',
   locationError: "Couldn't find your location. Please try again.",
-  viewDetails: 'View details',
   nearbyLoading: 'Finding stations around you',
   locatingYou: 'Finding your location',
-  nearbyHeading: 'Charging Stations near you',
-  chipAvailable: 'Available',
-  chipAc: 'AC',
-  chipDc: 'DC',
-  noMatch: 'No stations match these filters',
-  clearChips: 'Show all',
+  loadingStations: 'Loading stations',
+  connectorCount: (n: number) => (n === 1 ? '1 connector' : `${n} connectors`),
+  connectorsFree: (available: number, total: number) =>
+    `${available} of ${total} connectors available`,
+  nearbyHeading: (n: number) =>
+    n === 1 ? '1 charging station near you' : `${n} charging stations near you`,
+  nearbyHeadingOff: 'Charging stations near you',
   unavailableTitle: "Map isn't available in this build",
   unavailableBuild: 'Install the latest app build to see stations on the map.',
   unavailableKey: 'This build has no Google Maps key. Stations still show below.',
@@ -91,20 +93,85 @@ export const MAP_COPY = {
 export const CARD_COPY = {
   price: '/kWh',
   directions: 'Directions to',
-  go: 'Go',
-  distance: 'Distance',
-  drive: 'Drive',
-  perKwh: 'per kWh',
   lastUsed: 'Last used',
   justNow: 'just now',
   open24x7: 'Open 24/7',
 } as const;
 
-// TODO(backend): the API sends neither yet (OPEN_QUESTIONS #47); never ship it on.
-export const STATION_META_PREVIEW = false;
+export const STATUS_INFO_COPY = {
+  title: 'Status guide',
+  open: 'Status guide',
+  connectors: 'Connector',
+  stations: 'Station',
+  types: 'Type',
+} as const;
 
-// Older than this, "Last used" says nothing useful.
-export const LAST_USED_MAX_DAYS = 30;
+// One meaning per connector state, shared so every screen explains a status the same way.
+export const CONNECTOR_MEANING = {
+  available: 'Connector is free and ready for charging.',
+  preparing: 'Charging session is being initiated.',
+  charging: 'Vehicle is actively charging.',
+  suspendedEv: 'Charging is paused by the vehicle.',
+  suspendedEvse: 'Charging is paused by the charging station.',
+  finishing: 'Session has ended, but the connector is not yet available.',
+  reserved: 'Connector is reserved for another user.',
+  engaged: 'Connector is in use by another vehicle.',
+  unavailable: 'Connector is temporarily disabled or under maintenance.',
+  faulted: 'Connector has a technical fault.',
+  offline: 'Connector is offline and not reporting.',
+  unknown: "Connector status isn't known right now.",
+} as const satisfies Record<ConnectorState, string>;
+
+// Raw OCPP codes through the app's own mapper, so the guide shows what the map shows.
+export const CONNECTOR_LEGEND = [
+  { status: 'Available', description: 'Free to charge' },
+  { status: 'Preparing', description: 'Starting session' },
+  { status: 'Charging', description: 'Charging now' },
+  { status: 'SuspendedEV', description: 'Paused by vehicle' },
+  { status: 'SuspendedEVSE', description: 'Paused by charger' },
+  { status: 'Finishing', description: 'Ending, not free yet' },
+  { status: 'Engaged', description: 'In use' },
+  { status: 'Unavailable', description: 'Disabled for now' },
+  { status: 'Faulted', description: 'Technical fault' },
+] as const;
+
+export const STATION_LEGEND = [
+  { status: 'Available', description: 'Station is available' },
+  { status: 'Not Available', description: 'None free right now' },
+  { status: 'Under Maintenance', description: 'Being serviced' },
+  { status: 'Up-Coming', description: 'Opening soon' },
+] as const;
+
+// How to read the connector count on station cards.
+export const COUNT_LEGEND = [
+  { title: '2/4 Free', description: '2 of 4 connectors free', tone: 'free' },
+  { title: '0/4 Free', description: 'All 4 connectors in use', tone: 'none' },
+] as const;
+
+export const ACCESS_LEGEND = {
+  public: {
+    title: 'Public station',
+    body: 'Anyone can charge here.',
+  },
+  private: {
+    title: 'Private station',
+    body: 'Restricted access. Not open to the public.',
+  },
+} as const satisfies Record<StationAccessType, { title: string; body: string }>;
+
+// Status guide boxes: between the station card's 28 pt badges and the list cards' 20 pt.
+export const LEGEND_BOX = 24;
+
+// The badge's only text; the type itself is its screen-reader label.
+export const ACCESS_MARK = 'P';
+
+export const ACCESS_COPY = {
+  public: 'Public',
+  private: 'Private',
+} as const satisfies Record<StationAccessType, string>;
+
+// Older than this, the card hides "Last used".
+export const LAST_USED_MAX_DAYS = 3;
 
 export const FILTERS_COPY = {
   title: 'Filters',
@@ -122,6 +189,7 @@ export const DETAILS_HREF = {
 } as const;
 
 export const DETAILS_COPY = {
+  battery: (percent: number) => `Battery ${percent}%`,
   back: 'Back',
   share: 'Share station',
   addFavourite: 'Add to favourites',
@@ -145,13 +213,9 @@ export const DETAILS_COPY = {
   shareError: 'Unable to share station details',
   callError: 'Calling is not supported on this device',
   unknownType: 'Unknown type',
-  distance: 'Distance',
-  drive: 'Drive',
   power: 'Max power',
-  perKwh: 'per kWh',
   address: 'Address',
   helpLine: 'Help line',
-  connectorTypes: 'Connector types',
   directionsShort: 'Directions',
   chargerCount: 'Chargers',
   connectorCount: 'Connectors',
@@ -164,11 +228,9 @@ export const DETAILS_COPY = {
   copied: 'Address copied',
   chargerIdCopied: 'Charger ID copied',
   copyChargerIdHint: 'Copies the charger ID',
-  access: 'Access',
-  openingHours: 'Opening hours',
+  access: 'Access Type',
   photo: 'Station photo',
   illustration: 'Electric cars charging at a station',
-  free: 'free',
   info: 'Info',
   sections: 'Station sections',
   noInfo: 'No details yet',
@@ -178,18 +240,12 @@ export const DETAILS_COPY = {
 export const DETAILS_TABS = ['chargers', 'info'] as const;
 export type DetailsTab = (typeof DETAILS_TABS)[number];
 
-export const chargerName = (index: number) => `Charger ${String(index + 1).padStart(2, '0')}`;
 export const connectorTitle = (connectorId: string) => `Connector ${connectorId}`;
 export const freeBadge = (free: number, total: number) => `${free}/${total} free`;
 export const chargerIdLabel = (id: string) => `Charger ID ${id}`;
-export const connectorBusy = (status: string) => `Connector is currently ${status}`;
-
 export const pageLabel = (page: number, total: number) => `Photo ${page} of ${total}`;
 export const moreCells = (count: number) => `+${count}`;
 export const pad2 = (value: number) => String(value).padStart(2, '0');
-export const routeLabel = (distance: string, eta: string | null) =>
-  eta ? `${distance} · ${eta} drive` : distance;
-
 export const FAVOURITES_HREF = {
   profile: '/(app)/(tabs)/profile',
   map: '/(app)/(tabs)/home',
@@ -216,4 +272,52 @@ export const FAVOURITES_COPY = {
   loadError: "Couldn't load your favourites",
   loadMoreError: "Couldn't load more favourites",
   retry: 'Retry',
+} as const;
+
+export const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+export const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+export const OPENING_COPY = {
+  open24: '24/7 Open',
+  open: 'Open now',
+  closedNow: 'Closed now',
+  closed: 'Closed',
+  allDay: 'Open 24 hours',
+  title: 'Opening hours',
+  today: 'Today',
+  special: 'Special hours',
+  specialOpen: 'Open',
+  specialClosed: 'Closed',
+  show: 'Show opening hours',
+  hide: 'Hide opening hours',
+  weekly: 'Weekly hours',
+  timeline: 'Today’s hours',
+  at: (time: string) => `at ${time}`,
+  tomorrowAt: (time: string) => `tomorrow at ${time}`,
+  dayAt: (day: string, time: string) => `${day} at ${time}`,
+  closes: (when: string) => `Closes ${when}`,
+  opens: (when: string) => `Opens ${when}`,
+  closedOn: (day: string) => `Closed on ${day}`,
 } as const;

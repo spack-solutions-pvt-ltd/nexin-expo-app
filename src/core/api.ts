@@ -1,5 +1,4 @@
 import {
-  AxiosHeaders,
   create as createAxios,
   isAxiosError,
   type AxiosError,
@@ -7,13 +6,16 @@ import {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import type { StoreApi } from 'zustand';
 
-import { env } from '@/core/config';
+import { API_URL, CLIENT_TOKEN } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
 import { log } from '@/core/log';
-import { sessionStore } from '@/core/session';
+import { sessionStore, type SessionState, type Tokens } from '@/core/session';
 
-export type ApiErrorKind = 'http' | 'network' | 'timeout' | 'unknown';
+// ---- Errors ----
+
+type ApiErrorKind = 'http' | 'network' | 'timeout' | 'unknown';
 
 export type ApiError = Error & { kind: ApiErrorKind; status?: number; data?: unknown };
 
@@ -29,20 +31,15 @@ export function apiError(
 export const isApiError = (error: unknown): error is ApiError =>
   error instanceof Error && error.name === 'ApiError';
 
-function messageFromData(data: unknown): string | undefined {
-  if (data && typeof data === 'object' && 'message' in data) {
-    const m = (data as { message?: unknown }).message;
-    if (typeof m === 'string' && m.trim()) return m;
-  }
-  return undefined;
-}
-
+// The server's own message when it sent one, else the error's, else the fallback.
 export function getErrorMessage(
   error: unknown,
   fallback = 'Something went wrong. Please try again.',
 ): string {
   if (isAxiosError(error)) {
-    return messageFromData(error.response?.data) || error.message || fallback;
+    const serverMessage = (error.response?.data as { message?: unknown } | undefined)?.message;
+    if (typeof serverMessage === 'string' && serverMessage.trim()) return serverMessage;
+    return error.message || fallback;
   }
   if (error instanceof Error && error.message) return error.message;
   return fallback;
@@ -67,12 +64,13 @@ export function statusOf(error: unknown): number | undefined {
   return undefined;
 }
 
-// The server said no (4xx). Network errors, timeouts, 5xx, 408 and 429 are temporary.
-export function isRejected(error: unknown): boolean {
+// A 4xx ends the session; network errors, timeouts, 5xx, 408 and 429 are temporary.
+export const endsSession = (error: unknown): boolean => {
   const status = statusOf(error);
-  if (status === undefined || status === 408 || status === 429) return false;
-  return status >= 400 && status < 500;
-}
+  return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+};
+
+// ---- Response envelope ----
 
 export type Envelope<T> = {
   success?: boolean;
@@ -81,7 +79,7 @@ export type Envelope<T> = {
   pagination?: Pagination;
 };
 
-export type Pagination = {
+type Pagination = {
   currentPage?: number;
   page?: number;
   totalPages?: number;
@@ -104,148 +102,164 @@ export function toPage<T>(res: AxiosResponse<Envelope<T[] | null | undefined>>):
   };
 }
 
-export type Tokens = { accessToken: string; refreshToken: string };
+// ---- Client with auth: sends the tokens; on a 401 refreshes once and sends again ----
 
+// Logout sends a fixed `authToken` that is never refreshed.
 declare module 'axios' {
   interface AxiosRequestConfig {
-    // Never refreshes on 401; used by logout after the session is cleared.
     authToken?: string | null;
   }
 }
 
-export type AuthDeps = {
+const API_TIMEOUT_MS = 20_000;
+
+type ApiClientOptions = {
+  baseURL: string;
   clientToken: string;
-  refreshUrl: string;
-  getAccessToken: () => string | null;
-  getRefreshToken: () => string | null;
-  saveTokens: (tokens: Tokens) => void | Promise<void>;
-  onSessionExpired: () => void | Promise<void>;
+  // Where the tokens live. The app passes sessionStore; tests pass their own.
+  session: StoreApi<SessionState>;
+  // Tests swap in a fake refresh server.
   refreshClient?: AxiosInstance;
 };
 
-type RetryConfig = InternalAxiosRequestConfig & {
-  _retry?: boolean;
-  _sentToken?: string | null;
-};
-
-// Top level or under `data`, as accessToken or userAccessToken.
-export function readTokens(body: unknown): Tokens | null {
-  const pick = (o: unknown): Tokens | null => {
-    if (!o || typeof o !== 'object') return null;
-    const r = o as Record<string, unknown>;
-    const accessToken = r.accessToken ?? r.userAccessToken;
-    const refreshToken = r.refreshToken ?? r.userRefreshToken;
-    return typeof accessToken === 'string' && typeof refreshToken === 'string'
-      ? { accessToken, refreshToken }
-      : null;
-  };
-  return pick(body) ?? pick((body as { data?: unknown } | null)?.data);
-}
-
-function setAuthHeader(config: InternalAxiosRequestConfig, token: string | null) {
-  const headers = AxiosHeaders.from(config.headers);
-  if (token) headers.set('Authorization', `Bearer ${token}`);
-  else headers.delete('Authorization');
-  config.headers = headers;
-}
-
-export function installAuth(client: AxiosInstance, deps: AuthDeps): void {
-  const refreshClient =
-    deps.refreshClient ?? createAxios({ timeout: 20_000, withCredentials: true });
-  let refreshing: Promise<string> | null = null;
-
-  async function refresh(): Promise<string> {
-    const refreshToken = deps.getRefreshToken();
-    if (!refreshToken) throw new Error('No refresh token');
-    try {
-      const res = await refreshClient.post(
-        deps.refreshUrl,
-        { refreshToken },
-        { headers: { 'x-client-token': deps.clientToken } },
-      );
-      const tokens = readTokens(res.data);
-      if (!tokens) throw new Error('Refresh response had no tokens');
-      await deps.saveTokens(tokens);
-      return tokens.accessToken;
-    } catch (error) {
-      const status = statusOf(error);
-      if (isRejected(error)) {
-        log.warn('refresh rejected; ending session', { status });
-        await deps.onSessionExpired();
-      } else {
-        log.warn('refresh failed; keeping session', { status });
-      }
-      throw error;
-    }
-  }
-
-  client.interceptors.request.use((config: RetryConfig) => {
-    const token = config.authToken !== undefined ? config.authToken : deps.getAccessToken();
-    config._sentToken = token;
-    setAuthHeader(config, token);
-    const headers = AxiosHeaders.from(config.headers);
-    headers.set('x-client-token', deps.clientToken);
-    config.headers = headers;
-    return config;
-  });
-
-  client.interceptors.response.use(undefined, async (error: AxiosError) => {
-    const config = error.config as RetryConfig | undefined;
-    if (
-      !config ||
-      error.response?.status !== 401 ||
-      config._retry ||
-      config.authToken !== undefined ||
-      !deps.getRefreshToken()
-    ) {
-      throw toApiError(error);
-    }
-    config._retry = true;
-
-    // Another request already refreshed after this one was sent: just replay.
-    const current = deps.getAccessToken();
-    if (current && current !== config._sentToken && !refreshing) {
-      return client.request(config);
-    }
-
-    if (!refreshing) {
-      refreshing = refresh().finally(() => {
-        refreshing = null;
-      });
-    }
-    try {
-      await refreshing;
-    } catch (refreshError) {
-      // Offline or server down: the login is still good, so report that, not the 401.
-      const temporary = isAxiosError(refreshError) && !isRejected(refreshError);
-      throw toApiError(temporary ? refreshError : error);
-    }
-    return client.request(config);
-  });
-}
-
-export const API_TIMEOUT_MS = 20_000;
-
-export type ApiClientOptions = Omit<AuthDeps, 'refreshUrl'> & {
-  baseURL: string;
-  refreshPath?: string;
+// An axios request plus what we note on it when it is sent.
+type TrackedRequest = InternalAxiosRequestConfig & {
+  retried?: boolean;
+  sentToken?: string | null;
+  sentSessionId?: number;
 };
 
 export function createApiClient({
   baseURL,
-  refreshPath = ENDPOINTS.AUTH.REFRESH,
-  ...auth
+  clientToken,
+  session,
+  refreshClient = createAxios({ timeout: API_TIMEOUT_MS, withCredentials: true }),
 }: ApiClientOptions): AxiosInstance {
   const client = createAxios({ baseURL, timeout: API_TIMEOUT_MS, withCredentials: true });
-  installAuth(client, { ...auth, refreshUrl: `${baseURL}${refreshPath}` });
+
+  // sessionId changes on every sign-in and sign-out. Same id = the same user is still signed in.
+  const stillSameUser = (sessionId?: number) => session.getState().sessionId === sessionId;
+
+  // 1. Before every request: add the headers and note who sent it.
+  client.interceptors.request.use((request: TrackedRequest) => {
+    // Safety: a retried request must never go out with another user's token.
+    if (request.retried && !stillSameUser(request.sentSessionId)) {
+      throw apiError('Your session has ended. Please sign in again.', 'http', 401);
+    }
+
+    const { tokens, sessionId } = session.getState();
+    const token =
+      request.authToken !== undefined ? request.authToken : (tokens?.accessToken ?? null);
+
+    request.headers.set('x-client-token', clientToken);
+    if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    else request.headers.delete('Authorization');
+
+    request.sentToken = token;
+    request.sentSessionId = sessionId;
+    return request;
+  });
+
+  // 2. After a failed request: on a 401, refresh and send it again.
+  client.interceptors.response.use(undefined, async (error: AxiosError) => {
+    const request = error.config as TrackedRequest | undefined;
+    if (!request || !shouldRefresh(error, request)) throw toApiError(error);
+
+    request.retried = true;
+    const sessionId = request.sentSessionId;
+
+    try {
+      await refreshOnce(request);
+    } catch (refreshError) {
+      // No internet or server down: the user is still signed in, so show that error to retry.
+      if (stillSameUser(sessionId) && !endsSession(refreshError)) throw refreshError;
+    }
+
+    // Signed out (the refresh was refused, or the user logged out meanwhile): report the 401.
+    if (!stillSameUser(sessionId)) throw toApiError(error);
+
+    // Same request again; step 1 puts in the new token.
+    return client.request(request);
+  });
+
+  function shouldRefresh(error: AxiosError, request: TrackedRequest): boolean {
+    if (error.response?.status !== 401) return false;
+    // Already refreshed once: a second 401 is final.
+    if (request.retried) return false;
+    // Logout sends a fixed token and must never refresh.
+    if (request.authToken !== undefined) return false;
+    // Sent by a user who has since signed out.
+    if (!stillSameUser(request.sentSessionId)) return false;
+    return Boolean(session.getState().tokens?.refreshToken);
+  }
+
+  // Many requests can get a 401 at the same moment. They all wait for one refresh.
+  let refreshing: { sessionId: number; promise: Promise<void> } | null = null;
+
+  function refreshOnce(request: TrackedRequest): Promise<void> {
+    const sessionId = session.getState().sessionId;
+
+    // A refresh for this user is already running: wait for it.
+    if (refreshing?.sessionId === sessionId) return refreshing.promise;
+
+    // Another request already refreshed after this one was sent: the new token is ready.
+    if (session.getState().tokens?.accessToken !== request.sentToken) return Promise.resolve();
+
+    const promise = refreshTokens(sessionId).finally(() => {
+      // Done: the next 401 may start a new refresh.
+      if (refreshing?.promise === promise) refreshing = null;
+    });
+    refreshing = { sessionId, promise };
+    return promise;
+  }
+
+  // Calls /auth/refresh and saves the new tokens. If the server refuses (4xx), signs out.
+  async function refreshTokens(sessionId: number): Promise<void> {
+    try {
+      const res = await refreshClient.post(
+        `${baseURL}${ENDPOINTS.AUTH.REFRESH}`,
+        { refreshToken: session.getState().tokens?.refreshToken },
+        { headers: { 'x-client-token': clientToken } },
+      );
+      const tokens = readTokens(res.data);
+      if (!tokens) throw new Error('Refresh response had no tokens');
+
+      // An answer for a user who has since signed out is dropped.
+      if (stillSameUser(sessionId)) await session.getState().updateTokens(tokens);
+    } catch (error) {
+      const status = statusOf(error);
+      if (stillSameUser(sessionId) && endsSession(error)) {
+        log.warn('refresh refused; signing out', { status });
+        await session.getState().signOut();
+      } else {
+        log.warn('refresh failed', { status });
+      }
+      throw toApiError(error);
+    }
+  }
+
   return client;
 }
 
+// Top level or under `data`; user* names win and a blank token counts as missing.
+export function readTokens(body: unknown): Tokens | null {
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+  for (const source of [body, (body as { data?: unknown } | null)?.data]) {
+    if (!source || typeof source !== 'object') continue;
+
+    const fields = source as Record<string, unknown>;
+    const accessToken = text(fields.userAccessToken) || text(fields.accessToken);
+    const refreshToken = text(fields.userRefreshToken) || text(fields.refreshToken);
+    if (accessToken && refreshToken) return { accessToken, refreshToken };
+  }
+  return null;
+}
+
+// ---- App client ----
+
 export const api = createApiClient({
-  baseURL: env.API_URL,
-  clientToken: env.CLIENT_TOKEN,
-  getAccessToken: () => sessionStore.getState().tokens?.accessToken ?? null,
-  getRefreshToken: () => sessionStore.getState().tokens?.refreshToken ?? null,
-  saveTokens: tokens => sessionStore.getState().updateTokens(tokens),
-  onSessionExpired: () => sessionStore.getState().signOut(),
+  baseURL: API_URL,
+  clientToken: CLIENT_TOKEN,
+  session: sessionStore,
 });

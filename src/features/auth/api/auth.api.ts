@@ -1,6 +1,7 @@
-import { api, unwrap, type Envelope, type Tokens } from '@/core/api';
+import { api, unwrap, type Envelope } from '@/core/api';
 import { brand } from '@/core/config';
 import { ENDPOINTS } from '@/core/endpoints';
+import type { Tokens } from '@/core/session';
 
 import { LOGOUT_TIMEOUT_MS } from '../constants/auth.constants';
 import { toTokens, toUser } from '../mappers/auth.mapper';
@@ -28,7 +29,6 @@ export const authApi = {
     await api.put(ENDPOINTS.AUTH.FCM, { fcmToken });
   },
 
-  // Runs after the session is cleared, so it sends the captured token.
   logout: async (accessToken: string | null): Promise<void> => {
     await api.post(ENDPOINTS.AUTH.LOGOUT, undefined, {
       authToken: accessToken,

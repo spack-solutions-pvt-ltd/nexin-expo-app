@@ -94,4 +94,31 @@ export type Invoice = {
   totalPaise: number | null;
 };
 
+// What a receipt shows; null fields are left out. Money in paise, times as ISO strings.
+export type SessionReceiptData = {
+  outcome: 'completed' | 'stopped';
+  stationName: string | null;
+  sessionId: string | null;
+  chargerId: string | null;
+  powerType: string | null;
+  connectorType: string | null;
+  connectorId: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  durationMin: number | null;
+  energyKwh: number | null;
+  battery: { start: number; end: number } | null;
+  ratePaise: number | null;
+  // Before tax.
+  energyPaise: number | null;
+  taxPaise: number | null;
+  taxPercent: number | null;
+  totalPaise: number | null;
+  // TODO(backend): no endpoint sends a payment status yet; null hides it.
+  paymentStatus: string | null;
+};
+
 export type HistoryTab = 'all' | 'completed' | 'active';
+
+// How much the invoice receipt shows: everything, no barcode, or smaller rows.
+export type ReceiptDensity = 'full' | 'plain' | 'dense';

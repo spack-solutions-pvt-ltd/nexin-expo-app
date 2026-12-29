@@ -20,7 +20,6 @@ import { useWallet } from '../hooks/useWallet';
 
 const SKELETON_ROWS = 5;
 
-// Wallet tab (BLUEPRINT D1).
 const WalletScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

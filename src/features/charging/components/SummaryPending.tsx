@@ -12,7 +12,6 @@ type SummaryPendingProps = {
   running: boolean;
   failed: boolean;
   errorMessage: string;
-  ringSize: number;
   onRetry: () => void;
   onViewLive: () => void;
 };
@@ -21,7 +20,6 @@ const SummaryPending = ({
   running,
   failed,
   errorMessage,
-  ringSize,
   onRetry,
   onViewLive,
 }: SummaryPendingProps) => {
@@ -51,9 +49,8 @@ const SummaryPending = ({
 
   return (
     <View testID="summary-loading" style={styles.loading}>
-      <AppSkeleton width={ringSize} height={ringSize} radius={radius.pill} />
-      <AppSkeleton height={space[12] * 2} radius={radius.card} />
-      <AppSkeleton height={space[12] * 3} radius={radius.card} />
+      <AppSkeleton height={space[12] * 4} radius={radius.card} />
+      <AppSkeleton height={space[12] * 5} radius={radius.card} />
     </View>
   );
 };

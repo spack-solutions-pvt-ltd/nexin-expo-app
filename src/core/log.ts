@@ -1,5 +1,4 @@
 /* eslint-disable no-console -- this is the one place allowed to use console */
-import * as Sentry from '@sentry/react-native';
 
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
@@ -16,21 +15,13 @@ export function redact(value: unknown, depth = 0): unknown {
   );
 }
 
-// Release sends warnings and errors to Sentry and drops debug and info.
+// Prints in development only; release builds log nothing.
 function write(level: Level, message: string, data?: unknown) {
+  if (!__DEV__) return;
+
   const safe = data === undefined ? undefined : redact(data);
-
-  if (__DEV__) {
-    if (safe === undefined) console[level](message);
-    else console[level](message, safe);
-    return;
-  }
-
-  if (level === 'debug' || level === 'info') return;
-  Sentry.captureMessage(message, {
-    level: level === 'warn' ? 'warning' : 'error',
-    extra: safe === undefined ? undefined : { data: safe },
-  });
+  if (safe === undefined) console[level](message);
+  else console[level](message, safe);
 }
 
 export const log = {

@@ -12,12 +12,9 @@ const apiUrlFor = (appEnv: AppEnv, overrides?: { API_HOST?: string }) =>
   buildEnv({ appEnv, env: { ...resolveEnv(appEnv, overrides), clientToken: 't' } }).API_URL;
 
 describe('API base URL', () => {
-  it.each<[AppEnv, string]>([
-    ['development', 'https://testapi.evechos.com/v1'],
-    ['staging', 'https://testapi.evechos.com/v1'],
-    ['production', 'https://api.nexinev.com/v1'],
-  ])('%s -> %s', (appEnv, url) => {
-    expect(apiUrlFor(appEnv)).toBe(url);
+  // Hosts are per client (brand/env.ts), so only the /v1 rule is checked here.
+  it.each<AppEnv>(['development', 'staging', 'production'])('%s -> its host + /v1', appEnv => {
+    expect(apiUrlFor(appEnv)).toBe(`${resolveEnv(appEnv).apiHost}/v1`);
   });
 
   it('an API_HOST override with a trailing slash still ends in a single /v1', () => {
@@ -37,8 +34,9 @@ describe('API base URL', () => {
     await clientConfigApi.getConfig();
     api.defaults.adapter = original;
 
+    expect(api.defaults.baseURL).toMatch(/[^/]\/v1$/);
     expect(api.getUri(sent)).toBe(
-      'https://testapi.evechos.com/v1/client/info?details=true&login=true&logo=true&clientDetails=true',
+      `${api.defaults.baseURL}/client/info?details=true&login=true&logo=true&clientDetails=true`,
     );
   });
 });

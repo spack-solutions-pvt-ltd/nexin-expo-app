@@ -3,12 +3,12 @@ import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
 
 import { getErrorMessage } from '@/core/api';
-import { usePagedRequest, useRefocus } from '@/core/request';
+import { usePagedRequest, useRefocus, useRefresh } from '@/core/request';
 import { useDebouncedValue } from '@/shared/utils/debounce';
 import { toast } from '@/shared/utils/toast';
 
+import { useDetailsByIds } from './useDetailsByIds';
 import { openStationDirections } from './useDirections';
-import { useStationsDetails } from './useStationsDetails';
 import { useUserLocation } from './useUserLocation';
 import { FAVOURITES_PAGE_SIZE, stationsApi } from '../api/stations.api';
 import {
@@ -29,7 +29,6 @@ export const useFavouriteSpots = () => {
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const [removed, setRemoved] = useState<string[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
   const { location } = useUserLocation();
 
   // A full page 1 also counts as "more": some servers send no page count.
@@ -60,8 +59,8 @@ export const useFavouriteSpots = () => {
       distanceKm:
         location && station.coordinates ? distanceKm(location, station.coordinates) : null,
     }));
-  // Favourites lack power, price and connectors (#43), so details load per station.
-  const detailsOf = useStationsDetails(stations.map(station => station.id).join(','));
+  // Favourites lack power, price and connectors, so details load per station.
+  const detailsOf = useDetailsByIds(stations.map(station => station.id).join(','));
   const cards = stations.map(station => ({
     station,
     card: toFavouriteCard(station, detailsOf(station.id)),
@@ -80,16 +79,7 @@ export const useFavouriteSpots = () => {
     }
   };
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    try {
-      await reload();
-    } finally {
-      setRefreshing(false);
-    }
-  };
+  const { refreshing, refresh } = useRefresh(reload);
 
   return {
     query,

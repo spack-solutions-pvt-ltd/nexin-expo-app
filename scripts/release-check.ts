@@ -1,9 +1,4 @@
-/**
- * Preflight for a local production Android release: resolves the Expo config exactly as
- * prebuild and the Gradle JS bundle step will (Expo CLI, .env loaded, shell values win) and
- * stops if it is not the production app. Prints no tokens or keys.
- * Usage: npm run release:android:check (the release:android:* scripts run it first).
- */
+// Stops a local Android release that isn't the production app. No secrets printed.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 

@@ -1,17 +1,20 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Building2, Copy, Navigation, Phone, type LucideIcon } from 'lucide-react-native';
 
 import { AppEmptyState, AppPressable, AppText } from '@/shared/components';
 
+import AccessBadge from './AccessBadge';
 import AmenityChip from './AmenityChip';
 import MapPreview from './MapPreview';
+import OpeningHoursCard from './OpeningHoursCard';
 
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { brand } from '@/core/config';
 
-import { CARD_COPY, DETAILS_COPY, pad2 } from '../constants/stations.constants';
+import { ACCESS_COPY, CARD_COPY, DETAILS_COPY, pad2 } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { StationDetails } from '../types/stations.types';
 import { formatDistance } from '../utils/geo';
@@ -25,7 +28,7 @@ type StationInfoProps = {
   onDirections: () => void;
 };
 
-type Fact = { value: string; label: string; color?: string };
+type Fact = { value: string; label: string; color?: string; mark?: ReactNode };
 
 type ActionPillProps = {
   icon: LucideIcon;
@@ -98,7 +101,8 @@ const StationInfo = ({
       : null;
 
   const candidates: (Fact | null)[] = [
-    meta?.open24x7
+    // The opening hours card below says more when the server sends the hours.
+    meta?.open24x7 && !station.openingHours
       ? { value: CARD_COPY.open24x7, label: DETAILS_COPY.hours, color: t.colors.successText }
       : null,
     meta?.ago ? { value: meta.ago, label: DETAILS_COPY.lastUsed } : null,
@@ -107,7 +111,16 @@ const StationInfo = ({
       : null,
     connectors ? { value: pad2(connectors), label: DETAILS_COPY.connectorCount } : null,
     types.length ? { value: types.join(', '), label: DETAILS_COPY.connectorType } : null,
-    station.accessType ? { value: station.accessType, label: DETAILS_COPY.access } : null,
+    // Public / Private get the station cards' badge; any other type is plain text.
+    station.access
+      ? {
+          value: ACCESS_COPY[station.access],
+          label: DETAILS_COPY.access,
+          mark: <AccessBadge access={station.access} compact />,
+        }
+      : station.accessType
+        ? { value: station.accessType, label: DETAILS_COPY.access }
+        : null,
   ];
   const facts = candidates.filter((fact): fact is Fact => fact !== null);
   const factRows = facts.reduce<Fact[][]>((rows, fact, position) => {
@@ -116,7 +129,13 @@ const StationInfo = ({
     return rows;
   }, []);
 
-  if (!station.address && !facts.length && !station.phone && !station.amenities.length) {
+  if (
+    !station.address &&
+    !facts.length &&
+    !station.phone &&
+    !station.amenities.length &&
+    !station.openingHours
+  ) {
     return (
       <AppEmptyState
         icon={Building2}
@@ -168,15 +187,22 @@ const StationInfo = ({
         <View key={row[0]!.label} style={[styles.stretch, styles.list]}>
           {row.map(fact => (
             <View key={fact.label} style={[styles.grow, card, styles.fact]}>
-              <AppText
-                variant="headline"
-                tabular
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={fact.color ? { color: fact.color } : undefined}
-              >
-                {fact.value}
-              </AppText>
+              <View style={[styles.row, styles.factValue]}>
+                {fact.mark}
+                <AppText
+                  variant="subhead"
+                  tabular
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[
+                    styles.shrink,
+                    { fontFamily: t.type.headline.fontFamily },
+                    fact.color ? { color: fact.color } : null,
+                  ]}
+                >
+                  {fact.value}
+                </AppText>
+              </View>
               <AppText variant="caption" tone="secondary">
                 {fact.label}
               </AppText>
@@ -208,6 +234,8 @@ const StationInfo = ({
         </View>
       ) : null}
 
+      {station.openingHours ? <OpeningHoursCard hours={station.openingHours} /> : null}
+
       {station.amenities.length ? (
         <View style={styles.amenities}>
           <AppText
@@ -237,7 +265,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: layout.hairline },
   pill: { gap: space[2], height: space[10], borderRadius: radius.pill },
   addressBody: { gap: space[2] + space[1], padding: space[3] },
-  fact: { gap: space.half, padding: space[3] },
+  fact: { gap: space.half, paddingHorizontal: space[3], paddingVertical: space[2] + space.half },
+  factValue: { gap: space[2] },
+  shrink: { flexShrink: 1 },
   help: { gap: space[3], padding: space[3] },
   call: { width: space[8] + space[1], height: space[8] + space[1], borderRadius: radius.pill },
   amenities: { gap: space[2], marginTop: space[2] },

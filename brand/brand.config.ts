@@ -1,15 +1,12 @@
-/**
- * Client brand values. In a client repo this file, env.ts, map-style.json and
- * assets/ are the ONLY things that change. Run `npm run brand:check` after editing.
- */
+// The only client-specific files: this, env.ts, map-style.json, assets/. Then: npm run brand:check
 import type { BrandConfigInput } from './schema';
 
 const brandConfig = {
   appName: 'Nexin EV',
   apiAppName: 'Nexin EV',
-  appVersion: '0.0.8',
-  androidVersionCode: 7,
-  iosVersion: '1.1.4',
+  appVersion: '0.0.10',
+  androidVersionCode: 9,
+  iosVersion: '1.1.9',
   iosBuildNumber: 1,
   appleTeamId: 'DK3Q8U57NW',
   iosAppStoreId: '6793457676',
@@ -40,13 +37,26 @@ const brandConfig = {
   },
   connectorColors: {
     Available: '#159A67',
-    Charging: '#287FBE',
+    Charging: '#2E7CF6',
     Unavailable: '#D63F3F',
     Faulted: '#D63F3F',
     Reserved: '#C98208',
     Unknown: '#78909B',
   },
-  // connectorStatusColors uses the schema default.
+  connectorStatusColors: {
+    available: { main: '#159A67', tint: '#159A67' },
+    preparing: { main: '#2E7CF6', tint: '#4F93F8' },
+    charging: { main: '#2E7CF6', tint: '#4F93F8' },
+    suspendedEv: { main: '#EAB308', tint: '#FACC15' },
+    suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
+    finishing: { main: '#159A67', tint: '#159A67' },
+    reserved: { main: '#C98208', tint: '#C98208' },
+    engaged: { main: '#2E7CF6', tint: '#4F93F8' },
+    unavailable: { main: '#78909B', tint: '#78909B' },
+    faulted: { main: '#78909B', tint: '#78909B' },
+    offline: { main: '#D63F3F', tint: '#D63F3F' },
+    unknown: { main: '#78909B', tint: '#78909B' },
+  },
 
   appearance: 'light',
   mapStyle: 'grayscale',
@@ -56,6 +66,7 @@ const brandConfig = {
   fontFamily: 'Inter',
   locale: 'en-IN',
   currency: { code: 'INR', symbol: '₹' },
+  timeZone: 'Asia/Kolkata',
   phoneRegex: '^[6-9]\\d{9}$',
   phoneLength: 10,
   phoneCountryCode: '+91',
@@ -68,7 +79,7 @@ const brandConfig = {
   quickChargeRupees: [100, 200, 500, 1000],
   quickChargeKwh: [5, 10, 20, 30],
 
-  defaultRegion: { lat: 17.4326, lng: 78.4071, latDelta: 0.075, lngDelta: 0.075 },
+  defaultRegion: { lat: 17.4326, lng: 78.4071, latDelta: 0.54, lngDelta: 0.57 },
 
   features: { fleet: false, coupons: false },
 } satisfies BrandConfigInput;

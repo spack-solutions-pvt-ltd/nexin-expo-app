@@ -89,6 +89,7 @@ const ChargeInputCard = ({
             error={minError}
             decreaseLabel={CHARGING_COPY.decrease}
             increaseLabel={CHARGING_COPY.increase}
+            doneLabel={CHARGING_COPY.done}
           />
           <AppQuickPicks
             look="outline"
@@ -116,6 +117,8 @@ const ChargeInputCard = ({
           error={minError}
           decreaseLabel={CHARGING_COPY.decrease}
           increaseLabel={CHARGING_COPY.increase}
+          keyboardType="number-pad"
+          doneLabel={CHARGING_COPY.done}
         />
         <AppQuickPicks
           look="outline"
@@ -146,6 +149,7 @@ const ChargeInputCard = ({
           value={mode}
           onChange={onMode}
           accessibilityLabel={CHARGING_COPY.modesLabel}
+          compact
         />
       ) : null}
       {body()}
@@ -156,5 +160,5 @@ const ChargeInputCard = ({
 export default ChargeInputCard;
 
 const styles = StyleSheet.create({
-  card: { gap: space[3], padding: space[4] },
+  card: { gap: space[3] + space.half, padding: space[4] },
 });

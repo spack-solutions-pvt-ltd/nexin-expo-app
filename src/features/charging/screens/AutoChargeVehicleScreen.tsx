@@ -22,7 +22,6 @@ type AutoChargeVehicleScreenProps = {
   macId: string;
 };
 
-// Auto Charge Vehicle (BLUEPRINT C6).
 const AutoChargeVehicleScreen = ({ macId }: AutoChargeVehicleScreenProps) => {
   const form = useAutoChargeVehicle(macId);
 

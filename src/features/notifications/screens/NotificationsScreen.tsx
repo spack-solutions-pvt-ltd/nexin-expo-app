@@ -14,7 +14,6 @@ import { useNotifications } from '../hooks/useNotifications';
 
 const LOAD_MORE_OFFSET = 400;
 
-// Notifications (BLUEPRINT E8).
 const NotificationsScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

@@ -38,7 +38,7 @@ const ChargingSummaryScreen = ({
 }: ChargingSummaryScreenProps) => {
   const summary = useChargingSummary({ chargerId, connectorId });
   const { charger, vehicle } = summary;
-  // A scanned code can name an unknown charger (#30), so give the scanner back.
+  // A scanned code can name an unknown charger, so give the scanner back.
   const exit = fromScan
     ? {
         label: CHARGING_COPY.scanAgain,

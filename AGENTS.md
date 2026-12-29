@@ -35,8 +35,8 @@ This file is the single rulebook. When another doc disagrees with it, this file 
   supercluster, expo-location, expo-camera, expo-in-app-updates (store update prompt; skipped in
   Expo Go), @react-native-firebase/messaging + expo-notifications, react-native-razorpay,
   @gorhom/bottom-sheet, expo-file-system + expo-sharing, expo-keep-awake, lucide-react-native,
-  sonner-native (toasts, only via src/shared/utils/toast.ts), @sentry/react-native (release
-  crash reports, only via src/core/sentry.ts and src/core/log.ts).
+  sonner-native (toasts, only via src/shared/utils/toast.ts). No crash reporting SDK (Sentry was
+  removed on 2026-12-16).
 - Install native deps with `npx expo install`, never plain npm, so versions match the SDK.
 
 ## White-label rules (most important)
@@ -49,7 +49,7 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 - Feature flags (fleetFeature, couponFeature) must fully hide their UI and routes when off.
 - If you need a new brand-specific value, add it to the brand schema (brand/schema.ts) with a
   default, never inline it.
-- Secrets (Maps keys, Firebase files, keystore, SENTRY_DSN, SENTRY_AUTH_TOKEN) come from `.env`
+- Secrets (Maps keys, Firebase files, keystore) come from `.env`
   locally and EAS env vars in builds. Never commit them; `.env.example` lists every name.
 
 ## Navigation (Expo Router)
@@ -83,15 +83,21 @@ This file is the single rulebook. When another doc disagrees with it, this file 
    `response.data`. The DTO mappers (`toUser`, `toFleetUser`, ...) are named exports of
    `mappers/<feature>.mapper.ts`, used by the api object and by tests. Components never see raw
    API shapes.
-4. `hooks/`: all feature logic and state, one hook per file (`useLoginForm.ts`). A context
-   provider sits in the file of its hook (`useAuth.tsx` holds `AuthProvider` + `useAuth`).
-   Screens call hooks and stay UI only. Load data with `useRequest`, run writes with
-   `useAction`, keep per-account data (user, driver) in `useSessionData` (src/core/request.ts).
+4. `hooks/`: one hook per file (`useLoginForm.ts`). A context provider sits in the file of its
+   hook (`useAuth.tsx` holds `AuthProvider` + `useAuth`). Write a hook when the logic loads
+   data, runs effects, is shared, or needs its own test. Simple screen-only state (a toggle,
+   the selected tab, an open sheet) stays in the screen; no hook just to hold one `useState`.
+   A function with no React hook inside is not a hook: don't name it `useX`.
+   Load data with `useRequest`, run writes with `useAction`, keep per-account data (user,
+   driver) in `useSessionData` (src/core/request.ts).
    A list loaded a page at a time uses `usePagedRequest`; reloading when the user comes back
-   to a mounted screen uses `useRefocus` (both in src/core/request.ts). Don't hand-roll either.
+   to a mounted screen uses `useRefocus`; pull-to-refresh uses `useRefresh` (all in
+   src/core/request.ts). Don't hand-roll any of them.
    No `useEffect` + `useState` fetching, no TanStack Query, Redux or SWR.
 5. `utils/`: pure helpers and rules with no React or UI imports, so tests load them directly.
-   A file that also reads storage or calls the API says so in its first comment.
+   A file that also reads storage or calls the API says so in its first comment. A helper
+   with one caller stays in that caller's file; move it to `utils/` when a second caller
+   appears or it needs its own test.
 6. Zustand = client state only (the token store in src/core/session.ts, the splash
    phase in src/core/splash.ts, filters). Server data
    lives in the contexts (user, driver, client config) or in a screen's `useRequest`. Contexts
@@ -103,7 +109,7 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 9. Money is computed in paise (integers), converted with src/shared/utils/money.ts. Format only
    at render time.
 10. No `any` in api/hooks. No console.\* in committed code: use `log` from src/core/log.ts,
-    which prints in development and sends warnings and errors to Sentry in release. Pass data
+    which prints in development and nothing in release. Pass data
     as the second argument so it is redacted; never put a token or a raw response in the
     message string.
 11. Screen states: every list/detail screen has loading (skeleton), error (+Retry), empty and
@@ -115,7 +121,28 @@ This file is the single rulebook. When another doc disagrees with it, this file 
 14. Tests: pure logic (mappers, utils, rules) is tested directly. Flow tests render screens
     with @testing-library/react-native inside `AppProviders` (tests/helpers/render.tsx), or
     through the real router with `renderRouter`; they mock the feature's api file
-    (`jest.mock('@/features/auth/api/auth.api')`), never hooks.
+    (`jest.mock('@/features/auth/api/auth.api')`), never hooks. Never hard-code a client's
+    value (host, brand name, colour, token) in a test: read it from `brand/` or
+    `src/core/config`, so the test passes for every client.
+
+## Keep it simple
+
+The code should read as if one careful developer wrote it, and a new developer should follow
+it without a tour.
+
+- Solve today's need. No abstraction, wrapper, option or file "for later".
+- Before adding a file, prop, hook or folder level, check that an existing one can't do it.
+  Flat beats nested.
+- Shared kit (`src/shared/components`): add a component only when two features (or two
+  screens) need the same UI today. Prefer one variant prop on an existing component over a
+  new component; keep props few and named for what the caller means. UI used by one feature
+  stays in that feature's `components/`.
+- Remove duplication that means the same thing; leave code that only looks alike.
+- Plain, explicit TypeScript over clever generics, overloads or type tricks.
+- Use the design tokens and white-label config above; never inline a brand value.
+- No new dependency without the owner's approval.
+- A refactor never changes behaviour, UI or API contracts. Change working code only when it is
+  clearly easier to read or maintain afterwards, and prove it with tsc, lint and jest.
 
 ## Folder layout
 
@@ -126,7 +153,7 @@ plugins/                  Expo config plugins (release signing, iOS release env,
 scripts/                  brand and release preflight checks (tsx)
 src/app/                  expo-router route files (thin, default exports)
 src/core/*.ts             infrastructure, flat files: api, config, endpoints, log, maps,
-                          network, payments, permissions, request, sentry, session, socket,
+                          network, payments, permissions, request, session, socket,
                           splash, storage
 src/shared/
   components/             App* kit (AppText, AppButton, AppScreen...) + connectors/, index.ts
@@ -171,7 +198,8 @@ history, home (tab bar), notifications, profile, setup, stations, vehicles, wall
 - Images are registered in src/shared/assets/images.ts and used as `images.logo`. Never
   `require()` an image inside a component.
 - Icons: lucide-react-native only (connector icons are the SVGs in shared/components/connectors).
-- Keep files short. Past about 300 lines, split the screen into feature components.
+- Keep files short. Past about 300 lines, split the screen into feature components. Don't
+  split a shorter file only to make it smaller.
 
 ## Code style
 
@@ -208,6 +236,9 @@ Prettier (.prettierrc): `singleQuote`, `trailingComma: all`, `printWidth: 100`,
 - Providers follow one pattern: `createContext<XContextType | undefined>(undefined)`, every
   action in `useCallback`, the value in `useMemo`, and a `useX` hook that throws when used
   outside the provider.
+- React Compiler is on, so new non-provider code doesn't add `useMemo`/`useCallback` unless a
+  function is an effect dependency or a `useRequest` loader, or a measurement shows a need.
+  Keep the existing ones until we verify which files the compiler actually compiles.
 - Hooks return a flat object of state + handlers and guard against double submits
   (`if (pending) return;`).
 - Write code that reads as hand-written. No JSDoc on every function, constant or prop.

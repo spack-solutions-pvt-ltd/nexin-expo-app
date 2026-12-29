@@ -4,24 +4,15 @@ import type { ConnectorState } from '@brand/schema';
 
 type NumberLike = number | string | null | undefined;
 
-type Flag = boolean | number | string | null | undefined;
-
-// TODO(backend): no endpoint sends these yet (OPEN_QUESTIONS #47); any name works.
+// openingTimes arrives on the list and details; the other 24/7 fields are a guess (#47).
 export type StationMetaDto = {
-  lastUsedAt?: NumberLike;
-  lastUsed?: NumberLike;
-  lastChargedAt?: NumberLike;
-  lastSessionAt?: NumberLike;
-  lastTransactionAt?: NumberLike;
-  isOpen24x7?: Flag;
-  is24x7?: Flag;
-  open24x7?: Flag;
-  is24Hours?: Flag;
-  alwaysOpen?: Flag;
+  lastUsedDateTime?: string | null;
+  openingTimes?: string | OpeningTimesDto | null;
+  timeZone?: string | null;
+  time_zone?: string | null;
+  isOpen24x7?: boolean | null;
   openingTime?: string | null;
   closingTime?: string | null;
-  openTime?: string | null;
-  closeTime?: string | null;
 };
 
 type StationLocationDto = {
@@ -38,15 +29,24 @@ export type StationPinDto = {
   stationType?: string | null;
   status?: string | null;
   stationStatus?: string | null;
+  // TODO(backend): not in the documented response yet; nearby cards fill them in meanwhile.
+  totalConnectors?: NumberLike;
+  availableConnectors?: NumberLike;
   stationLocation?: StationLocationDto;
 };
 
 export type NearbyStationDto = StationMetaDto & {
   id: number | string;
   name?: string | null;
+  // TODO(backend): not in the documented /station response (OPEN_QUESTIONS #51).
+  stationType?: string | null;
   distance?: NumberLike;
   totalConnectors?: NumberLike;
   availableConnectors?: NumberLike;
+  availableFinishConnectors?: NumberLike;
+  chargingPreparingConnectors?: NumberLike;
+  suspendedConnectors?: NumberLike;
+  unavailableFaultedConnectors?: NumberLike;
   connectorTypes?: string | null;
   maxPowerOutput?: NumberLike;
   minStartingPrice?: NumberLike;
@@ -59,10 +59,25 @@ export type StationStatus = 'available' | 'upcoming' | 'maintenance' | 'unavaila
 
 export type Coordinates = { latitude: number; longitude: number };
 
+// From the API's stationType ("Public" / "Private"); null when it sends neither.
+export type StationAccessType = 'public' | 'private';
+
 export type StationPin = Coordinates & {
   id: string;
   name: string;
+  address: string;
   status: StationStatus;
+  access: StationAccessType | null;
+  availableConnectors: number | null;
+  totalConnectors: number | null;
+};
+
+// Connectors per colour: green, blue, yellow, grey.
+export type ConnectorGroups = {
+  availableFinish: number;
+  chargingPreparing: number;
+  suspended: number;
+  unavailableFaulted: number;
 };
 
 export type NearbyStation = Coordinates & {
@@ -70,8 +85,11 @@ export type NearbyStation = Coordinates & {
   name: string;
   address: string;
   distanceKm: number | null;
+  access: StationAccessType | null;
   availableConnectors: number | null;
   totalConnectors: number | null;
+  // Null when the server sends no group counts; the card then lights only free connectors.
+  connectorGroups: ConnectorGroups | null;
   connectorTypes: string[];
   maxPowerKw: number | null;
   pricePerKwhPaise: number | null;
@@ -80,6 +98,8 @@ export type NearbyStation = Coordinates & {
   lastUsedAt: number | null;
   // Only `true` shows "Open 24/7"; null means the API didn't say.
   open24x7: boolean | null;
+  // Null when the server sends no usable opening times.
+  openingHours: OpeningHours | null;
 };
 
 export type StationSearchQuery = {
@@ -123,6 +143,15 @@ type ChargerDto = {
   status?: string | null;
   tariff?: { price?: NumberLike }[] | null;
   connectors?: ConnectorDto[] | null;
+};
+
+// OCPI "Hours", which the API sends as a JSON string.
+export type OpeningTimesDto = {
+  twentyfourseven?: boolean | null;
+  regular_hours?:
+    { weekday?: NumberLike; period_begin?: string | null; period_end?: string | null }[] | null;
+  exceptional_openings?: { period_begin?: string | null; period_end?: string | null }[] | null;
+  exceptional_closings?: { period_begin?: string | null; period_end?: string | null }[] | null;
 };
 
 export type StationDetailsDto = StationMetaDto & {
@@ -185,13 +214,29 @@ export type StationDetails = Coordinates & {
   name: string;
   address: string;
   status: StationStatus;
-  // As the API sends it, for the badge; `status` drives the colour.
   rawStatus: string;
   phone: string | null;
   accessType: string | null;
+  access: StationAccessType | null;
   amenities: string[];
   imageUrls: string[];
   chargers: Charger[];
   lastUsedAt: number | null;
   open24x7: boolean | null;
+  // Null when the server sends no usable opening times; the UI then hides them.
+  openingHours: OpeningHours | null;
+};
+
+// Weekday 1 = Monday … 7 = Sunday; minutes after local midnight. An overnight period ends past 1440.
+export type OpeningPeriod = { weekday: number; begin: number; end: number };
+
+// Exact instants (epoch ms), end exclusive.
+export type OpeningException = { begin: number; end: number };
+
+export type OpeningHours = {
+  twentyFourSeven: boolean;
+  regular: OpeningPeriod[];
+  openings: OpeningException[];
+  closings: OpeningException[];
+  timeZone: string;
 };

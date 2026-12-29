@@ -1,11 +1,31 @@
 import { useEffect, useState } from 'react';
 
-import { getErrorMessage, statusOf } from '@/core/api';
+import { getErrorMessage, isApiError, statusOf } from '@/core/api';
 import { useAction } from '@/core/request';
 import { haptics } from '@/shared/utils/haptics';
 import { toast } from '@/shared/utils/toast';
 
-import { OTP_RESEND_SECONDS } from '../constants/auth.constants';
+import { OTP_ERROR_COPY, OTP_RESEND_SECONDS } from '../constants/auth.constants';
+
+type OtpFailure = 'wrong-code' | 'too-many' | 'unreachable' | 'other';
+
+const failureOf = (error: unknown): OtpFailure => {
+  const status = statusOf(error);
+  if (status === 429) return 'too-many';
+  if (
+    status === 408 ||
+    (isApiError(error) && (error.kind === 'network' || error.kind === 'timeout'))
+  )
+    return 'unreachable';
+  if (status !== undefined && status >= 400 && status < 500) return 'wrong-code';
+  return 'other';
+};
+
+const FAILURE_COPY = {
+  'too-many': OTP_ERROR_COPY.tooMany,
+  unreachable: OTP_ERROR_COPY.unreachable,
+  other: OTP_ERROR_COPY.failed,
+} as const;
 
 const useCountdown = (seconds: number) => {
   const [endsAt, setEndsAt] = useState(() => Date.now() + seconds * 1000);
@@ -56,16 +76,17 @@ export const useOtpCode = ({
       await verify.run(otp);
       haptics.success();
     } catch (error) {
+      haptics.warning();
+      const failure = failureOf(error);
+      if (failure !== 'wrong-code') {
+        // Not the code's fault: keep the digits so Verify can be tapped again.
+        toast.error(FAILURE_COPY[failure]);
+        return;
+      }
       setCode('');
       setWrong(true);
       onWrongCode?.();
-      haptics.warning();
-      const status = statusOf(error);
-      toast.error(
-        status !== undefined && status >= 400 && status < 500
-          ? 'Invalid OTP. Please try again.'
-          : getErrorMessage(error),
-      );
+      toast.error(OTP_ERROR_COPY.invalid);
     }
   };
 
@@ -79,7 +100,9 @@ export const useOtpCode = ({
       setWrong(false);
       toast.success(resentMessage);
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      const failure = failureOf(error);
+      // A 4xx on resend carries the server's reason (unknown number, blocked account).
+      toast.error(failure === 'wrong-code' ? getErrorMessage(error) : FAILURE_COPY[failure]);
     }
   };
 

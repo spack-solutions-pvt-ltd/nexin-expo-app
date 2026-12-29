@@ -51,7 +51,6 @@ export type Estimate = {
   targetPercent: number | null;
 };
 
-// Fields as BLUEPRINT C3 lists them.
 export type ActiveSessionDto = {
   transaction?: {
     id?: number | string | null;
@@ -90,7 +89,7 @@ export type ActiveSession = {
   // The transaction's database id (invoice) and OCPP id (stop).
   id: string | null;
   transactionId: string | null;
-  // The stop endpoint takes this (#35).
+  // The stop endpoint takes this.
   chargerId: string;
   chargerName: string;
   stationName: string;
@@ -111,7 +110,7 @@ export type ActiveSession = {
   startSoc: number | null;
   stopSoc: number | null;
   powerKw: number | null;
-  // `currentImportEv`, shown as kW like the old app (#36).
+  // `currentImportEv`, shown as kW like the old app.
   evDemandKw: number | null;
   targetKwh: number | null;
   helpNumber: string | null;
@@ -120,7 +119,7 @@ export type ActiveSession = {
   vehicleId: string | null;
 };
 
-// BLUEPRINT says an array, the old app read one object; both are accepted (#37).
+// Sent as an array or as one object; both are accepted.
 export type RunningSessionDto = { sessionId?: number | string | null };
 
 export type RunningSession = { sessionId: string; session?: ActiveSession };

@@ -1,4 +1,4 @@
-// Event names from the old app; payloads are undocumented (OPEN_QUESTIONS #34).
+// Event names from the old app; payloads are undocumented.
 
 export const SOCKET_EVENTS = {
   // emit: join a room (user id, then charger id, then session id)
@@ -24,5 +24,3 @@ export const SESSION_POLL_MS = 15_000;
 // The old app waited for StopTransaction forever.
 export const STOP_POLL_MS = 3_000;
 export const STOP_TIMEOUT_MS = 60_000;
-
-export const CHARGING_LOG = '[charging]';

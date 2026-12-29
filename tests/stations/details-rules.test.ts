@@ -2,8 +2,9 @@ import { toFavouriteIds, toStationDetails } from '@/features/stations/mappers/st
 import type { Charger } from '@/features/stations/types/stations.types';
 import {
   canStartCharging,
-  chargingProgress,
+  batteryPercent,
   isOutOfService,
+  timeToFull,
   sortChargers,
   statusInk,
   toConnectorStatus,
@@ -49,15 +50,18 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 
   it('text colour follows the dot colour family, the same on every screen', () => {
     expect(statusInk('available')).toBe('successText');
-    expect(statusInk('charging')).toBe('chargingText');
-    expect(statusInk('preparing')).toBe('chargingText');
+    expect(statusInk('charging')).toBe('accentText');
     expect(statusInk('finishing')).toBe('successText');
-    expect(statusInk('engaged')).toBe('chargingText');
-    expect(statusInk('reserved')).toBe('warningText');
+    expect(statusInk('engaged')).toBe('accentText');
+    expect(statusInk('preparing')).toBe('accentText');
     for (const s of ['suspendedEv', 'suspendedEvse'] as const) {
       expect(statusInk(s)).toBe('caution');
     }
-    for (const s of ['unavailable', 'faulted', 'offline'] as const) {
+    expect(statusInk('reserved')).toBe('warningText');
+    expect(statusInk('unavailable')).toBe('textSecondary');
+    expect(statusInk('faulted')).toBe('textSecondary');
+    expect(statusInk('offline')).toBe('dangerText');
+    for (const s of ['unavailable', 'offline'] as const) {
       expect(isOutOfService(s)).toBe(true);
     }
     expect(statusInk('unavailable')).toBe('textSecondary');
@@ -69,6 +73,8 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 
   it('unknown codes show their raw text in the unknown grey, never crash', () => {
     expect(toConnectorStatus('Exploded')).toEqual({ state: 'unknown', label: 'Exploded' });
+    // Power Loss is no longer an app state.
+    expect(toConnectorStatus('PowerLoss')).toEqual({ state: 'unknown', label: 'PowerLoss' });
     expect(toConnectorStatus(null)).toEqual({ state: 'unknown', label: 'Unknown' });
     expect(colors.status.connector.unknown).toEqual({ main: '#9CA3AF', tint: '#9CA3AF' });
   });
@@ -82,6 +88,16 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 });
 
 describe('toStationDetails', () => {
+  it('Available with every listed connector busy is Unavailable', () => {
+    const busy = {
+      id: 3,
+      status: 'Available',
+      chargers: [{ id: 1, connectors: [{ id: 1, status: 'Charging' }] }],
+    };
+    expect(toStationDetails(busy).status).toBe('unavailable');
+    expect(toStationDetails({ ...busy, chargers: [] }).status).toBe('available');
+  });
+
   const dto = {
     id: 9,
     name: ' Hub ',
@@ -99,6 +115,7 @@ describe('toStationDetails', () => {
         tariff: [{ price: '18' }],
         connectors: [
           { id: 11, connectorId: 1, portType: 'CCS2', status: 'Charging', currentSoc: 45 },
+          { id: 12, connectorId: 2, portType: 'CCS2', status: 'Available' },
         ],
       },
       { id: 2, chargerId: 'CRZ_02', capacity: 22, powerType: 'AC', tariff: [], connectors: [] },
@@ -241,18 +258,29 @@ describe('chargers', () => {
     expect(sorted.map(item => item.id)).toEqual(['free', 'busy', 'down']);
   });
 
-  it('charging progress shows SOC and time to full when the server sends them', () => {
+  it('battery shows on a charging connector, 0% included', () => {
     const base = charger('c', ['Charging']).connectors[0]!;
-    expect(chargingProgress({ ...base, socPercent: 45, minutesToFull: 30 })).toBe(
-      '45% · 30 min to full',
-    );
-    expect(chargingProgress({ ...base, socPercent: 20, minutesToFull: 2237400 })).toBe('20%');
-    expect(chargingProgress({ ...base, socPercent: 20, minutesToFull: 95 })).toBe(
-      '20% · 1 h 35 min to full',
-    );
-    expect(chargingProgress(base)).toBeNull();
-    expect(chargingProgress({ ...base, state: 'available', socPercent: 45 })).toBeNull();
-    expect(chargingProgress({ ...base, state: 'suspendedEv', socPercent: 45 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: 45 })).toBe(45);
+    expect(batteryPercent({ ...base, socPercent: 0 })).toBe(0);
+    expect(batteryPercent({ ...base, socPercent: 100 })).toBe(100);
+    expect(batteryPercent({ ...base, socPercent: 64.6 })).toBe(65);
+  });
+
+  it('battery hides when not charging, missing or out of range', () => {
+    const base = charger('c', ['Charging']).connectors[0]!;
+    expect(batteryPercent(base)).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: -3 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: 140 })).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: Number.NaN })).toBeNull();
+    expect(batteryPercent({ ...base, state: 'available', socPercent: 45 })).toBeNull();
+    expect(batteryPercent({ ...base, state: 'suspendedEv', socPercent: 45 })).toBeNull();
+  });
+
+  it('time to full reads in hours and minutes and drops nonsense', () => {
+    expect(timeToFull(30)).toBe('30 min to full');
+    expect(timeToFull(95)).toBe('1 h 35 min to full');
+    expect(timeToFull(2237400)).toBeNull();
+    expect(timeToFull(null)).toBeNull();
   });
 });
 

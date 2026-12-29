@@ -1,4 +1,5 @@
-import { readTokens, type Tokens } from '@/core/api';
+import { readTokens } from '@/core/api';
+import type { Tokens } from '@/core/session';
 
 import type { FleetLoginDto, FleetUser, FleetUserDto } from '../types/fleet.types';
 

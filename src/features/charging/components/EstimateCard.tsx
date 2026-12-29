@@ -32,7 +32,7 @@ type TileProps = {
 };
 
 const SOFT = 0.14;
-const TILE_ICON = 12;
+const TILE_ICON = 14;
 
 const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
   const t = useTheme();
@@ -50,23 +50,23 @@ const Tile = ({ id, icon: Icon, value, label, fill, ink }: TileProps) => {
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <AppFade id={`tile-${id}`} color={fill} from={0.1} to={0} top />
       </View>
-      <View style={[styles.center, styles.tileIcon, { backgroundColor: withAlpha(fill, SOFT) }]}>
-        <Icon color={ink} size={TILE_ICON} strokeWidth={2} />
-      </View>
-      <View style={styles.tight}>
-        <AppText
-          variant="subhead"
-          tabular
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          style={{ fontFamily: t.type.headline.fontFamily }}
-        >
-          {value}
-        </AppText>
-        <AppText variant="caption" tone="secondary" numberOfLines={1}>
+      <View style={[styles.row, styles.labelRow]}>
+        <View style={[styles.center, styles.tileIcon, { backgroundColor: withAlpha(fill, SOFT) }]}>
+          <Icon color={ink} size={TILE_ICON} strokeWidth={2} />
+        </View>
+        <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
           {label}
         </AppText>
       </View>
+      <AppText
+        variant="subhead"
+        tabular
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={{ fontFamily: t.type.headline.fontFamily }}
+      >
+        {value}
+      </AppText>
     </View>
   );
 };
@@ -193,12 +193,12 @@ const styles = StyleSheet.create({
   tile: {
     gap: space[2],
     padding: space[2] + space.half,
-    borderRadius: radius.control,
+    borderRadius: radius.control - space[1],
     borderWidth: layout.hairline,
   },
   tileIcon: { width: space[6], height: space[6], borderRadius: radius.pill },
-  tight: { gap: space.half },
-  card: { gap: space[3], padding: space[4] },
+  labelRow: { gap: space[1] + space.half },
+  card: { gap: space[3] + space.half, padding: space[4] },
   gap: { gap: space[2] },
   breakdown: { gap: space[2], paddingTop: space[3], borderTopWidth: layout.hairline },
   total: { minHeight: layout.minTouch - space[1] },

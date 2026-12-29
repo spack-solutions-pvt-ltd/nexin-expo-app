@@ -25,7 +25,7 @@ function readSetupProgress(): SetupProgress {
   return parsed.success ? parsed.data : {};
 }
 
-// A saved step wins over isFirstLogin, which may stay true (OPEN_QUESTIONS #14).
+// A saved step wins over isFirstLogin, which may stay true.
 export function setupStepFor(user: Pick<User, 'id' | 'isFirstLogin'>): SetupStep {
   const saved = readSetupProgress()[user.id];
   if (saved) return saved;

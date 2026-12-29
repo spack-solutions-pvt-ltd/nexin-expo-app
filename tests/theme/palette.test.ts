@@ -42,7 +42,6 @@ function failures(p: Palette): string[] {
     check(`successText/${sName}`, p.successText, s, AA_TEXT);
     check(`warningText/${sName}`, p.warningText, s, AA_TEXT);
     check(`dangerText/${sName}`, p.dangerText, s, AA_TEXT);
-    check(`chargingText/${sName}`, p.chargingText, s, AA_TEXT);
   }
   for (const s of [p.bg, p.surface, p.surfaceRaised, p.accentSoft])
     check('accentText', p.accentText, s, AA_TEXT);

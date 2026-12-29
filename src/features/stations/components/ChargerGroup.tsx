@@ -3,16 +3,16 @@ import { StyleSheet, View } from 'react-native';
 import { EvCharger } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
 
-import { AppText } from '@/shared/components';
+import { AppStatusDot, AppText } from '@/shared/components';
 
-import ChargerIdChip from './ChargerIdChip';
 import ConnectorRow from './ConnectorRow';
+import CopyIdButton from './CopyIdButton';
 
 import { layout, radius, space, useTheme } from '@/shared/theme';
 
 import { riseIn } from '@/shared/utils/motion';
 
-import { chargerName, freeBadge } from '../constants/stations.constants';
+import { freeBadge } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
 import { chargerSpecs, freeConnectors } from '../utils/connector';
 
@@ -50,13 +50,14 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
             <View style={styles.nameRow}>
               <AppText
                 variant="subhead"
+                tabular
                 numberOfLines={1}
                 accessibilityRole="header"
-                style={{ fontFamily: t.type.headline.fontFamily }}
+                style={[styles.shrink, { fontFamily: t.type.headline.fontFamily }]}
               >
-                {chargerName(index)}
+                {charger.chargerId}
               </AppText>
-              <ChargerIdChip id={charger.chargerId} onCopy={() => onCopyId(charger)} />
+              <CopyIdButton id={charger.chargerId} onCopy={() => onCopyId(charger)} />
             </View>
             {specs ? (
               <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
@@ -71,11 +72,9 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
                 { backgroundColor: free ? t.colors.successSoft : t.colors.surfaceSunken },
               ]}
             >
-              <View
-                style={[
-                  styles.dot,
-                  { backgroundColor: free ? t.colors.success : t.colors.textTertiary },
-                ]}
+              <AppStatusDot
+                color={free ? t.colors.success : t.colors.textTertiary}
+                size={space[1] + space.half}
               />
               <AppText
                 variant="caption"
@@ -128,18 +127,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titles: { flex: 1, gap: space[1] },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] + space.half },
+  shrink: { flexShrink: 1 },
   free: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[1] + space.half,
     paddingHorizontal: space[2] + space.half,
     paddingVertical: space[1],
-    borderRadius: radius.pill,
-  },
-  dot: {
-    width: space[1] + space.half,
-    height: space[1] + space.half,
     borderRadius: radius.pill,
   },
   connectors: { paddingVertical: space[1] },

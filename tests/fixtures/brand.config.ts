@@ -1,5 +1,4 @@
-// Fixed test brand (the Cruze EV values the tests were written for), so the template's
-// tests pass whatever client brand/brand.config.ts holds.
+// A fixed test brand, so the tests pass whatever the client's brand.config.ts holds.
 import type { BrandConfigInput } from '@brand/schema';
 
 const brandConfig = {

@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import type { ExportedConfig } from 'expo/config-plugins';
 

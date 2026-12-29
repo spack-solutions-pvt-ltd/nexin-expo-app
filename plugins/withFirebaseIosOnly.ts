@@ -1,5 +1,4 @@
-// Firebase's plugin sets up both platforms and fails an Android prebuild that has no Firebase
-// file, so this drops the Android half.
+// Firebase's plugin fails an Android prebuild without a Firebase file, so this is iOS only.
 import withFirebase from '@react-native-firebase/app/app.plugin.js';
 import type { ConfigPlugin, ExportedConfig } from 'expo/config-plugins';
 

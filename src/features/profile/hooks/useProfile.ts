@@ -4,12 +4,11 @@ import { router } from 'expo-router';
 
 import { formatContact, openLegal, useAuth, useLogoutConfirm } from '@/features/auth';
 import { useClientConfig } from '@/features/client-config';
-import { isDevToolsEnabled } from '@/features/dev';
 
 import { useAppearance } from '@/shared/theme';
 
-import { APP_ENV, brand } from '@/core/config';
-import { useRefocus, useRequest } from '@/core/request';
+import { brand } from '@/core/config';
+import { useRefocus, useRefresh, useRequest } from '@/core/request';
 
 import { useDeleteAccount } from './useDeleteAccount';
 import { useNotificationSetting } from './useNotificationSetting';
@@ -27,19 +26,12 @@ export const useProfile = () => {
   const { appearance, setAppearance } = useAppearance();
   const notifications = useNotificationSetting();
   const stats = useRequest(profileApi.getStats);
-  const [refreshing, setRefreshing] = useState(false);
   const [appVersion] = useState(readAppVersion);
   const { refetch } = stats;
 
   useRefocus(refetch);
 
-  const refresh = async () => {
-    if (refreshing) return;
-
-    setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
-  };
+  const { refreshing, refresh } = useRefresh(refetch);
 
   const firstName = user?.firstName ?? '';
   const lastName = user?.lastName ?? '';
@@ -69,9 +61,6 @@ export const useProfile = () => {
     openFavourites: () => router.push(PROFILE_HREF.favourites),
     openNotifications: () => router.push(PROFILE_HREF.notifications),
     versionLabel: PROFILE_COPY.version(config.brandName, appVersion),
-    showDevTools: isDevToolsEnabled(APP_ENV),
-    openUiKit: () => router.push('/dev/ui'),
-    openCookieCheck: () => router.push('/dev/cookie-check'),
     appearance,
     setAppearance,
     notifications,

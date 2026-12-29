@@ -25,10 +25,7 @@ function toHex(rgb: number[]): string {
   return `#${rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
-/**
- * Darkens `color` towards black in 1% steps until it reaches `min` contrast against every
- * colour in `backgrounds`. Used to derive accentText (brand colour as text) from primary.
- */
+/** Darkens `color` in 1% steps until it reaches `min` contrast on every background. */
 export function darkenUntilContrast(
   color: string,
   backgrounds: string[],

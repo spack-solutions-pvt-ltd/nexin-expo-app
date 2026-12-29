@@ -6,7 +6,7 @@ export const PICK_STEPS: WizardStep[] = ['brand', 'model', 'capacity'];
 // Room for the spaces or dashes people type between the parts.
 export const REG_NO_MAX_LENGTH = 20;
 export const MAC_ID_MIN_LENGTH = 6;
-// "AA:BB:CC:DD:EE:FF"; the old app capped it at 12 (screen-audit 2.6).
+// "AA:BB:CC:DD:EE:FF"; the old app capped it at 12.
 export const MAC_ID_MAX_LENGTH = 17;
 export const CUSTOM_CAPACITY_MIN_KWH = 10;
 export const CUSTOM_CAPACITY_MAX_KWH = 500;

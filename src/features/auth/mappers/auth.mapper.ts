@@ -1,4 +1,5 @@
-import type { Tokens } from '@/core/api';
+import { readTokens } from '@/core/api';
+import type { Tokens } from '@/core/session';
 import { rupeesToPaise } from '@/shared/utils/money';
 
 import type { User, UserDto, VerifyResponseDto } from '../types/auth.types';
@@ -6,13 +7,11 @@ import type { User, UserDto, VerifyResponseDto } from '../types/auth.types';
 const str = (v: string | null | undefined): string | null => (v && v.trim() ? v.trim() : null);
 
 export const toTokens = (dto: VerifyResponseDto): Tokens => {
-  const accessToken = str(dto.userAccessToken) ?? str(dto.accessToken);
-  const refreshToken = str(dto.userRefreshToken) ?? str(dto.refreshToken);
-  if (!accessToken || !refreshToken) {
+  const tokens = readTokens(dto);
+  if (!tokens) {
     throw new Error('Login response did not include tokens');
   }
-
-  return { accessToken, refreshToken };
+  return tokens;
 };
 
 export const toUser = (dto: UserDto): User => ({

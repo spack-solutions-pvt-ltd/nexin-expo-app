@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import Animated, {
@@ -13,23 +13,33 @@ import AppText from './AppText';
 
 import { layout, radius, space, useTheme, withAlpha } from '@/shared/theme';
 
-export type Segment<T extends string> = { value: T; label: string; badge?: string };
+export type Segment<T extends string> = {
+  value: T;
+  label: string;
+  badge?: string;
+  // Shown before the label.
+  icon?: ReactNode;
+};
 
 export type AppSegmentedControlProps<T extends string> = {
   segments: Segment<T>[];
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel?: string;
+  // A shorter track for dense cards.
+  compact?: boolean;
 };
 
 const PAD = 4;
 const HEIGHT = 40;
+const COMPACT_HEIGHT = 34;
 
 const AppSegmentedControl = <T extends string>({
   segments,
   value,
   onChange,
   accessibilityLabel,
+  compact = false,
 }: AppSegmentedControlProps<T>) => {
   const t = useTheme();
   const reduceMotion = useReducedMotion();
@@ -57,6 +67,7 @@ const AppSegmentedControl = <T extends string>({
       onLayout={onLayout}
       style={[
         styles.track,
+        compact ? styles.compact : styles.regular,
         { borderColor: t.colors.border, backgroundColor: t.colors.surfaceRaised },
       ]}
     >
@@ -84,6 +95,7 @@ const AppSegmentedControl = <T extends string>({
             feedback="opacity"
             style={styles.segment}
           >
+            {s.icon}
             <AppText
               variant="subhead"
               numberOfLines={1}
@@ -117,11 +129,12 @@ export default AppSegmentedControl;
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    height: HEIGHT,
     padding: PAD,
     borderRadius: radius.pill,
     borderWidth: layout.hairline,
   },
+  regular: { height: HEIGHT },
+  compact: { height: COMPACT_HEIGHT },
   thumb: {
     position: 'absolute',
     top: PAD,

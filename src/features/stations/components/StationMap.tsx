@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import MapView, { PROVIDER_GOOGLE, type EdgePadding, type MapPressEvent } from 'react-native-maps';
 
@@ -13,7 +13,6 @@ import { brand, googleMapsOnIos, mapBaseStyle } from '@/core/config';
 import { MAP_MAX_ZOOM } from '../constants/stations.constants';
 import type { Coordinates, MapRegion, StationPin } from '../types/stations.types';
 import type { MapItem } from '../utils/clusters';
-import { zoomForWidth } from '../utils/geo';
 import { mapStyleFor } from '../utils/mapStyle';
 
 export type StationMapProps = {
@@ -24,6 +23,7 @@ export type StationMapProps = {
   showUserDot: boolean;
   padding: EdgePadding;
   onMapReady: () => void;
+  onMapTouch: () => void;
   onRegionChangeComplete: (region: MapRegion) => void;
   onMapPress: (event: MapPressEvent) => void;
   onPinPress: (pin: StationPin) => void;
@@ -42,13 +42,13 @@ const StationMap = ({
   showUserDot,
   padding,
   onMapReady,
+  onMapTouch,
   onRegionChangeComplete,
   onMapPress,
   onPinPress,
   onClusterPress,
 }: StationMapProps) => {
   const t = useTheme();
-  const { width } = useWindowDimensions();
   const dark = t.scheme === 'dark';
   const style = mapStyleFor(brand.mapStyle, mapBaseStyle, t.colors);
 
@@ -62,8 +62,6 @@ const StationMap = ({
       mapType={USE_GOOGLE ? 'standard' : APPLE_MAP_TYPE}
       userInterfaceStyle={dark ? 'dark' : 'light'}
       initialRegion={initialRegion}
-      // Opens at its widest: people can zoom in, never further out.
-      minZoomLevel={zoomForWidth(brand.defaultRegion.lngDelta, width)}
       maxZoomLevel={MAP_MAX_ZOOM}
       mapPadding={padding}
       showsUserLocation={showUserDot}
@@ -76,6 +74,7 @@ const StationMap = ({
       toolbarEnabled={false}
       moveOnMarkerPress={false}
       onMapReady={onMapReady}
+      onTouchStart={onMapTouch}
       onRegionChangeComplete={onRegionChangeComplete}
       onPress={onMapPress}
     >

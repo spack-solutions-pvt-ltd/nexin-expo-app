@@ -5,8 +5,6 @@ import { router } from 'expo-router';
 
 import { useAuth } from '@/features/auth';
 
-import { log } from '@/core/log';
-
 import { firebase, presentPush, sendPushToken, syncPushToken } from '../utils/push';
 import { pushRoute } from '../utils/pushRoute';
 
@@ -39,7 +37,6 @@ export const usePushNotifications = () => {
     const open = (id: string | undefined, data: PushData) => {
       if (id && opened.current.has(id)) return;
       if (id) opened.current.add(id);
-      log.info('push opened', { type: data?.type });
       router.push(pushRoute(data));
     };
 

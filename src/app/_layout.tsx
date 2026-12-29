@@ -8,7 +8,12 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AppOfflineScreen, AppPermissionDialog, AppSplashOverlay } from '@/shared/components';
+import {
+  AppKeyboardProvider,
+  AppOfflineScreen,
+  AppPermissionDialog,
+  AppSplashOverlay,
+} from '@/shared/components';
 
 import { AppUpdatePrompt } from '@/features/app-update';
 import { AuthProvider, BootErrorScreen, useBoot } from '@/features/auth';
@@ -22,12 +27,10 @@ import { useBrandFonts } from '@/shared/theme/fonts';
 
 import { log } from '@/core/log';
 import { configureReachability } from '@/core/network';
-import { initSentry, wrapRoot } from '@/core/sentry';
 import { useSplash } from '@/core/splash';
 import { screenStatusBar } from '@/shared/utils/statusBar';
 import { AppToaster } from '@/shared/utils/toast';
 
-initSentry();
 void SplashScreen.preventAutoHideAsync();
 configureReachability();
 configureForegroundDisplay();
@@ -45,27 +48,29 @@ function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.flex}>
       <SafeAreaProvider>
-        <ClientConfigProvider>
-          <FleetProvider>
-            <AuthProvider>
-              <SocketProvider>
-                <RunningSessionsProvider>
-                  <ThemeProvider>
-                    <BottomSheetModalProvider>
-                      <AppShell />
-                    </BottomSheetModalProvider>
-                  </ThemeProvider>
-                </RunningSessionsProvider>
-              </SocketProvider>
-            </AuthProvider>
-          </FleetProvider>
-        </ClientConfigProvider>
+        <AppKeyboardProvider>
+          <ClientConfigProvider>
+            <FleetProvider>
+              <AuthProvider>
+                <SocketProvider>
+                  <RunningSessionsProvider>
+                    <ThemeProvider>
+                      <BottomSheetModalProvider>
+                        <AppShell />
+                      </BottomSheetModalProvider>
+                    </ThemeProvider>
+                  </RunningSessionsProvider>
+                </SocketProvider>
+              </AuthProvider>
+            </FleetProvider>
+          </ClientConfigProvider>
+        </AppKeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
-export default wrapRoot(RootLayout);
+export default RootLayout;
 
 function AppShell() {
   const t = useTheme();

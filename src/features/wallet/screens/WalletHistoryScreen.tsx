@@ -32,7 +32,7 @@ const FILTERS: Segment<TransactionFilter>[] = [
 
 const SKELETON_ROWS = 6;
 
-// Wallet History (BLUEPRINT D2). Pull to refresh keeps the list on screen.
+// Pull to refresh keeps the list on screen.
 const WalletHistoryScreen = () => {
   const t = useTheme();
   const insets = useSafeAreaInsets();

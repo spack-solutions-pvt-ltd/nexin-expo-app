@@ -6,14 +6,7 @@ import BottomSheet, {
   useBottomSheetSpringConfigs,
   type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
-import {
-  ArrowUpRight,
-  FilterX,
-  LocateFixed,
-  MapPinOff,
-  SlidersHorizontal,
-} from 'lucide-react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { ArrowUpRight, FilterX, LocateFixed, MapPinOff } from 'lucide-react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -27,16 +20,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
-import { AppChip, AppEmptyState, AppFade, AppPressable, AppText } from '@/shared/components';
+import { AppEmptyState, AppFade, AppPressable, AppText } from '@/shared/components';
 
 import StationListCard from './StationListCard';
 
 import { icon, layout, radius, space, useTheme } from '@/shared/theme';
 
 import { LIST_COPY, MAP_COPY } from '../constants/stations.constants';
-import { useNearbyFilter } from '../hooks/useNearbyFilter';
 import type { NearbyStation } from '../types/stations.types';
-import type { NearbyFilter } from '../utils/nearby';
 
 type NearbySheetProps = {
   stations: NearbyStation[];
@@ -67,12 +58,6 @@ export const NEARBY_SHEET_PEEK = space[12] + space[8];
 
 // How far the sheet opens (0 = peek, 1 = half) before the cards are fully shown.
 const CARDS_IN = 0.4;
-
-const CHIPS: { key: keyof NearbyFilter; label: string }[] = [
-  { key: 'available', label: MAP_COPY.chipAvailable },
-  { key: 'ac', label: MAP_COPY.chipAc },
-  { key: 'dc', label: MAP_COPY.chipDc },
-];
 
 // Solid: a blur over the live map redraws on every frame while panning.
 const SheetBackground = ({ style }: BottomSheetBackgroundProps) => {
@@ -144,8 +129,12 @@ const NearbySheet = ({
   const t = useTheme();
   const ref = useRef<BottomSheet>(null);
   const HeaderIcon = locationOff ? LocateFixed : ArrowUpRight;
-  const chips = useNearbyFilter(stations);
-  const waiting = loading && !stations.length;
+  const buttonLabel = locationOff ? LIST_COPY.enableLocation : MAP_COPY.viewAll;
+  const heading = locationOff
+    ? MAP_COPY.nearbyHeadingOff
+    : loading && !stations.length
+      ? MAP_COPY.nearbyLoading
+      : MAP_COPY.nearbyHeading(stations.length);
   const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
   const { height } = useSafeAreaFrame();
   // Half of the space above the tab bar, so a tall bar never swallows this stop.
@@ -154,7 +143,7 @@ const NearbySheet = ({
   const ownIndex = useSharedValue(0);
   const index = animatedIndex ?? ownIndex;
 
-  // At the peek only the heading shows; the chips and cards appear as the sheet opens.
+  // At the peek only the heading shows; the cards appear as the sheet opens.
   const cards = useAnimatedStyle(() => ({
     opacity: interpolate(index.get(), [0, CARDS_IN], [0, 1], 'clamp'),
   }));
@@ -177,17 +166,6 @@ const NearbySheet = ({
           icon={MapPinOff}
           title={LIST_COPY.locationOffTitle}
           description={LIST_COPY.locationOffBody}
-        />
-      );
-    }
-    if (chips.active) {
-      return (
-        <AppEmptyState
-          icon={SlidersHorizontal}
-          title={MAP_COPY.noMatch}
-          actionLabel={MAP_COPY.clearChips}
-          actionIcon={FilterX}
-          onAction={chips.clear}
         />
       );
     }
@@ -225,36 +203,28 @@ const NearbySheet = ({
               variant="headline"
               accessibilityRole="header"
               numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
               style={styles.grow}
             >
-              {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading}
+              {heading}
             </AppText>
             <AppPressable
               onPress={locationOff ? onEnableLocation : onViewAll}
               feedback="scale"
               accessibilityRole={locationOff ? 'button' : 'link'}
-              accessibilityLabel={locationOff ? LIST_COPY.enableLocation : MAP_COPY.viewAll}
+              accessibilityLabel={buttonLabel}
               style={[
+                styles.row,
                 styles.button,
-                locationOff ? styles.pill : styles.round,
                 {
                   borderColor: t.colors.borderStrong,
                   backgroundColor: t.colors.surfaceRaised,
                 },
               ]}
             >
-              {locationOff ? (
-                <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
-                  {LIST_COPY.enableLocation}
-                </AppText>
-              ) : null}
-              <HeaderIcon
-                color={t.colors.textPrimary}
-                size={icon.control}
-                strokeWidth={icon.stroke}
-              />
+              <AppText variant="subhead" style={{ fontFamily: t.type.headline.fontFamily }}>
+                {buttonLabel}
+              </AppText>
+              <HeaderIcon color={t.colors.textPrimary} size={icon.meta} strokeWidth={icon.stroke} />
             </AppPressable>
           </View>
           <RefreshLine active={loading} />
@@ -266,25 +236,9 @@ const NearbySheet = ({
           pointerEvents={open ? 'auto' : 'none'}
           style={[styles.grow, cards]}
         >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipRow}
-            contentContainerStyle={styles.chips}
-          >
-            {CHIPS.map(chip => (
-              <AppChip
-                key={chip.key}
-                label={chip.label}
-                selected={chips.filter[chip.key]}
-                onPress={() => chips.toggle(chip.key)}
-              />
-            ))}
-          </ScrollView>
-
           <BottomSheetFlatList
             testID="nearby-list"
-            data={chips.shown}
+            data={stations}
             keyExtractor={(station: NearbyStation) => station.id}
             renderItem={({ item }: { item: NearbyStation }) => (
               <StationListCard
@@ -334,21 +288,17 @@ const styles = StyleSheet.create({
   handle: { width: space[8] + space[1], height: space[1] + 1 },
   header: { gap: space[3], paddingBottom: space[3] },
   headingRow: { gap: space[3], paddingHorizontal: layout.screenPadding },
-  // Stays its own height; the list takes the rest.
-  chipRow: { flexGrow: 0 },
-  chips: { gap: space[2], paddingBottom: space[3], paddingHorizontal: layout.screenPadding },
   list: {
     gap: space[2] + space.half,
     paddingTop: space[1],
     paddingHorizontal: layout.screenPadding,
   },
-  round: { width: BUTTON },
-  pill: { flexDirection: 'row', gap: space[1] + space.half, paddingHorizontal: space[3] },
   button: {
     height: BUTTON,
+    gap: space[1],
+    paddingHorizontal: space[3] + space.half,
     borderRadius: radius.pill,
     borderWidth: layout.hairline,
-    alignItems: 'center',
     justifyContent: 'center',
   },
 });

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getErrorMessage } from '@/core/api';
-import { log } from '@/core/log';
 import { haptics } from '@/shared/utils/haptics';
 import { toast } from '@/shared/utils/toast';
 
 import { useSocketEvent } from './useSocketEvent';
 import { chargingApi } from '../api/charging.api';
 import { STOP_COPY } from '../constants/charging.constants';
-import { CHARGING_LOG, STOP_POLL_MS, STOP_TIMEOUT_MS } from '../constants/protocol.constants';
+import { STOP_POLL_MS, STOP_TIMEOUT_MS } from '../constants/protocol.constants';
 import type { ActiveSession } from '../types/charging.types';
 
 export type StopPhase = 'idle' | 'confirm' | 'stopping' | 'slow';
@@ -26,9 +25,8 @@ export const useStopCharging = (session: ActiveSession | null, refetch: () => Pr
 
   const ended = endedByEvent || (!!session && session.state !== 'active');
 
-  // The payload is unconfirmed (#34): any one ends the session, as in the old app.
+  // The payload is unconfirmed: any one ends the session, as in the old app.
   useSocketEvent('StopTransaction', payload => {
-    log.info(`${CHARGING_LOG} stop confirmed`, { sessionId: session?.sessionId, payload });
     if (phaseRef.current === 'idle' || phaseRef.current === 'confirm') {
       toast.info(STOP_COPY.stoppedByCharger);
     } else {

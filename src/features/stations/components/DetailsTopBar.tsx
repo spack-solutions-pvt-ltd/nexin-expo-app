@@ -22,8 +22,9 @@ import { DETAILS_COPY } from '../constants/stations.constants';
 
 type DetailsTopBarProps = {
   title: string | null;
+  // Shown in its own colour, before the subtitle.
+  status?: { label: string; color: string } | null;
   subtitle?: string | null;
-  statusColor?: string;
   isFavourite: boolean;
   barStyle?: StyleProp<AnimatedStyle<ViewStyle>>;
   titleStyle?: StyleProp<AnimatedStyle<ViewStyle>>;
@@ -91,8 +92,8 @@ const GlassButton = ({ icon: Icon, label, onPress, active }: GlassButtonProps) =
 // Past the hero a solid bar fades in, so nothing scrolls visibly behind the buttons.
 const DetailsTopBar = ({
   title,
+  status,
   subtitle,
-  statusColor,
   isFavourite,
   barStyle,
   titleStyle,
@@ -123,13 +124,19 @@ const DetailsTopBar = ({
           <AppText variant="headline" numberOfLines={1}>
             {title ?? ''}
           </AppText>
-          {subtitle ? (
-            <View style={[styles.row, styles.status]}>
-              {statusColor ? <View style={[styles.dot, { backgroundColor: statusColor }]} /> : null}
-              <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.grow}>
-                {subtitle}
-              </AppText>
-            </View>
+          {status || subtitle ? (
+            <AppText variant="caption" tone="secondary" numberOfLines={1}>
+              {status ? (
+                <AppText
+                  variant="caption"
+                  style={{ fontFamily: t.type.headline.fontFamily, color: status.color }}
+                >
+                  {status.label}
+                </AppText>
+              ) : null}
+              {status && subtitle ? ' · ' : null}
+              {subtitle}
+            </AppText>
           ) : null}
         </Animated.View>
         {onShare ? (
@@ -168,8 +175,6 @@ const styles = StyleSheet.create({
   bar: { borderBottomWidth: layout.hairline },
   buttons: { gap: space[3], height: MAP_TOP_BAR_HEIGHT, paddingHorizontal: space[4] },
   button: { width: layout.minTouch, height: layout.minTouch },
-  status: { gap: space[1] + space.half },
-  dot: { width: space[2], height: space[2], borderRadius: radius.pill },
   grow: {
     flex: 1,
   },

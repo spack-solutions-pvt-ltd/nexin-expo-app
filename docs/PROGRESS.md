@@ -28,7 +28,7 @@ Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance
 
 ## 2026-12-29: CharZ EV sync, map sheet, splash and Expo 58.1
 
-Branch `feat/charz-sync`, not committed. Merged by hand from CharZ EV; Nexin EV's brand, routes,
+Branch `feat/charz-sync`. Merged by hand from CharZ EV; Nexin EV's brand, routes,
 receipts, invoice, station cards and filters are unchanged.
 
 - **Map sheet**: it runs under the floating tab bar to the screen edge, square and borderless at
@@ -55,6 +55,18 @@ receipts, invoice, station cards and filters are unchanged.
   same. File and line references in AUDIT.md are from before this.
 - **Expo 58.1**: Expo `~58.1.5`, React Native `0.88.2`, jest-expo `~58.0.18`; config plugins
   `expo-image`, `expo-secure-store` (no Face ID text) and `expo-sharing` added.
+
+**Merged with `main` (2026-12-29)**, where the notes above differ, this wins (owner's choice):
+
+- From `main`: no filter chips in the map sheet, the station count in its heading, a View all
+  button, the battery gauge on charging rows, `main`'s connector colours (no `chargingText`), the
+  copy button beside the charger ID, `main`'s API client, no Sentry, no Developer section.
+- From this branch: "Location is off" and Enable location, and nearby stations only from a real
+  location; the Engaged connector status, now blue like Charging. Power Loss stays removed.
+- `main`'s newer station mapping (access, opening hours, connector groups) moved to
+  `stations/mappers/stations.mapper.ts`.
+- Verified: tsc, expo lint, jest (106 suites, 988 tests). Not run on a device. Native packages
+  changed (Expo 58.1, `react-native-keyboard-controller`), so rebuild the dev client.
 
 **Different from CharZ EV**: the filter chips stay and fade in with the cards; half open is
 measured above the tab bar; a closed sheet takes no taps on its hidden cards; View all stays a round
@@ -1168,3 +1180,108 @@ session top bar and footer, resume bar (one and several sessions); wallet balanc
 cards, wallet history grouped rows; history session cards and invoice rows; profile rows;
 vehicle cards and the add-vehicle option grid; login/OTP art, onboarding progress; setup
 stepper, permission cards, terms checkbox; notification cards and filter chips.
+
+## Simplify audit, phases 0-2 (branch `feature/fixes`, 2026-12-15)
+
+An audit of the whole codebase found the screens already small (largest real screen 235 lines)
+and most hooks doing real work. The fixes below are the ones with a clear maintainability gain;
+nothing the user sees or any API call changed. Charging session, sockets, polling, auth,
+payments and `useRequest` were left alone on purpose.
+
+**Phase 0, baseline**
+
+- 4687c6e: the uncommitted UI work (compact cards, square status dots, keyboard handling,
+  Charging Summary redesign) kept as its own commit.
+- 08a2b04: `tests/core/api-url.test.ts` failed twice since 5f3c163 moved `development` to a
+  devtunnel host. The test now reads the host from `brand/env.ts` and checks only the `/v1`
+  rule. OPEN_QUESTIONS #3 note updated.
+
+**Phase 1, cleanup**
+
+- cbacca6: removed the `console.log` of the locations response (it broke lint).
+- e6fa891: the OTP screen's "your number / your email" fallback moved into `OTP_COPY`.
+- 09504bc: `usePinCard` called no hooks, so it became a plain helper in `useMapScreen.ts`, its
+  only caller. Removed the pin-press debug log, the unused `ACCESS_INK` and the unused
+  `SOCKET_EVENTS` re-export.
+
+**Phase 2, duplication**
+
+- 6b76e46: `useRefresh` in `src/core/request.ts` replaces the pull-to-refresh state copied into
+  seven hooks (stations list, favourites, station details, profile, history, wallet, my
+  vehicles). Four of the copies left the spinner on if the reload threw. Test:
+  `tests/core/pull-refresh.test.ts`.
+- 1ffdda0: Edit Profile and Add Money used `AppPageHeader` instead of a hand-built copy; a
+  `large` prop keeps their bigger title.
+- 233287a and the rules commit: AGENTS.md updated (hooks only when they earn it, single-use
+  helpers stay with their caller, kit components only for a shared need, no client values in
+  tests, a "Keep it simple" section, memo guidance with React Compiler on).
+
+**Deviations / not done**: the `loading / failed / errorMessage` lines are still repeated in
+about ten hooks, because two of the copies sit in charging session hooks we may not touch.
+ReceiptRow, BreakdownRow and the EstimateCard rows look alike but differ in font, badge and
+ellipsis, so they were not merged. About 60 exports are used only in their own file; left as is.
+
+**Next (not started)**: Phase 3, verify which files React Compiler compiles, then remove the
+memo it makes redundant; Phase 4, `useRequest` loader API and the charging session hooks,
+only after more tests.
+
+**Verified**: tsc, expo lint (0 problems), jest (98 suites, 883 tests) after each phase. The
+iOS simulator showed Charging Summary, Edit Profile and Add Money unchanged.
+To test on a device: map pin card; pull-to-refresh on Stations, Favourites, Station Details,
+Profile, History, Wallet and My Vehicles.
+
+## Auth hardening, steps A, B and D (branch `feature/fixes`, 2026-12-15)
+
+From the auth audit. API contracts, UI and the consumer and fleet flows are unchanged.
+
+- 53ebc2c (A): a refresh that failed with a network error, timeout, 5xx, 408 or 429 rejected
+  with the original 401, so boot and the start route signed the user out. The interceptor now
+  rejects with the refresh error. One `endsSession` rule in `src/core/api.ts` serves the
+  interceptor and `classifySessionError`; refresh 408/429 no longer end the session.
+- def76ea (B): `sessionId` in the session store changes on sign-in and sign-out. A refresh
+  result, a refresh 4xx and any replay apply only to the session that started them; each
+  session gets its own refresh. Token writes run in call order. A failed SecureStore write or
+  delete sets `tokens_unsafe` in kv and the next launch wipes the stored login; half a stored
+  pair is removed. The refresh client uses `API_TIMEOUT_MS`.
+- 7ce1240 (D): `OTP_ERROR_COPY` for a wrong code, too many attempts, no connection and other
+  failures. Only a wrong code clears the boxes.
+- 42024ec (D): the boot error screen stays, with a spinner, while a retry runs, and extra taps
+  are ignored. Removed the dead catch in `useLogoutConfirm`.
+- Docs: OPEN_QUESTIONS #8 path fixed; #53 cookies, #54 refresh-token revocation on logout, #55
+  push token on logout.
+
+**Not done (step C, waiting on a decision)**: the iOS Keychain keeps tokens after an uninstall,
+while MMKV (and so `tokens_unsafe`) does not, so a reinstall signs straight back in. Android
+has `allowBackup="true"` and no SecureStore backup rules.
+
+**Verified**: tsc, expo lint (0 problems) and jest after each step; 914 tests at the end.
+New tests: `tests/core/refresh.test.ts` (temporary refresh failures, logout or new login during
+a refresh, an old session's 401, a second session's own refresh), `tests/core/session.test.ts`
+(session id, write order, failed deletes and saves, half pairs), `tests/auth/boot.test.ts`
+(boot with a refresh 503), `tests/auth/otp-code.test.ts`, `tests/auth/boot-error.test.tsx`.
+To test on a device: sign in, expire the access token on the server, open the app offline and
+online; log out while a screen is loading; OTP with a wrong code, airplane mode and repeated
+attempts; boot with the backend down, then Try Again.
+
+## API client and config cleanup (branch `feature/fixes`, 2026-12-15)
+
+Readability refactor of `src/core/api.ts` and `src/core/config.ts`. API contracts, UI, refresh
+rules and white-label values are unchanged.
+
+- 82fae9f: `config.ts` reads `expoConfig.extra` once and exports env values only as named
+  constants (`APP_ENV`, `API_URL`, `SOCKET_URL`, `CLIENT_TOKEN`); the `env` object and `Env`
+  type are gone. Maps, push and Sentry switches are one zod parse with the same "off" defaults.
+- 9da4440: `createApiClient({ baseURL, clientToken, session, refreshClient? })` builds the
+  client and both interceptors in one function and reads the session store directly. Removed
+  `installAuth`, `AuthDeps`, `ApiClientOptions` callbacks and `setAuthHeader`. `Tokens` moved
+  to `src/core/session.ts`. New guard: a replay is refused if the session changed between the
+  refresh and the moment it is sent, so it can never carry another account's token.
+- 498616f: one token parser (`readTokens`) for consumer login, fleet login and refresh: user*
+  names first, trimmed, blank counts as missing, top level or under `data`. Matches BLUEPRINT
+  (verify, refresh, fleet verify-otp).
+
+**Verified**: tsc, expo lint and jest after each commit; 920 tests at the end. New tests: build
+switch defaults (`tests/core/env.test.ts`), the replay guard and refresh token parsing
+(`tests/core/refresh.test.ts`, now on a real session store), fleet token rules
+(`tests/fleet/api.test.ts`). To test on a device: consumer and fleet login, a token refresh
+(expire the access token on the server), live socket connection.

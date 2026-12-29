@@ -1,6 +1,4 @@
-/**
- * @jest-environment node
- */
+/** @jest-environment node */
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -13,8 +11,7 @@ import withReleaseSigning, {
   UPLOAD_KEY_PROPERTIES,
 } from '../../plugins/withReleaseSigning';
 
-// The app/build.gradle that `expo prebuild` writes for the installed Expo SDK. Read from the
-// package itself, so an SDK upgrade that changes the template fails here, not at release time.
+// The SDK's own build.gradle template, so an SDK upgrade that changes it fails here.
 const TEMPLATE = execFileSync(
   'tar',
   [

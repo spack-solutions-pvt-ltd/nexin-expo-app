@@ -10,8 +10,7 @@ import { stationsApi } from '@/features/stations/api/stations.api';
 import { vehiclesApi } from '@/features/vehicles/api/vehicles.api';
 import { walletApi } from '@/features/wallet/api/wallet.api';
 
-// Paths are written out by hand from the old app (src/api/endpoints.ts and its call sites),
-// not imported from ENDPOINTS, so a typo in ENDPOINTS fails here.
+// Paths copied by hand from the old app, not from ENDPOINTS, so a typo there fails here.
 
 jest.mock('@/core/log');
 
