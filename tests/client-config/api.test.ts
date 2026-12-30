@@ -1,6 +1,7 @@
 import { brand } from '@/core/config';
 
 import {
+  applyHideFleet,
   fallbackClientConfig,
   toClientConfig,
   webUrl,
@@ -108,6 +109,15 @@ describe('toClientConfig', () => {
 
   it('honours fleetFeature true', () => {
     expect(toClientConfig({ features: { fleetFeature: true } }, brand).features.fleet).toBe(true);
+  });
+
+  it('hideFleet turns fleet off even when the server sends true', () => {
+    const config = toClientConfig({ features: { fleetFeature: true, couponFeature: true } }, brand);
+    const features = (hideFleet: boolean) =>
+      applyHideFleet(config, { ...brand, hideFleet }).features;
+
+    expect(features(true)).toEqual({ fleet: false, coupons: true });
+    expect(features(false)).toEqual({ fleet: true, coupons: true });
   });
 });
 

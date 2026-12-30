@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
 import type { Page } from './api';
+import { useOnline } from './network';
 import { sessionStore } from './session';
 
 export type RequestState<T> = {
@@ -13,6 +14,23 @@ export type RequestState<T> = {
 };
 
 type Settled<T> = { fn: () => Promise<T>; data: T | undefined; error: unknown };
+
+// A load that failed while offline runs again once the connection is back.
+const useRetryWhenOnline = (failed: boolean, refetch: () => Promise<void>) => {
+  const online = useOnline();
+  const wasOffline = useRef(false);
+
+  useEffect(() => {
+    if (online === false) {
+      wasOffline.current = true;
+      return;
+    }
+    if (!online || !wasOffline.current) return;
+
+    wasOffline.current = false;
+    if (failed) void refetch();
+  }, [online, failed, refetch]);
+};
 
 // Pass a useCallback. Responses after unmount or after a newer call are dropped.
 export const useRequest = <T>(
@@ -53,6 +71,8 @@ export const useRequest = <T>(
   }, [settle]);
 
   const current = settled?.fn === fn ? settled : null;
+  useRetryWhenOnline(enabled && Boolean(current?.error), refetch);
+
   return {
     data: current?.data,
     error: current?.error ?? null,

@@ -28,6 +28,6 @@ describe('app api instance', () => {
     await api.get('/ping');
     expect(seen?.headers.get('Authorization')).toBe('Bearer tok');
     expect(seen?.headers.get('x-client-token')).toBeTruthy();
-    expect(seen?.baseURL).toMatch(/\/v1$/);
+    expect(seen?.baseURL).toMatch(/\/v1\/app$/);
   });
 });

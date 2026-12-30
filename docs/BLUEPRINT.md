@@ -49,7 +49,7 @@ Cruze EV is a bare React Native 0.83.1 (React 19.2, TypeScript) white-label EV c
 
 ### Environments and config
 
-All API paths are relative to API_URL = ${API_HOST}/v1. Every request sends Authorization: Bearer <token> (when logged in) and x-client-token: <CLIENT_TOKEN>, which identifies the tenant.
+All API paths are relative to API_URL = ${API_HOST}/v1/app. Every request sends Authorization: Bearer <token> (when logged in) and x-client-token: <CLIENT_TOKEN>, which identifies the tenant.
 
 | Env         | API_HOST and SOCKET_URL                  | CLIENT_TOKEN            |
 | ----------- | ---------------------------------------- | ----------------------- |
@@ -80,7 +80,7 @@ The app calls 50 endpoints across 9 feature areas, plus 5 Socket.IO events. Port
 
 ### HTTP client rules to reproduce
 
-- Base URL: ${API_HOST}/v1, timeout 20 s, withCredentials: true.
+- Base URL: ${API_HOST}/v1/app, timeout 20 s, withCredentials: true.
 - Headers on every request: Authorization: Bearer <access token> and x-client-token: <CLIENT_TOKEN>.
 - Envelope: most responses are { success, message, data, pagination? }. Pagination is inconsistent: some return pagination.currentPage, others pagination.page, all with totalPages. Normalise this in one place.
 - 401 refresh: on a 401, queue concurrent requests, call POST /auth/refresh { refreshToken } once with a plain client (with x-client-token), save the new accessToken + refreshToken, replay the queue. If refresh returns 4xx, log out; on network/5xx, keep the session.

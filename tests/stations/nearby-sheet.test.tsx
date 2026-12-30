@@ -90,16 +90,16 @@ describe('NearbySheet', () => {
     expect(onExpand).toHaveBeenCalledTimes(1);
   });
 
-  it('location off: the heading shows no count and the button enables location', async () => {
+  it('location off: the button enables location', async () => {
     await show({ locationOff: true });
-    expect(screen.getByRole('header', { name: 'Charging stations near you' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Charging Stations near you' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Enable location' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'View all' })).toBeNull();
   });
 
-  it('the heading counts the stations, and has its own loading text', async () => {
+  it('the heading has no number, and has its own loading text', async () => {
     await show();
-    expect(screen.getByRole('header', { name: '0 charging stations near you' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Charging Stations near you' })).toBeTruthy();
 
     await screen.unmount();
     await show({ loading: true });

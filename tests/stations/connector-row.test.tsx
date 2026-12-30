@@ -24,23 +24,21 @@ const connector = (state: Connector['state'], label: string) =>
     label,
     socPercent: state === 'charging' ? 45 : null,
     minutesToFull: state === 'charging' ? 30 : null,
+    minutesToSessionEnd: null,
   }) as Connector;
 
 const show = (item: Connector) =>
   renderWithApp(<ConnectorRow charger={{} as Charger} connector={item} onPress={jest.fn()} />);
 
-it('Charging and its battery % use the readable blue; the time to full does not', async () => {
+it('Charging and its battery % use the readable blue; the time left does not', async () => {
   await show(connector('charging', 'Charging'));
 
   expect(colorOf('Charging')).toBe(accentText);
   expect(colorOf('45%')).toBe(accentText);
-  expect(colorOf(/30 min to full/)).not.toBe(accentText);
+  expect(colorOf(/ETA 30 min/)).not.toBe(accentText);
 });
 
-it.each([
-  ['preparing', 'Preparing'],
-  ['engaged', 'Engaged'],
-] as const)('%s uses the same colour', async (state, label) => {
-  await show(connector(state, label));
-  expect(colorOf(label)).toBe(accentText);
+it('Preparing uses the same colour', async () => {
+  await show(connector('preparing', 'Preparing'));
+  expect(colorOf('Preparing')).toBe(accentText);
 });

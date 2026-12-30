@@ -193,6 +193,23 @@ describe('AddMoneyScreen', () => {
     expect(screen.getByText('order_1')).toBeTruthy();
   });
 
+  it('leaves the screen once even when the sheet reports its close twice', async () => {
+    createOrder.mockResolvedValue(ORDER);
+    checkout.mockResolvedValue({ paymentId: 'pay_1', orderId: 'order_1', signature: 'sig' });
+    verifyPayment.mockResolvedValue(undefined);
+    await renderWithApp(<AddMoneyScreen initialAmount="500" />);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Add ₹500' })));
+    await screen.findByText('Payment Successful!');
+
+    const button = screen.getByRole('button', { name: 'Continue' });
+    await act(async () => {
+      void fireEvent.press(button);
+      void fireEvent.press(button);
+    });
+
+    expect(router.back).toHaveBeenCalledTimes(1);
+  });
+
   it('a failed checkout offers Try Again with the same order', async () => {
     createOrder.mockResolvedValue(ORDER);
     const failed = Object.assign(new Error('Card declined'), {

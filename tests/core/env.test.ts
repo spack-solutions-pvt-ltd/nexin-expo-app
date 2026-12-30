@@ -33,7 +33,7 @@ describe('core env', () => {
   it('reads expoConfig.extra and appends the API version', () => {
     expect({ APP_ENV, API_URL, SOCKET_URL, CLIENT_TOKEN }).toEqual({
       APP_ENV: 'staging',
-      API_URL: 'https://api.example.com/v1',
+      API_URL: 'https://api.example.com/v1/app',
       SOCKET_URL: 'https://ws.example.com',
       CLIENT_TOKEN: 'abc',
     });

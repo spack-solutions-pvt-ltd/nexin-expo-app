@@ -52,6 +52,8 @@ const ChargerGroup = ({ charger, index, onConnectorPress, onCopyId }: ChargerGro
                 variant="subhead"
                 tabular
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
                 accessibilityRole="header"
                 style={[styles.shrink, { fontFamily: t.type.headline.fontFamily }]}
               >

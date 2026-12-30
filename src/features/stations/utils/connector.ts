@@ -15,7 +15,6 @@ const OCPP: Record<string, ConnectorStatus> = {
   suspendedevse: { state: 'suspendedEvse', label: 'Suspended EVSE' },
   finishing: { state: 'finishing', label: 'Finishing' },
   reserved: { state: 'reserved', label: 'Reserved' },
-  engaged: { state: 'engaged', label: 'Engaged' },
   unavailable: { state: 'unavailable', label: 'Unavailable' },
   faulted: { state: 'faulted', label: 'Faulted' },
 };
@@ -55,7 +54,6 @@ const INK: Record<ConnectorState, StatusInk> = {
   available: 'successText',
   charging: 'accentText',
   finishing: 'successText',
-  engaged: 'accentText',
   preparing: 'accentText',
   suspendedEv: 'caution',
   suspendedEvse: 'caution',
@@ -95,7 +93,6 @@ const GROUP_OF: Partial<Record<ConnectorState, keyof ConnectorGroups>> = {
   finishing: 'availableFinish',
   preparing: 'chargingPreparing',
   charging: 'chargingPreparing',
-  engaged: 'chargingPreparing',
   suspendedEv: 'suspended',
   suspendedEvse: 'suspended',
   unavailable: 'unavailableFaulted',
@@ -131,21 +128,33 @@ export function sortChargers(chargers: Charger[]): Charger[] {
 // Chargers sometimes report weeks; anything past a day is hidden.
 const MAX_MINUTES_TO_FULL = 24 * 60;
 
-export function timeToFull(minutes: number | null): string | null {
-  if (minutes === null || minutes <= 0 || minutes > MAX_MINUTES_TO_FULL) return null;
+const validMinutes = (minutes: number | null) =>
+  minutes !== null && minutes > 0 && minutes <= MAX_MINUTES_TO_FULL ? minutes : null;
 
+function formatMinutes(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = Math.round(minutes % 60);
-  if (!hours) return `${rest} min to full`;
-  return rest ? `${hours} h ${rest} min to full` : `${hours} h to full`;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
-// The car's battery on a charging connector; 0% is real, anything outside 0-100 is not.
+// Whichever ends first: a full battery or the session.
+export function timeLeft(connector: Connector): string | null {
+  if (connector.state !== 'charging') return null;
+
+  const times = [connector.minutesToFull, connector.minutesToSessionEnd].flatMap(minutes => {
+    const valid = validMinutes(minutes);
+    return valid === null ? [] : [valid];
+  });
+  return times.length ? `ETA ${formatMinutes(Math.min(...times))}` : null;
+}
+
+// Chargers send 0 when they don't know the battery.
 export function batteryPercent(connector: Connector): number | null {
   if (connector.state !== 'charging') return null;
 
   const soc = connector.socPercent;
-  if (soc === null || !Number.isFinite(soc) || soc < 0 || soc > 100) return null;
+  if (soc === null || !Number.isFinite(soc) || soc <= 0 || soc > 100) return null;
   return Math.round(soc);
 }
 

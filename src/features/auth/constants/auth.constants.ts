@@ -7,6 +7,8 @@ export const FLEET_OTP_LENGTH = 4;
 export const FLEET_ID_MIN_LENGTH = 4;
 export const FLEET_ID_PATTERN = /^[A-Za-z0-9-]+$/;
 export const OTP_RESEND_SECONDS = 30;
+// TODO(backend): verify sometimes rejects a correct code on the first try (OPEN_QUESTIONS #57).
+export const OTP_VERIFY_RETRY_DELAY_MS = 600;
 export const SESSION_CHECK_TIMEOUT_MS = 25_000;
 export const LOGOUT_TIMEOUT_MS = 8_000;
 // Matches the dialog's fade-out, so Login replaces it only once it is gone.

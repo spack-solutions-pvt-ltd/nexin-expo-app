@@ -131,6 +131,7 @@ const toConnector = (dto: ConnectorDto, index: number): Connector => ({
   ...toConnectorStatus(dto.status),
   socPercent: toNumber(dto.currentSoc),
   minutesToFull: toNumber(dto.estimatedFullChargeMinutes),
+  minutesToSessionEnd: toNumber(dto.estimatedSessionCompletionMinutes),
 });
 
 // A charger without a tariff crashed the old mapper; now it just has no price.

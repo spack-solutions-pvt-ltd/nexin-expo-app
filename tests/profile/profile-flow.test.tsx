@@ -101,7 +101,7 @@ describe('Profile tab', () => {
     expect(screen.getByText('No favourites yet')).toBeTruthy();
     expect(screen.getAllByText('Asha').length).toBeGreaterThan(0);
     expect(screen.getByText('ID CRZ1042')).toBeTruthy();
-    expect(screen.getByText('No email provided')).toBeTruthy();
+    expect(screen.queryByText('No email provided')).toBeNull();
     expect(screen.getByText(/^Cruze EV v[^ ()]+$/)).toBeTruthy();
     expect(screen.queryByText(/undefined|null|NaN/)).toBeNull();
   });

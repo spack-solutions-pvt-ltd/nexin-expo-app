@@ -25,7 +25,7 @@ const EnvSchema = z.object({
   }),
 });
 
-// Exported for tests. The API lives under /v1 of the host.
+// Exported for tests. The API lives under /v1/app of the host.
 export function buildEnv(raw: unknown) {
   const result = EnvSchema.safeParse(raw);
   if (!result.success) {
@@ -35,7 +35,7 @@ export function buildEnv(raw: unknown) {
   const { appEnv, env } = result.data;
   return {
     APP_ENV: appEnv,
-    API_URL: `${env.apiHost.replace(/\/+$/, '')}/v1`,
+    API_URL: `${env.apiHost.replace(/\/+$/, '')}/v1/app`,
     SOCKET_URL: env.socketUrl,
     CLIENT_TOKEN: env.clientToken,
   };

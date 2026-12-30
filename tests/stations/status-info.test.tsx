@@ -23,13 +23,12 @@ describe('StatusInfoSheet', () => {
       'Suspended EV',
       'Suspended EVSE',
       'Finishing',
-      'Engaged',
       'Unavailable',
       'Faulted',
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
-    for (const label of ['Power Loss', 'Reserved']) {
+    for (const label of ['Engaged', 'Power Loss', 'Reserved']) {
       expect(screen.queryByText(label)).toBeNull();
     }
     expect(screen.getByLabelText('Faulted. Technical fault')).toBeTruthy();
@@ -43,7 +42,7 @@ describe('StatusInfoSheet', () => {
       expect(await screen.findByText(label)).toBeTruthy();
     }
     expect(screen.getByLabelText('2/4 Free. 2 of 4 connectors free')).toBeTruthy();
-    expect(screen.getByLabelText('0/4 Free. All 4 connectors in use')).toBeTruthy();
+    expect(screen.getByLabelText('Engaged. All connectors in use')).toBeTruthy();
     expect(screen.queryByText('Reserved')).toBeNull();
     expect(screen.queryByText('Out of Service')).toBeNull();
   });

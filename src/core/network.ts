@@ -5,7 +5,7 @@ import NetInfo, { useNetInfo, type NetInfoState } from '@react-native-community/
 
 import { API_URL } from './config';
 
-// A short drop (a tunnel, Wi-Fi to mobile data) doesn't flash the offline screen.
+// A short drop (a tunnel, Wi-Fi to mobile data) doesn't flash the offline banner.
 export const OFFLINE_GRACE_MS = 3_000;
 // Only while the app is in front.
 export const OFFLINE_POLL_MS = 5_000;
@@ -80,8 +80,11 @@ export async function recheckOnline(): Promise<boolean> {
 
 export const OFFLINE_COPY = {
   title: 'No Connection',
-  body: "You're offline. Check your Wi-Fi or mobile data and try again.",
+  body: "You're offline. What you see may be out of date.",
   stillOffline: 'Still offline — check your settings',
   retry: 'Try Again',
   checking: 'Checking…',
+  hide: 'Hide',
+  errorTitle: "You're offline",
+  errorBody: 'Connect to the internet. This screen reloads by itself once you are back online.',
 } as const;

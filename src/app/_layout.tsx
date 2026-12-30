@@ -10,7 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
   AppKeyboardProvider,
-  AppOfflineScreen,
+  AppOfflineBanner,
   AppPermissionDialog,
   AppSplashOverlay,
 } from '@/shared/components';
@@ -98,7 +98,7 @@ function AppShell() {
       )}
       {loading ? null : <AppUpdatePrompt />}
       {loading ? null : <PushListener />}
-      <AppOfflineScreen />
+      <AppOfflineBanner />
       <AppPermissionDialog />
       <AppToaster />
       <AppSplashOverlay ready={!loading} />

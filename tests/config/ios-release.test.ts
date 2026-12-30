@@ -13,6 +13,7 @@ import { parseBrand } from '@brand/schema';
 
 import withFirebaseIosOnly from '../../plugins/withFirebaseIosOnly';
 import { addReleaseCheck, applyReleaseEnv, CHECK_PHASE } from '../../plugins/withIosReleaseEnv';
+import { setVersionSettings } from '../../plugins/withIosVersion';
 import { iosReleaseProblems, iosReleaseSummary } from '../../scripts/lib/ios-release-check';
 import { signingReport } from '../../scripts/lib/ios-signing';
 import { internalExportOptions, testArchiveProblem } from '../../scripts/lib/testflight';
@@ -69,17 +70,29 @@ describe('addReleaseCheck', () => {
   });
 });
 
+describe('setVersionSettings', () => {
+  it('sets the version and build number on the app target only', () => {
+    const project = IOSConfig.XcodeUtils.getPbxproj(root);
+    const pbxproj: string = setVersionSettings(project, '2.0.0', '7').writeSync();
+
+    const versions = [...pbxproj.matchAll(/MARKETING_VERSION = "?([^";]+)"?;/g)].map(m => m[1]);
+    const builds = [...pbxproj.matchAll(/CURRENT_PROJECT_VERSION = "?([^";]+)"?;/g)].map(m => m[1]);
+    expect(versions).toEqual(['2.0.0', '2.0.0']);
+    expect(builds).toEqual(['7', '7']);
+  });
+});
+
 describe('iosReleaseProblems', () => {
   const ready: ExpoConfig = {
     name: brand.appName,
     slug: brand.slug,
     ios: {
       bundleIdentifier: brand.bundleId,
+      version: '2.0.0',
+      buildNumber: String(brand.iosBuildNumber),
       appleTeamId: brand.appleTeamId,
       entitlements: { 'aps-environment': 'development' },
       infoPlist: {
-        CFBundleShortVersionString: '2.0.0',
-        CFBundleVersion: String(brand.iosBuildNumber),
         AppStoreID: brand.iosAppStoreId,
         UIBackgroundModes: ['remote-notification'],
       },

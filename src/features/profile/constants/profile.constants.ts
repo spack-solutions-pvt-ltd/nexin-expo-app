@@ -23,7 +23,6 @@ export const PROFILE_COPY = {
   title: 'Account',
   userId: (id: string) => `ID ${id}`,
   newUser: 'New user',
-  noEmail: 'No email provided',
   notifications: 'Open notifications',
   editProfile: 'Edit profile',
   account: 'Account',

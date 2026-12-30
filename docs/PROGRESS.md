@@ -26,6 +26,25 @@ Phase numbers follow the project prompts, not BLUEPRINT.md section 7:
 Dark mode, the grayscale map (`brand.mapStyle`) and Cruze EV's system appearance are merged
 (PR #10).
 
+## 2026-12-30: same behaviour as CharZ EV
+
+Not committed yet. The owner asked for Nexin EV to behave like the other client apps.
+
+- Offline: a banner replaces the full-screen cover; failed loads run again once back online.
+- Stations list: the tab bar slides away on scroll down and returns on scroll up.
+- Connector rows: "ETA 30 min" (battery full or session end, whichever is first); 0% battery hides.
+- Station cards say Engaged when every connector is in use; Engaged is no connector state now.
+- Map sheet heading has no number. `brand.hideFleet` hides fleet. Version 0.1.0.
+- API base is `${apiHost}/v1/app`, as the owner confirmed (it was `/v1`). `GET /client/info` answers
+  200 there on staging and production; signed-in calls still need a device check.
+- OTP: a rejected code is tried once more after 600 ms (OPEN_QUESTIONS #57).
+- iOS: `LSApplicationQueriesSchemes` lists the UPI apps for Razorpay, and `plugins/withIosVersion.ts`
+  puts the version in Xcode's build settings. Both need a new iOS prebuild.
+- Add Money leaves its screen once, even if the result sheet reports its close twice.
+- History keeps its header and tabs fixed; Profile hides a missing email; long charger names shrink.
+- To test on a phone: a login, a UPI payment on iPhone, airplane mode on the map, a form and a live charge; list scrolling with the
+  resume-charging bar showing.
+
 ## 2026-12-29: CharZ EV sync, map sheet, splash and Expo 58.1
 
 Branch `feat/charz-sync`. Merged by hand from CharZ EV; Nexin EV's brand, routes,
@@ -58,11 +77,10 @@ receipts, invoice, station cards and filters are unchanged.
 
 **Merged with `main` (2026-12-29)**, where the notes above differ, this wins (owner's choice):
 
-- From `main`: no filter chips in the map sheet, the station count in its heading, a View all
-  button, the battery gauge on charging rows, `main`'s connector colours (no `chargingText`), the
+- From `main`: no filter chips in the map sheet, a View all button, the battery gauge on charging rows, `main`'s connector colours (no `chargingText`), the
   copy button beside the charger ID, `main`'s API client, no Sentry, no Developer section.
 - From this branch: "Location is off" and Enable location, and nearby stations only from a real
-  location; the Engaged connector status, now blue like Charging. Power Loss stays removed.
+  location; nothing else (Engaged as a connector status was dropped on 2026-12-30).
 - `main`'s newer station mapping (access, opening hours, connector groups) moved to
   `stations/mappers/stations.mapper.ts`.
 - Verified: tsc, expo lint, jest (106 suites, 988 tests). Not run on a device. Native packages

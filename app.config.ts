@@ -10,6 +10,7 @@ import brandConfig from './brand/brand.config';
 import { resolveAppEnv, resolveEnv, type AppEnv } from './brand/env';
 import { parseBrand } from './brand/schema';
 import withIosReleaseEnv from './plugins/withIosReleaseEnv';
+import withIosVersion from './plugins/withIosVersion';
 import withReleaseSigning from './plugins/withReleaseSigning';
 
 const APP_ENV = resolveAppEnv(process.env.APP_ENV);
@@ -95,6 +96,42 @@ const withPushColour: ConfigPlugin = expoConfig =>
     return mod;
   });
 
+// iOS only shows UPI apps whose URL schemes are listed: Razorpay's full iOS list, plus generic upi.
+const UPI_IOS_SCHEMES = [
+  'tez',
+  'phonepe',
+  'paytmmp',
+  'credpay',
+  'mobikwik',
+  'in.fampay.app',
+  'bhim',
+  'amazonpay',
+  'navi',
+  'kiwi',
+  'payzapp',
+  'jupiter',
+  'omnicard',
+  'icici',
+  'popclubapp',
+  'sbiyono',
+  'myjio',
+  'slice-upi',
+  'bobupi',
+  'shriramone',
+  'indusmobile',
+  'kotakbank',
+  'snapmint',
+  'freecharge',
+  'navipay',
+  'whatsapp-consumer',
+  'postpe',
+  'super',
+  'lxme',
+  'scapia',
+  'curieapp',
+  'upi',
+];
+
 const scheme = `${brand.scheme}${variant.scheme}`;
 
 const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
@@ -122,6 +159,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
       : undefined,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      LSApplicationQueriesSchemes: UPI_IOS_SCHEMES,
       // Never shown: expo-image and Firebase contain photo code, so Apple requires the text.
       NSPhotoLibraryUsageDescription: `${brand.appName} does not read your photo library. A component it includes requires this message.`,
       AppStoreCountry: storeCountry(brand.locale),
@@ -236,7 +274,7 @@ const buildConfig = ({ config }: ConfigContext): ExpoConfig => ({
 
 // Every build needs the Firebase fix; release builds must use the APP_ENV they were made for.
 export default (context: ConfigContext): ExpoConfig =>
-  withIosReleaseEnv(withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV }), {
-    appEnv: APP_ENV,
-    bundleId: iosBundleId,
-  });
+  withIosReleaseEnv(
+    withIosVersion(withReleaseSigning(withPushColour(buildConfig(context)), { appEnv: APP_ENV })),
+    { appEnv: APP_ENV, bundleId: iosBundleId },
+  );

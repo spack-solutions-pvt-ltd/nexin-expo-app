@@ -171,7 +171,7 @@ describe('StationDetailsScreen', () => {
     });
   });
 
-  it('a charging connector shows the battery and time to full; 0% counts', async () => {
+  it('a charging connector shows the battery and the time left', async () => {
     const withSoc = (soc: number | string | null) =>
       toStationDetails({
         id: 9,
@@ -200,15 +200,15 @@ describe('StationDetailsScreen', () => {
     await renderStation(withSoc(65));
     expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 65%')).toBeTruthy();
     expect(screen.getByText('65%')).toBeTruthy();
-    expect(screen.getByText('· 30 min to full')).toBeTruthy();
+    expect(screen.getByText('· ETA 30 min')).toBeTruthy();
     // An available connector never shows a battery, even with a stale reading.
     expect(screen.queryByText('50%')).toBeNull();
   });
 
-  it('a valid 0% battery shows', async () => {
+  it('a 0% battery is unknown, so it is not shown', async () => {
     await renderStation(chargingAt(0));
-    expect(screen.getByLabelText('Connector 1, CCS2, Charging, Battery 0%')).toBeTruthy();
-    expect(screen.getByText('0%')).toBeTruthy();
+    expect(screen.getByLabelText('Connector 1, CCS2, Charging')).toBeTruthy();
+    expect(screen.queryByText('0%')).toBeNull();
   });
 
   it('an out-of-range battery reading is hidden', async () => {

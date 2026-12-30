@@ -30,7 +30,7 @@ export {
 export { default as AppListGroup, type AppListGroupProps } from './AppListGroup';
 export { default as AppListRow, type AppListRowProps } from './AppListRow';
 export { default as AppNotice, type AppNoticeProps, type NoticeTone } from './AppNotice';
-export { default as AppOfflineScreen } from './AppOfflineScreen';
+export { default as AppOfflineBanner } from './AppOfflineBanner';
 export { default as AppPermissionDialog } from './AppPermissionDialog';
 export { default as AppQuickPicks, type AppQuickPicksProps, type QuickPick } from './AppQuickPicks';
 export {

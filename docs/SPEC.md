@@ -5,8 +5,8 @@ states. Behaviour details are in docs/BLUEPRINT.md section 4 and UI copy in
 docs/screen-audit.md. Update this file whenever a route or screen changes.
 
 States: L = loading skeleton, E = error with Retry, M = empty state, O = offline state.
-Offline today is one global cover (`AppOfflineScreen`); per-screen O states are still to come
-(AGENTS.md architecture rule 12, docs/AUDIT.md R1–R2).
+Offline is a small banner at the top (`AppOfflineBanner`) that blocks nothing. A failed screen says
+"You're offline" (`AppErrorState`) and loads again when the connection is back (`useRequest`).
 
 ## Flow
 
@@ -119,7 +119,7 @@ Profile tab); `/charging-summary` → `/charging/summary`, `/charging/[sessionId
 
 ## Global (not routes)
 
-Offline cover, permission-blocked dialog, store update prompt, push listener, resume-charging
+Offline banner, permission-blocked dialog, store update prompt, push listener, resume-charging
 overlay, splash overlay, toaster (`src/app/_layout.tsx`, `src/app/(app)/_layout.tsx`). No crash
 reporting: Sentry was removed on 2026-12-16.
 

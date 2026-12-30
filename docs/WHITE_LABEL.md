@@ -40,6 +40,7 @@ build-time fallbacks:
 - Login type
 - Feature flags: `fleetFeature`, `couponFeature`. When a flag is off, its UI and routes are
   fully hidden. `brand.features` is only used until `/client/info` has loaded.
+  `brand.hideFleet: true` keeps fleet off whatever the server sends.
 
 ## How app code reads brand values
 

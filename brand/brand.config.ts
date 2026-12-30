@@ -4,9 +4,9 @@ import type { BrandConfigInput } from './schema';
 const brandConfig = {
   appName: 'Nexin EV',
   apiAppName: 'Nexin EV',
-  appVersion: '0.0.10',
-  androidVersionCode: 9,
-  iosVersion: '1.1.9',
+  appVersion: '0.1.0',
+  androidVersionCode: 10,
+  iosVersion: '1.2.0',
   iosBuildNumber: 1,
   appleTeamId: 'DK3Q8U57NW',
   iosAppStoreId: '6793457676',
@@ -51,7 +51,6 @@ const brandConfig = {
     suspendedEvse: { main: '#EAB308', tint: '#FACC15' },
     finishing: { main: '#159A67', tint: '#159A67' },
     reserved: { main: '#C98208', tint: '#C98208' },
-    engaged: { main: '#2E7CF6', tint: '#4F93F8' },
     unavailable: { main: '#78909B', tint: '#78909B' },
     faulted: { main: '#78909B', tint: '#78909B' },
     offline: { main: '#D63F3F', tint: '#D63F3F' },
@@ -82,6 +81,7 @@ const brandConfig = {
   defaultRegion: { lat: 17.4326, lng: 78.4071, latDelta: 0.54, lngDelta: 0.57 },
 
   features: { fleet: false, coupons: false },
+  hideFleet: true,
 } satisfies BrandConfigInput;
 
 export default brandConfig;

@@ -130,11 +130,7 @@ const NearbySheet = ({
   const ref = useRef<BottomSheet>(null);
   const HeaderIcon = locationOff ? LocateFixed : ArrowUpRight;
   const buttonLabel = locationOff ? LIST_COPY.enableLocation : MAP_COPY.viewAll;
-  const heading = locationOff
-    ? MAP_COPY.nearbyHeadingOff
-    : loading && !stations.length
-      ? MAP_COPY.nearbyLoading
-      : MAP_COPY.nearbyHeading(stations.length);
+  const waiting = loading && !stations.length;
   const animationConfigs = useBottomSheetSpringConfigs(t.motion.sheetSpring);
   const { height } = useSafeAreaFrame();
   // Half of the space above the tab bar, so a tall bar never swallows this stop.
@@ -205,7 +201,7 @@ const NearbySheet = ({
               numberOfLines={1}
               style={styles.grow}
             >
-              {heading}
+              {waiting ? MAP_COPY.nearbyLoading : MAP_COPY.nearbyHeading}
             </AppText>
             <AppPressable
               onPress={locationOff ? onEnableLocation : onViewAll}

@@ -50,6 +50,8 @@ const toneColors = (t: Theme, tone: Availability['tone']) => {
   switch (tone) {
     case 'success':
       return { dot: t.colors.success, ink: t.colors.successText };
+    case 'engaged':
+      return { dot: t.colors.status.connector.charging.main, ink: t.colors.accentText };
     case 'caution':
       return { dot: t.colors.caution, ink: t.colors.caution };
     case 'warning':

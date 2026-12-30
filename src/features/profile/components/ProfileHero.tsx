@@ -44,9 +44,11 @@ const ProfileHero = ({ name, initials, email, phone, onEdit }: ProfileHeroProps)
         >
           {name}
         </AppText>
-        <AppText variant="caption" tone={email ? 'secondary' : 'tertiary'} numberOfLines={1}>
-          {email ?? PROFILE_COPY.noEmail}
-        </AppText>
+        {email ? (
+          <AppText variant="caption" tone="secondary" numberOfLines={1}>
+            {email}
+          </AppText>
+        ) : null}
         {phone ? (
           <AppText variant="caption" tone="secondary" tabular numberOfLines={1}>
             {phone}

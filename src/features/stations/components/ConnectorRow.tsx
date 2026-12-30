@@ -9,7 +9,7 @@ import { radius, space, useTheme, withAlpha } from '@/shared/theme';
 
 import { connectorTitle, DETAILS_COPY } from '../constants/stations.constants';
 import type { Charger, Connector } from '../types/stations.types';
-import { batteryPercent, canStartCharging, timeToFull } from '../utils/connector';
+import { batteryPercent, canStartCharging, timeLeft } from '../utils/connector';
 
 type ConnectorRowProps = {
   charger: Charger;
@@ -26,7 +26,7 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
   const type = connector.portType ?? DETAILS_COPY.unknownType;
   const main = t.colors.status.connector[connector.state].main;
   const battery = batteryPercent(connector);
-  const toFull = charging ? timeToFull(connector.minutesToFull) : null;
+  const remaining = timeLeft(connector);
   const ink = t.colors.accentText;
 
   return (
@@ -70,15 +70,15 @@ const ConnectorRow = ({ charger, connector, onPress }: ConnectorRowProps) => {
             >
               {`${battery}%`}
             </AppText>
-            {toFull ? (
+            {remaining ? (
               <AppText variant="caption" tone="tertiary" numberOfLines={1} style={styles.shrink}>
-                {`· ${toFull}`}
+                {`· ${remaining}`}
               </AppText>
             ) : null}
           </View>
         ) : (
           <AppText variant="caption" tone="tertiary" tabular numberOfLines={1}>
-            {toFull ?? connectorTitle(connector.connectorId)}
+            {remaining ?? connectorTitle(connector.connectorId)}
           </AppText>
         )}
       </View>

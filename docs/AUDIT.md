@@ -298,7 +298,7 @@ Found by grepping screen files and their hooks (`useFocusEffect`, `useRefocus`, 
 
 ## 5. API inventory
 
-Base URL: `${apiHost}/v1` (`src/core/config.ts:45`). Every request sends `Authorization: Bearer`
+Base URL: `${apiHost}/v1/app` (`src/core/config.ts:45`). Every request sends `Authorization: Bearer`
 (when signed in) and `x-client-token` (`src/core/api.ts:176-184`). Timeout 20 s, `withCredentials`.
 Paths come only from `src/core/endpoints.ts`. Every call returns a domain model through a mapper
 in the same file.

@@ -78,12 +78,25 @@ export function stationColors(status: StationStatus, colors: Palette): StationCo
 
 export type Availability = {
   label: string;
-  tone: 'success' | 'warning' | 'caution' | 'neutral';
+  tone: 'success' | 'engaged' | 'warning' | 'caution' | 'neutral';
 };
 
+// Nothing free because connectors are in use, not because any is broken.
+export function isEngaged(
+  station: Pick<NearbyStation, 'status' | 'connectorGroups' | 'totalConnectors'>,
+): boolean {
+  const groups = station.connectorGroups;
+  if (station.status !== 'unavailable' || !groups || !station.totalConnectors) return false;
+  return groups.unavailableFaulted === 0 && groups.chargingPreparing + groups.suspended > 0;
+}
+
 export function availabilityOf(
-  station: Pick<NearbyStation, 'status' | 'availableConnectors' | 'totalConnectors'>,
+  station: Pick<
+    NearbyStation,
+    'status' | 'availableConnectors' | 'totalConnectors' | 'connectorGroups'
+  >,
 ): Availability {
+  if (isEngaged(station)) return { label: LIST_COPY.engaged, tone: 'engaged' };
   if (station.status === 'maintenance') return { label: STATUS_LABEL.maintenance, tone: 'warning' };
   if (station.status === 'upcoming') return { label: STATUS_LABEL.upcoming, tone: 'caution' };
 

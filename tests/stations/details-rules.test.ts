@@ -4,7 +4,7 @@ import {
   canStartCharging,
   batteryPercent,
   isOutOfService,
-  timeToFull,
+  timeLeft,
   sortChargers,
   statusInk,
   toConnectorStatus,
@@ -25,7 +25,6 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     ['SuspendedEVSE', 'suspendedEvse', 'Suspended EVSE', '#EAB308', '#FACC15'],
     ['Finishing', 'finishing', 'Finishing', '#16A34A', '#22C55E'],
     ['Reserved', 'reserved', 'Reserved', '#F59E0B', '#F59E0B'],
-    ['Engaged', 'engaged', 'Engaged', '#0DD5E3', '#00C8D0'],
     ['Unavailable', 'unavailable', 'Unavailable', '#9CA3AF', '#9CA3AF'],
     ['Faulted', 'faulted', 'Faulted', '#9CA3AF', '#9CA3AF'],
     ['Faulted-DoorOpen', 'faulted', 'Faulted - Door Open', '#9CA3AF', '#9CA3AF'],
@@ -52,7 +51,6 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
     expect(statusInk('available')).toBe('successText');
     expect(statusInk('charging')).toBe('accentText');
     expect(statusInk('finishing')).toBe('successText');
-    expect(statusInk('engaged')).toBe('accentText');
     expect(statusInk('preparing')).toBe('accentText');
     for (const s of ['suspendedEv', 'suspendedEvse'] as const) {
       expect(statusInk(s)).toBe('caution');
@@ -73,7 +71,8 @@ describe('toConnectorStatus (CruzeEV labels and colours)', () => {
 
   it('unknown codes show their raw text in the unknown grey, never crash', () => {
     expect(toConnectorStatus('Exploded')).toEqual({ state: 'unknown', label: 'Exploded' });
-    // Power Loss is no longer an app state.
+    // Engaged is a station status and Power Loss is gone; as connector codes both are unknown.
+    expect(toConnectorStatus('Engaged')).toEqual({ state: 'unknown', label: 'Engaged' });
     expect(toConnectorStatus('PowerLoss')).toEqual({ state: 'unknown', label: 'PowerLoss' });
     expect(toConnectorStatus(null)).toEqual({ state: 'unknown', label: 'Unknown' });
     expect(colors.status.connector.unknown).toEqual({ main: '#9CA3AF', tint: '#9CA3AF' });
@@ -147,6 +146,7 @@ describe('toStationDetails', () => {
       state: 'charging',
       socPercent: 45,
       minutesToFull: null,
+      minutesToSessionEnd: null,
     });
     expect(station.chargers[1]?.pricePerKwhPaise).toBeNull();
   });
@@ -246,6 +246,7 @@ describe('chargers', () => {
       ...toConnectorStatus(state),
       socPercent: null,
       minutesToFull: null,
+      minutesToSessionEnd: null,
     })),
   });
 
@@ -258,17 +259,17 @@ describe('chargers', () => {
     expect(sorted.map(item => item.id)).toEqual(['free', 'busy', 'down']);
   });
 
-  it('battery shows on a charging connector, 0% included', () => {
+  it('battery shows on a charging connector', () => {
     const base = charger('c', ['Charging']).connectors[0]!;
     expect(batteryPercent({ ...base, socPercent: 45 })).toBe(45);
-    expect(batteryPercent({ ...base, socPercent: 0 })).toBe(0);
     expect(batteryPercent({ ...base, socPercent: 100 })).toBe(100);
     expect(batteryPercent({ ...base, socPercent: 64.6 })).toBe(65);
   });
 
-  it('battery hides when not charging, missing or out of range', () => {
+  it('battery hides when not charging, missing, 0 (unknown) or out of range', () => {
     const base = charger('c', ['Charging']).connectors[0]!;
     expect(batteryPercent(base)).toBeNull();
+    expect(batteryPercent({ ...base, socPercent: 0 })).toBeNull();
     expect(batteryPercent({ ...base, socPercent: -3 })).toBeNull();
     expect(batteryPercent({ ...base, socPercent: 140 })).toBeNull();
     expect(batteryPercent({ ...base, socPercent: Number.NaN })).toBeNull();
@@ -276,11 +277,30 @@ describe('chargers', () => {
     expect(batteryPercent({ ...base, state: 'suspendedEv', socPercent: 45 })).toBeNull();
   });
 
-  it('time to full reads in hours and minutes and drops nonsense', () => {
-    expect(timeToFull(30)).toBe('30 min to full');
-    expect(timeToFull(95)).toBe('1 h 35 min to full');
-    expect(timeToFull(2237400)).toBeNull();
-    expect(timeToFull(null)).toBeNull();
+  it('time left reads in hours and minutes and drops nonsense', () => {
+    const base = charger('c', ['Charging']).connectors[0]!;
+    expect(timeLeft({ ...base, minutesToFull: 30 })).toBe('ETA 30 min');
+    expect(timeLeft({ ...base, minutesToFull: 95 })).toBe('ETA 1 h 35 min');
+    expect(timeLeft({ ...base, minutesToFull: 2237400 })).toBeNull();
+    expect(timeLeft(base)).toBeNull();
+  });
+
+  it('time left shows whichever ends first: a full battery or the session', () => {
+    const base = charger('c', ['Charging']).connectors[0]!;
+    expect(timeLeft({ ...base, minutesToFull: 1, minutesToSessionEnd: 93 })).toBe('ETA 1 min');
+    expect(timeLeft({ ...base, minutesToFull: 93, minutesToSessionEnd: 20 })).toBe('ETA 20 min');
+    expect(timeLeft({ ...base, minutesToFull: null, minutesToSessionEnd: 75 })).toBe(
+      'ETA 1 h 15 min',
+    );
+    expect(timeLeft({ ...base, minutesToFull: 40, minutesToSessionEnd: 2237400 })).toBe(
+      'ETA 40 min',
+    );
+    expect(timeLeft({ ...base, minutesToFull: 30, minutesToSessionEnd: 30 })).toBe('ETA 30 min');
+  });
+
+  it('time left hides when the connector is not charging', () => {
+    const base = charger('c', ['Available']).connectors[0]!;
+    expect(timeLeft({ ...base, minutesToFull: 30, minutesToSessionEnd: 10 })).toBeNull();
   });
 });
 

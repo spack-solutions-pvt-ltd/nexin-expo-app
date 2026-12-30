@@ -1,6 +1,15 @@
-import { useContext, useRef, type ComponentRef } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
+import { useCallback, useContext, useRef, type ComponentRef } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type TextInput,
+} from 'react-native';
 
+import { useFocusEffect } from 'expo-router';
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import { Info } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
@@ -17,10 +26,14 @@ import StatusInfoSheet from '../components/StatusInfoSheet';
 import { layout, space, useTheme } from '@/shared/theme';
 
 import { dropIn, listRiseIn, riseIn } from '@/shared/utils/motion';
+import { tabBarHidden } from '@/shared/utils/tabBar';
 
 import { LIST_COPY, LOAD_MORE_THRESHOLD, STATUS_INFO_COPY } from '../constants/stations.constants';
 import { useStationList } from '../hooks/useStationList';
 import { useStatusInfoSheet } from '../hooks/useStatusInfoSheet';
+
+// Ignore tiny moves so the bar doesn't flicker on a light touch.
+const SCROLL_STEP = 12;
 
 type StationsScreenProps = {
   focusSearch?: boolean;
@@ -33,6 +46,32 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const list = useStationList({ focusSearch, inputRef });
   const statusInfo = useStatusInfoSheet();
+  const lastY = useRef(0);
+
+  // Show the bar again when the user leaves this tab.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        tabBarHidden.value = false;
+      },
+      [],
+    ),
+  );
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y <= 0) {
+      lastY.current = 0;
+      tabBarHidden.value = false;
+      return;
+    }
+
+    const delta = y - lastY.current;
+    if (Math.abs(delta) < SCROLL_STEP) return;
+
+    lastY.current = y;
+    tabBarHidden.value = delta > 0;
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: t.colors.bg }]}>
@@ -93,6 +132,8 @@ const StationsScreen = ({ focusSearch = false }: StationsScreenProps) => {
         ListFooterComponent={list.loadingMore ? <StationSkeletons count={1} /> : undefined}
         onEndReached={() => void list.loadMore()}
         onEndReachedThreshold={LOAD_MORE_THRESHOLD}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}

@@ -11,9 +11,10 @@ import OpeningBadge from './OpeningBadge';
 
 import { icon, radius, space, useTheme } from '@/shared/theme';
 
+import { LIST_COPY } from '../constants/stations.constants';
 import { useStationMeta } from '../hooks/useStationMeta';
 import type { NearbyStation } from '../types/stations.types';
-import { availabilityOf, STATUS_LABEL, stationColors } from '../utils/status';
+import { availabilityOf, isEngaged, STATUS_LABEL, stationColors } from '../utils/status';
 
 type StationCardProps = {
   station: NearbyStation;
@@ -29,6 +30,7 @@ const SMALL_ICON = icon.meta - 4;
 const StationCard = ({ station, width, onPress }: StationCardProps) => {
   const t = useTheme();
   const availability = availabilityOf(station);
+  const engaged = isEngaged(station);
   const status = stationColors(station.status, t.colors);
   const meta = useStationMeta(station);
 
@@ -64,10 +66,13 @@ const StationCard = ({ station, width, onPress }: StationCardProps) => {
                 variant="caption"
                 style={[
                   styles.status,
-                  { fontFamily: t.type.headline.fontFamily, color: status.ink },
+                  {
+                    fontFamily: t.type.headline.fontFamily,
+                    color: engaged ? t.colors.accentText : status.ink,
+                  },
                 ]}
               >
-                {STATUS_LABEL[station.status]}
+                {engaged ? LIST_COPY.engaged : STATUS_LABEL[station.status]}
               </AppText>
               <AccessBadge access={station.access} compact />
               <OpeningBadge station={station} />

@@ -2,12 +2,13 @@ import { CircleAlert, RefreshCw, WifiOff } from 'lucide-react-native';
 
 import AppEmptyState from './AppEmptyState';
 
+import { OFFLINE_COPY, useOnline } from '@/core/network';
+
 export type AppErrorStateProps = {
   message: string;
   title?: string;
   onRetry?: () => void;
   retryLabel?: string;
-  offline?: boolean;
 };
 
 const AppErrorState = ({
@@ -15,13 +16,14 @@ const AppErrorState = ({
   title = 'Something went wrong',
   onRetry,
   retryLabel = 'Retry',
-  offline,
 }: AppErrorStateProps) => {
+  const offline = useOnline() === false;
+
   return (
     <AppEmptyState
       icon={offline ? WifiOff : CircleAlert}
-      title={title}
-      description={message}
+      title={offline ? OFFLINE_COPY.errorTitle : title}
+      description={offline ? OFFLINE_COPY.errorBody : message}
       actionLabel={onRetry ? retryLabel : undefined}
       actionIcon={RefreshCw}
       onAction={onRetry}

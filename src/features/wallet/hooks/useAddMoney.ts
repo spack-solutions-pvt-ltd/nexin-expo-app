@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,6 +58,7 @@ export const useAddMoney = (initialAmount?: string) => {
   const [order, setOrder] = useState<PaymentOrder | null>(null);
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(null);
   const busy = step !== 'idle';
+  const leaving = useRef(false);
 
   const setAmount = (text: string) =>
     form.setValue('amount', cleanAmountInput(text), { shouldValidate: true, shouldDirty: true });
@@ -146,7 +147,9 @@ export const useAddMoney = (initialAmount?: string) => {
   const closeOutcome = () => {
     const done = outcome?.kind === 'success' || outcome?.kind === 'unconfirmed';
     setOutcome(null);
-    if (!done) return;
+    // The sheet can report its close twice; a second back() would leave one more screen.
+    if (!done || leaving.current) return;
+    leaving.current = true;
 
     // Opened from a deep link there is nothing behind it; land on the wallet.
     if (router.canGoBack()) router.back();

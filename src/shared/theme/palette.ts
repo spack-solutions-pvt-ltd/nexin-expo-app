@@ -10,7 +10,6 @@ export type NeutralStep = (typeof NEUTRAL_STEPS)[number];
 export type Palette = {
   scheme: ColorScheme;
   bg: string;
-  // A step darker than the page, so white cards in a sheet stand out.
   sheet: string;
   surface: string;
   surfaceRaised: string;

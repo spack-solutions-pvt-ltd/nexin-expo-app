@@ -18,8 +18,9 @@ export function iosReleaseSummary(config: ExpoConfig) {
     appEnv: extra.appEnv,
     appName: config.name,
     bundleId: config.ios?.bundleIdentifier,
-    version: infoPlist.CFBundleShortVersionString as unknown,
-    buildNumber: infoPlist.CFBundleVersion as unknown,
+    // Info.plist only points at Xcode's build settings (plugins/withIosVersion.ts).
+    version: config.ios?.version ?? config.version,
+    buildNumber: config.ios?.buildNumber,
     appleTeamId: config.ios?.appleTeamId,
     appStoreId: infoPlist.AppStoreID as unknown,
     apiHost: extra.env?.apiHost,

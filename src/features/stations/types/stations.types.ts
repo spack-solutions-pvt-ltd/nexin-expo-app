@@ -133,6 +133,7 @@ type ConnectorDto = {
   status?: string | null;
   currentSoc?: NumberLike;
   estimatedFullChargeMinutes?: NumberLike;
+  estimatedSessionCompletionMinutes?: NumberLike;
 };
 
 type ChargerDto = {
@@ -198,6 +199,7 @@ export type Connector = {
   label: string;
   socPercent: number | null;
   minutesToFull: number | null;
+  minutesToSessionEnd: number | null;
 };
 
 export type Charger = {

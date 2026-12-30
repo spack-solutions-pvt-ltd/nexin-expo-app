@@ -47,12 +47,22 @@ function nativeProblems(bundleId: string, version: string, buildNumber: string):
   // Every APP_ENV has the same bundle id, so this is what tells the projects apart.
   const env = readFileSync(join(ios, '.xcode.env'), 'utf8');
   const infoPlist = join(ios, project.replace('.xcodeproj', ''), 'Info.plist');
+  // A $(SETTING) value resolves to the app target's build setting, which must be the same everywhere.
+  const resolved = (key: string): string | null => {
+    const value = plistValue(infoPlist, key);
+    const setting = value?.match(/^\$\((\w+)\)$/)?.[1];
+    if (!setting) return value;
+    const values = [...pbxproj.matchAll(new RegExp(`${setting} = "?([^";]+)"?;`, 'g'))].map(
+      m => m[1],
+    );
+    return values.length > 0 && values.every(v => v === values[0]) ? values[0] : null;
+  };
   const current =
     ids.length > 0 &&
     ids.every(id => id === bundleId) &&
     env.includes(`export APP_ENV=${appEnv}\n`) &&
-    plistValue(infoPlist, 'CFBundleShortVersionString') === version &&
-    plistValue(infoPlist, 'CFBundleVersion') === buildNumber;
+    resolved('CFBundleShortVersionString') === version &&
+    resolved('CFBundleVersion') === buildNumber;
   return current
     ? []
     : [

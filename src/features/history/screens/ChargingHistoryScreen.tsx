@@ -27,24 +27,7 @@ const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProp
         <AppFade id="history-wash" color={t.colors.accent} from={0.22} to={0} top />
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: insets.top + space[2],
-            paddingBottom: Math.max(insets.bottom, space[4]) + space[4],
-          },
-        ]}
-        refreshControl={
-          <RefreshControl
-            refreshing={history.refreshing}
-            onRefresh={history.refresh}
-            tintColor={t.colors.accentText}
-            progressViewOffset={insets.top}
-          />
-        }
-      >
+      <View style={[styles.header, { paddingTop: insets.top + space[2] }]}>
         <AppPageHeader
           title={HISTORY_COPY.title}
           subtitle={
@@ -63,7 +46,23 @@ const ChargingHistoryScreen = ({ initialTab = 'all' }: ChargingHistoryScreenProp
           onChange={history.setTab}
           accessibilityLabel={HISTORY_COPY.tabsLabel}
         />
+      </View>
 
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom, space[4]) + space[4] },
+        ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={history.refreshing}
+            onRefresh={history.refresh}
+            tintColor={t.colors.accentText}
+          />
+        }
+      >
         <HistoryList
           loading={history.loading}
           failed={history.failed}
@@ -91,5 +90,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  header: { gap: space[3], paddingHorizontal: layout.screenPadding, paddingBottom: space[3] },
+  scroll: { flex: 1 },
   content: { flexGrow: 1, gap: space[3], paddingHorizontal: layout.screenPadding },
 });

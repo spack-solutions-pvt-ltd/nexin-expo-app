@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { AxiosError, AxiosHeaders } from 'axios';
 
 import { sessionStore } from '@/core/session';
@@ -39,16 +39,32 @@ function unauthorized() {
 }
 
 describe('OtpScreen', () => {
-  it('a wrong code shows the error, clears the boxes and keeps the user signed out', async () => {
+  beforeEach(() => jest.mocked(verifyOtp).mockReset());
+
+  it('a wrong code is tried twice, then shows the error, clears the boxes and keeps the user signed out', async () => {
     jest.mocked(verifyOtp).mockRejectedValue(unauthorized());
     await renderWithApp(<OtpScreen type="phone" value="9876543210" />);
 
     const input = screen.getByLabelText('Verification code, 4 digits');
     await fireEvent.changeText(input, '1234');
 
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Invalid OTP. Please try again.'));
+    expect(verifyOtp).toHaveBeenCalledTimes(2);
     expect(verifyOtp).toHaveBeenCalledWith('1234');
-    expect(toast.error).toHaveBeenCalledWith('Invalid OTP. Please try again.');
     expect(input.props.value).toBe('');
     expect(sessionStore.getState().mode).toBe('none');
+  });
+
+  it('signs in when the retry accepts a code the first try rejected', async () => {
+    jest.mocked(verifyOtp).mockRejectedValueOnce(unauthorized()).mockResolvedValueOnce({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+    });
+    await renderWithApp(<OtpScreen type="phone" value="9876543210" />);
+
+    await fireEvent.changeText(screen.getByLabelText('Verification code, 4 digits'), '1234');
+
+    await waitFor(() => expect(sessionStore.getState().mode).toBe('consumer'));
+    expect(verifyOtp).toHaveBeenCalledTimes(2);
   });
 });

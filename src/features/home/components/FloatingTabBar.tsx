@@ -9,6 +9,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +18,8 @@ import { AppGlass, AppPressable, AppText } from '@/shared/components';
 import { ResumeChargingBar } from '@/features/charging';
 
 import { icon, layout, radius, space, useTheme } from '@/shared/theme';
+
+import { tabBarHidden } from '@/shared/utils/tabBar';
 
 import { SCAN_HREF, SCAN_ROUTE, TAB_LABELS } from '../constants/home.constants';
 
@@ -53,16 +56,26 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
 
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
+  const [height, setHeight] = useState(0);
+  const slide = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: withTiming(tabBarHidden.value ? height : 0, { duration: t.motion.duration }) },
+    ],
+  }));
+
   const onBarLayout = (event: LayoutChangeEvent) => {
     const inner = event.nativeEvent.layout.width - space[1] * 2;
     setSlot(inner / state.routes.length);
   };
 
   return (
-    <View
+    <Animated.View
       pointerEvents="box-none"
-      onLayout={event => reportHeight?.(event.nativeEvent.layout.height)}
-      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space[3]) }]}
+      onLayout={event => {
+        setHeight(event.nativeEvent.layout.height);
+        reportHeight?.(event.nativeEvent.layout.height);
+      }}
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space[3]) }, slide]}
     >
       <ResumeChargingBar placement="tabs" style={styles.resume} />
       <AppGlass radius={radius.pill} style={styles.bar}>
@@ -128,7 +141,7 @@ const FloatingTabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTa
           );
         })}
       </AppGlass>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -6,7 +6,7 @@ import { KV_KEYS, kv } from '@/core/storage';
 
 import { clientConfigApi } from '../api/clientConfig.api';
 import { CLIENT_CONFIG_BOOT_TIMEOUT_MS } from '../constants/clientConfig.constants';
-import { fallbackClientConfig } from '../mappers/clientConfig.mapper';
+import { applyHideFleet, fallbackClientConfig } from '../mappers/clientConfig.mapper';
 import type { ClientConfig } from '../types/clientConfig.types';
 import { fromCache, toCache } from '../utils/cache';
 
@@ -56,7 +56,7 @@ export const ClientConfigProvider = ({ children }: ClientConfigProviderProps) =>
   }, [refresh]);
 
   const value = useMemo<ClientConfigContextType>(
-    () => ({ config: config ?? fallbackClientConfig(brand), prime }),
+    () => ({ config: applyHideFleet(config ?? fallbackClientConfig(brand), brand), prime }),
     [config, prime],
   );
 

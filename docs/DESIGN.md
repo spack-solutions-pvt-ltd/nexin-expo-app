@@ -101,8 +101,8 @@ the driver find, start, watch or pay for a charge.
   group at a time, fading in, in a two-column grid of `StatusLegendItem` tiles:
   a diagonal gradient of the status colour (16% to 3%) over `surfaceRaised`, a 1 pt edge at 28%, an 8 pt dot with a soft glow (or
   the circled P for type), the name in caption SemiBold and a few words on one caption line. The Connector tab
-  lists ten states (Available, Preparing, Charging, Suspended EV, Suspended EVSE,
-  Finishing, Reserved, Engaged, Unavailable, Faulted). The full sentence for each state is
+  lists nine states (Available, Preparing, Charging, Suspended EV, Suspended EVSE,
+  Finishing, Reserved, Unavailable, Faulted). The full sentence for each state is
   `CONNECTOR_MEANING`, shown in Station Details' busy-connector toast and the Charging Summary
   card. No colours of
   its own: each comes from the app's mapper (`toConnectorStatus`, `toStationStatus` +
@@ -134,7 +134,7 @@ the driver find, start, watch or pay for a charge.
   drops the barcode first, then falls back to 12 pt rows.
 - Nearby stations on the map: a solid sheet in the `sheet` colour that runs under the floating tab
   bar to the screen edge, square and borderless at the bottom, so the two read as one panel. Closed,
-  it shows only the heading row: "5 charging stations near you" with a View all button. The cards
+  it shows only the heading row: "Charging Stations near you", with no number, and a View all button. The cards
   fade in as it opens and fade out under the tab bar. With location off the button becomes
   "Enable location" and the open sheet says "Location is off". Stations use the
   Stations tab's card in its `compact` size: smaller, no heart but an operator logo slot (the
@@ -241,7 +241,7 @@ the driver find, start, watch or pay for a charge.
   connectors; a closed station's cells stay dark), the availability text under it ("1/8
   Free", "Unavailable"), and a dark "1.9 km ↗" pill that opens directions.
 - Profile tab: the tab screens' brand wash with a title3 "Account" and ID, a white bell
-  circle, a plain white account card (initials, name, email or "No email provided", edit).
+  circle, a plain white account card (initials, name, email when there is one, edit).
   Rows are compact (subhead title, caption subtitle) in white cards under small uppercase
   labels, each with a squircle tile holding the Profile duotone icon (`ProfileGlyph`: a soft
   fill in the ink's colour under a 1.6 outline; car, history, heart, support, log out,

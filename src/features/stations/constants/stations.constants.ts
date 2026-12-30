@@ -62,6 +62,7 @@ export const LIST_COPY = {
   emptyBody: 'Stations will appear here once available.',
   unavailable: 'Unavailable',
   free: (available: number, total: number) => `${available}/${total} Free`,
+  engaged: 'Engaged',
 };
 
 export const MAP_COPY = {
@@ -82,9 +83,7 @@ export const MAP_COPY = {
   connectorCount: (n: number) => (n === 1 ? '1 connector' : `${n} connectors`),
   connectorsFree: (available: number, total: number) =>
     `${available} of ${total} connectors available`,
-  nearbyHeading: (n: number) =>
-    n === 1 ? '1 charging station near you' : `${n} charging stations near you`,
-  nearbyHeadingOff: 'Charging stations near you',
+  nearbyHeading: 'Charging Stations near you',
   unavailableTitle: "Map isn't available in this build",
   unavailableBuild: 'Install the latest app build to see stations on the map.',
   unavailableKey: 'This build has no Google Maps key. Stations still show below.',
@@ -115,7 +114,6 @@ export const CONNECTOR_MEANING = {
   suspendedEvse: 'Charging is paused by the charging station.',
   finishing: 'Session has ended, but the connector is not yet available.',
   reserved: 'Connector is reserved for another user.',
-  engaged: 'Connector is in use by another vehicle.',
   unavailable: 'Connector is temporarily disabled or under maintenance.',
   faulted: 'Connector has a technical fault.',
   offline: 'Connector is offline and not reporting.',
@@ -130,7 +128,6 @@ export const CONNECTOR_LEGEND = [
   { status: 'SuspendedEV', description: 'Paused by vehicle' },
   { status: 'SuspendedEVSE', description: 'Paused by charger' },
   { status: 'Finishing', description: 'Ending, not free yet' },
-  { status: 'Engaged', description: 'In use' },
   { status: 'Unavailable', description: 'Disabled for now' },
   { status: 'Faulted', description: 'Technical fault' },
 ] as const;
@@ -145,7 +142,7 @@ export const STATION_LEGEND = [
 // How to read the connector count on station cards.
 export const COUNT_LEGEND = [
   { title: '2/4 Free', description: '2 of 4 connectors free', tone: 'free' },
-  { title: '0/4 Free', description: 'All 4 connectors in use', tone: 'none' },
+  { title: LIST_COPY.engaged, description: 'All connectors in use', tone: 'engaged' },
 ] as const;
 
 export const ACCESS_LEGEND = {

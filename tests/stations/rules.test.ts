@@ -13,7 +13,7 @@ import {
   CONNECTOR_GROUP_ORDER,
   countConnectorGroups,
 } from '@/features/stations/utils/connector';
-import type { StationFilters } from '@/features/stations/types/stations.types';
+import type { StationFilters, StationStatus } from '@/features/stations/types/stations.types';
 import { directionsUrls } from '@/features/stations/utils/directions';
 import {
   countActiveFilters,
@@ -31,6 +31,7 @@ import {
 import {
   availabilityOf,
   liveStationStatus,
+  isEngaged,
   withFreeCount,
   toStationStatus,
   stationColors,
@@ -56,6 +57,43 @@ describe('withFreeCount', () => {
       ...place,
     };
     expect(toNearbyStation(dto)?.status).toBe('unavailable');
+  });
+});
+
+describe('isEngaged', () => {
+  const groups = { availableFinish: 0, chargingPreparing: 0, suspended: 0, unavailableFaulted: 0 };
+  const full = (counts: Partial<typeof groups>, status: StationStatus = 'unavailable') => ({
+    status,
+    availableConnectors: 0,
+    totalConnectors: 2,
+    connectorGroups: { ...groups, ...counts },
+  });
+
+  it('all charging, or charging and suspended, reads as Engaged', () => {
+    const engaged = { label: 'Engaged', tone: 'engaged' };
+    expect(availabilityOf(full({ chargingPreparing: 2 }))).toEqual(engaged);
+    expect(availabilityOf(full({ chargingPreparing: 1, suspended: 1 }))).toEqual(engaged);
+  });
+
+  it('a broken connector, another status or no counts does not', () => {
+    expect(isEngaged(full({ chargingPreparing: 1, unavailableFaulted: 1 }))).toBe(false);
+    expect(isEngaged(full({ chargingPreparing: 2 }, 'maintenance'))).toBe(false);
+    expect(isEngaged({ ...full({}), connectorGroups: null })).toBe(false);
+  });
+
+  it('applies to a full nearby station', () => {
+    const station = toNearbyStation({
+      id: 7,
+      status: 'Available',
+      stationLocation: { latitude: 1, longitude: 2 },
+      availableConnectors: 0,
+      totalConnectors: 2,
+      availableFinishConnectors: 0,
+      chargingPreparingConnectors: 2,
+      suspendedConnectors: 0,
+      unavailableFaultedConnectors: 0,
+    });
+    expect(station && isEngaged(station)).toBe(true);
   });
 });
 
@@ -97,7 +135,12 @@ describe('toStationStatus', () => {
 });
 
 describe('availabilityOf', () => {
-  const station = { status: 'available' as const, availableConnectors: 2, totalConnectors: 4 };
+  const station = {
+    status: 'available' as const,
+    availableConnectors: 2,
+    totalConnectors: 4,
+    connectorGroups: null,
+  };
 
   it('shows the free count when connectors are free', () => {
     expect(availabilityOf(station)).toEqual({ label: '2/4 Free', tone: 'success' });

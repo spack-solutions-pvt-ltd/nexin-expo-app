@@ -228,7 +228,7 @@ describe('MapScreen', () => {
       await screen.findByLabelText('Hub One, Available, 2 of 4 connectors available'),
     ).toBeTruthy();
     expect(screen.getByLabelText('Far Hub, Available')).toBeTruthy();
-    expect(screen.getByRole('header', { name: '2 charging stations near you' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Charging Stations near you' })).toBeTruthy();
     expect(screen.getByLabelText('Hub Two, 2/4 Free')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'View all' }));

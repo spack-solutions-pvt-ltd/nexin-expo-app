@@ -75,3 +75,7 @@ export const toClientConfig = (dto: ClientInfoDto, brand: BrandConfig): ClientCo
     minAppVersion: text(dto.minAppVersion) ?? fb.minAppVersion,
   };
 };
+
+// Applied to cached configs too, so an old cache can't bring fleet back.
+export const applyHideFleet = (config: ClientConfig, brand: BrandConfig): ClientConfig =>
+  brand.hideFleet ? { ...config, features: { ...config.features, fleet: false } } : config;
